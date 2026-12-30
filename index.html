@@ -241,7 +241,7 @@ button, input {
 .arena {
   position: relative;
   padding: 8px 12px 8px;
-  min-height: 302px;
+  min-height: 342px;
   background:
     linear-gradient(180deg, rgba(10,16,32,0.08) 0%, rgba(10,14,28,0.0) 42%, rgba(8,12,24,0.22) 100%),
     url("assets/bg5_daycity.png") center/cover no-repeat;
@@ -297,7 +297,7 @@ button, input {
 
 .battle-row {
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 0; min-height: 294px; position: relative; z-index: 5; padding-top: 6px;
+  gap: 0; min-height: 334px; position: relative; z-index: 5; padding-top: 8px;
 }
 
 .hero-attacker {
@@ -329,24 +329,24 @@ button, input {
   width: 100%; position: relative; --sqh: 78px;
 }
 .squad-row { display: flex; align-items: flex-end; justify-content: center; width: 100%; }
-.squad-row.back { z-index: 1; transform: translateY(-20px); }
-.squad-row.front { z-index: 2; margin-top: calc(var(--sqh, 84px) * -0.14); }
+.squad-row.back { z-index: 1; transform: translateY(-28px); }
+.squad-row.front { z-index: 2; margin-top: calc(var(--sqh, 112px) * -0.22); }
 .squad-hero {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 84px) * -0.18); padding: 0 1px;
+  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 112px) * -0.24); padding: 0 1px;
 }
 .squad-hero:first-child { margin-left: 0; }
-.squad-hero:nth-child(even) { transform: translateY(calc(var(--sqh, 84px) * -0.05)); }
+.squad-hero:nth-child(even) { transform: translateY(calc(var(--sqh, 112px) * -0.04)); }
 .squad-row.back .squad-hero { opacity: 0.99; }
 .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 84px) * 0.78); height: var(--sqh, 84px);
+  width: calc(var(--sqh, 112px) * 0.78); height: var(--sqh, 112px);
   display: flex; align-items: flex-end; justify-content: center;
   animation: heroBreath 2.8s ease-in-out infinite; transform-origin: bottom center; position: relative;
 }
 .squad-row.back .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 84px) * 0.74); height: max(74px, calc(var(--sqh, 84px) * 0.94)); animation-duration: 3.2s;
+  width: calc(var(--sqh, 112px) * 0.76); height: max(98px, calc(var(--sqh, 112px) * 0.96)); animation-duration: 3.2s;
 }
-.squad-hero .hero-full-wrap { min-height: 72px; }
+.squad-hero .hero-full-wrap { min-height: 98px; }
 .squad-hero .hero-full-wrap img {
   max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px var(--atk-col, #38bdf8));
@@ -3307,7 +3307,7 @@ function renderArena() {
   const formation = document.getElementById("squadFormation");
   if (formation) {
     const n = Math.max(1, squad.length);
-    const sqh = n <= 1 ? 142 : n <= 3 ? 112 : n <= 6 ? 94 : 84; // bigger, crisp, full-body squad!
+    const sqh = n <= 1 ? 176 : n <= 3 ? 144 : n <= 6 ? 124 : 112; // BIG bold full-body squad!
     const backCount = Math.floor(n / 2);
     const front = squad.slice(0, n - backCount);
     const back = squad.slice(n - backCount);
