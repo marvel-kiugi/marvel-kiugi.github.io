@@ -1851,7 +1851,7 @@ function getSkinBonus(tier) {
 let currentSkinTab = "shop";
 let lastGachaResults = [];
 let lastGachaSummary = null;
-const GACHA_COSTS = { 1: 30, 10: 250, 50: 1200, 100: 2200 };
+const GACHA_COSTS = { 1: 10, 10: 80, 50: 340, 100: 600 };
 const GACHA_FALLBACK = {
   secret: ["secret", "myth", "leg", "rare"],
   myth: ["myth", "leg", "rare", "secret"],
@@ -1947,10 +1947,10 @@ function openSkinShop(tab) {
       <div style="font-size:11px;color:#475569;margin-top:3px">보유 루비: <b>${fmt(state.gems)}</b> · 중복 획득 시 등급별 루비 즉시 환급!</div>
       <div class="gacha-note">보유·발견한 히어로의 스킨만 나옵니다! (뽑기 가능 ${pool.length}종)</div>
       <div class="gacha-btn-row">
-        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 (30 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (250 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" onclick="openSkinBox(50)">50연차 (1,200 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (2,200 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 (10 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (80 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" onclick="openSkinBox(50)">50연차 (340 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (600 루비)</button>
       </div>
       <div class="gacha-rates">
         <span style="color:#2563eb">희귀 67.5%</span>
@@ -1981,7 +1981,7 @@ function rollOneSkin() {
 }
 
 function openSkinBox(count) {
-  const cost = GACHA_COSTS[count] || 30;
+  const cost = GACHA_COSTS[count] || 10;
   if (!getGachaPool().length) {
     toast("보유한 히어로 중 뽑을 수 있는 스킨이 아직 없어요! 소환으로 더 높은 단계 히어로를 먼저 만나 보세요.");
     return;
@@ -3506,7 +3506,9 @@ function getStageMaxHp(st) {
   const lateSteps = Math.max(0, st - 1 - 25);
   const base = 60 * Math.pow(1.62, earlySteps) * Math.exp(0.4824 * lateSteps - 0.00205 * lateSteps * (lateSteps + 1));
   const bossMul = st <= 15 ? 1.7 : 1.7 + Math.min(3.3, (st - 15) * 0.075);
-  return Math.floor(base * (boss ? bossMul : 1));
+  // Real mid-game wall right around T30 / stage 28~35 so upgrading & summoning matter!
+  const midWall = st < 28 ? 1 : 1 + Math.min(2.5, (st - 27) * 0.18);
+  return Math.floor(base * midWall * (boss ? bossMul : 1));
 }
 function isBurning() { return state && Date.now() < state.burningUntil; }
 function getDpsEstimate() {
@@ -3890,7 +3892,7 @@ function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelector
 
 const COMBAT_UPGS = [
   { key: "luck", name: "운(LUCK) 강화 (%)", desc: "자주 올릴수록 운 %가 찔끔씩 꾸준히 상승! (K/M/B/T/Qa/Qi... 무제한)", base: 150, mult: 1.11, max: Infinity, res: "gold" },
-  { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 80, mult: 2.05, max: 9, res: "gems" },
+  { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 500, mult: 2.65, max: 9, res: "gems" },
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.27, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.36, max: 22, res: "gold" },
   { key: "critDmg", name: "치명타 피해", desc: "치명타 피해 +15%/Lv", base: 150, mult: 1.31, max: 40, res: "gold" },
