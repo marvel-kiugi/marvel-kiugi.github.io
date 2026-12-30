@@ -226,6 +226,9 @@ button, input {
   padding: 4px 9px; font-family: var(--font-num); font-weight: 700; font-size: 14px; white-space: nowrap;
 }
 .res-pill .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.res-pill .res-unit { font-family: var(--font-ui); font-size: 10px; font-weight: 800; color: var(--muted); margin-left: 1px; }
+.res-pill.gold-pill { border-color: rgba(255,204,51,0.55); }
+.res-pill.gem-pill { border-color: rgba(255,59,92,0.5); }
 .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .icon-btn {
   min-width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line-bright);
@@ -241,7 +244,7 @@ button, input {
 .arena {
   position: relative;
   padding: 8px 12px 8px;
-  min-height: 342px;
+  min-height: 385px;
   background:
     linear-gradient(180deg, rgba(10,16,32,0.08) 0%, rgba(10,14,28,0.0) 42%, rgba(8,12,24,0.22) 100%),
     url("assets/bg5_daycity.png") center/cover no-repeat;
@@ -297,7 +300,7 @@ button, input {
 
 .battle-row {
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 0; min-height: 334px; position: relative; z-index: 5; padding-top: 8px;
+  gap: 0; min-height: 376px; position: relative; z-index: 5; padding-top: 8px;
 }
 
 .hero-attacker {
@@ -329,11 +332,11 @@ button, input {
   width: 100%; position: relative; --sqh: 78px;
 }
 .squad-row { display: flex; align-items: flex-end; justify-content: center; width: 100%; }
-.squad-row.back { z-index: 1; transform: translateY(-28px); }
+.squad-row.back { z-index: 1; transform: translateY(-34px); }
 .squad-row.front { z-index: 2; margin-top: calc(var(--sqh, 112px) * -0.22); }
 .squad-hero {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 112px) * -0.24); padding: 0 1px;
+  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 112px) * -0.32); padding: 0 1px;
 }
 .squad-hero:first-child { margin-left: 0; }
 .squad-hero:nth-child(even) { transform: translateY(calc(var(--sqh, 112px) * -0.04)); }
@@ -344,9 +347,16 @@ button, input {
   animation: heroBreath 2.8s ease-in-out infinite; transform-origin: bottom center; position: relative;
 }
 .squad-row.back .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 112px) * 0.76); height: max(98px, calc(var(--sqh, 112px) * 0.96)); animation-duration: 3.2s;
+  width: calc(var(--sqh, 112px) * 0.78 * 0.97); height: max(124px, calc(var(--sqh, 112px) * 0.97)); animation-duration: 3.2s;
 }
-.squad-hero .hero-full-wrap { min-height: 98px; }
+.squad-hero .hero-full-wrap { min-height: 124px; }
+/* Narrow screens: big squads anchor from the left edge so 5 heroes per row never clip off-screen */
+@media (max-width: 759px) {
+  .squad-formation.crowded .squad-row { justify-content: flex-start; }
+}
+@media (max-width: 380px) {
+  .squad-hero { margin-left: calc(var(--sqh, 112px) * -0.36); }
+}
 .squad-hero .hero-full-wrap img {
   max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px var(--atk-col, #38bdf8));
@@ -539,6 +549,21 @@ button, input {
 .dmg-float.crit { font-size: 25px; color: var(--gold); }
 .dmg-float.skill { font-size: 22px; color: var(--cyan); }
 .dmg-float.mythic { font-size: 28px; color: #fff4b8; text-shadow: 0 0 12px #ffcc33, 0 2px 6px #000; }
+.dmg-float.gold-gain {
+  font-size: 13.5px; font-weight: 800; color: #ffd75e; opacity: 0.95;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.92);
+  animation: goldGainUp 0.95s ease-out forwards;
+}
+.dmg-float.ruby-gain {
+  font-size: 14px; font-weight: 800; color: #ff7b9c;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.92);
+  animation: goldGainUp 0.95s ease-out forwards;
+}
+@keyframes goldGainUp {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(0.92); }
+}
 @keyframes floatUp {
   0% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
   100% { opacity: 0; transform: translate(-50%, -48px) scale(0.86); }
@@ -844,8 +869,15 @@ button, input {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .buy-btn.gem { background: linear-gradient(135deg, #ff3b5c, #d926a9); color: #fff; }
-.buy-btn.shard { background: linear-gradient(135deg, #2de2e6, #2563eb); color: #fff; }
 .buy-btn:disabled { background: #28334a; color: #7282a3; cursor: default; }
+.hero-shop-head { display: flex; flex-direction: column; gap: 2px; padding: 2px 2px 0; }
+.hero-shop-title { font-family: var(--font-title); font-size: 17px; color: var(--gold); text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+.hero-shop-sub { font-size: 11.5px; color: var(--muted); }
+.hero-shop-card { border-color: rgba(255,204,51,0.36); }
+.hero-shop-card .item-title { font-size: 13px; }
+.hero-shop-tag { font-family: var(--font-ui); font-size: 10px; font-weight: 800; color: #1c1300; background: var(--gold); border-radius: 6px; padding: 1px 5px; }
+.hero-shop-tag.owned { background: rgba(255,255,255,0.16); color: var(--muted); }
+.shop-divider { font-size: 12px; font-weight: 800; color: var(--muted); padding: 6px 2px 0; }
 
 .codex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .codex-card {
@@ -1011,9 +1043,8 @@ button, input {
 <div id="appShell" class="app-shell hidden">
   <header class="topbar">
     <div class="res-row">
-      <div class="res-pill"><span class="dot" style="background:var(--gold)"></span><span id="uiGold">0</span></div>
-      <div class="res-pill"><span class="dot" style="background:var(--crimson)"></span><span id="uiGems">0</span></div>
-      <div class="res-pill"><span class="dot" style="background:var(--cyan)"></span><span id="uiShards">0</span></div>
+      <div class="res-pill gold-pill"><span class="dot" style="background:var(--gold)"></span><span id="uiGold">0</span><span class="res-unit">골드</span></div>
+      <div class="res-pill gem-pill"><span class="dot" style="background:var(--crimson)"></span><span id="uiGems">0</span><span class="res-unit">루비</span></div>
     </div>
     <div class="top-actions">
       <button type="button" class="icon-btn skin-shop-cta" onclick="openSkinShop('shop')">스킨·뽑기</button>
@@ -1096,7 +1127,7 @@ button, input {
   <main class="tab-view" id="tab-upgrade">
     <div class="sub-tabs">
       <button type="button" class="sub-tab active" onclick="setUpgSub('combat', this)">전투 강화</button>
-      <button type="button" class="sub-tab" onclick="setUpgSub('craft', this)">제작/합성</button>
+      <button type="button" class="sub-tab" onclick="setUpgSub('craft', this)">제작·상점</button>
       <button type="button" class="sub-tab" onclick="setUpgSub('hero', this)">히어로 레벨</button>
     </div>
     <div class="card-list" id="upgradeList"></div>
@@ -1247,13 +1278,13 @@ const VILLAINS = [
 ];
 
 const CHECKIN_REWARDS = [
-  { day: 1, label: "골드 500", gold: 500, gems: 5, shards: 5 },
-  { day: 2, label: "루비 15", gold: 800, gems: 15, shards: 8 },
-  { day: 3, label: "조각 20", gold: 1200, gems: 10, shards: 20 },
-  { day: 4, label: "골드 3K", gold: 3000, gems: 20, shards: 15 },
-  { day: 5, label: "루비 35", gold: 5000, gems: 35, shards: 25 },
-  { day: 6, label: "조각 50", gold: 8000, gems: 30, shards: 50 },
-  { day: 7, label: "루비 80 + 고단계!", gold: 15000, gems: 80, shards: 80, bonusHero: true },
+  { day: 1, label: "골드 500 · 루비 5", gold: 500, gems: 5 },
+  { day: 2, label: "루비 15 · 골드 1K", gold: 1000, gems: 15 },
+  { day: 3, label: "골드 2K · 루비 10", gold: 2000, gems: 10 },
+  { day: 4, label: "골드 3K · 루비 20", gold: 3000, gems: 20 },
+  { day: 5, label: "루비 35 · 골드 5K", gold: 5000, gems: 35 },
+  { day: 6, label: "골드 10K · 루비 30", gold: 10000, gems: 30 },
+  { day: 7, label: "루비 80 · 골드 15K + 고단계!", gold: 15000, gems: 80, bonusHero: true },
 ];
 
 const STORAGE_ACCOUNTS_KEY = "mm_accounts_index";
@@ -2086,20 +2117,14 @@ function triggerUltimateCutin(tier, force = false) {
 
 function executeUltimateSweep(tier) {
   if (!tier) return;
-  let killed = 0, totalGold = 0, totalGems = 0, totalShards = 0;
+  let killed = 0, totalGold = 0, totalGems = 0;
   for (let wave = 0; wave < 4; wave++) {
     const isBoss = state.stage % 5 === 0;
-    const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
-    totalGold += goldGain; state.gold += goldGain; state.stats.kills++; killed++;
-    if (isBoss) {
-      const g = 8 + Math.floor(state.stage / 2);
-      totalGems += g; state.gems += g;
-      const sh = 6 + state.stage;
-      totalShards += sh; state.shards += sh;
-    } else {
-      const sh = Math.max(1, Math.floor(state.stage / 3));
-      totalShards += sh; state.shards += sh;
-    }
+    const goldGain = getStageKillGold(isBoss);
+    const gemGain = getStageKillGems(isBoss);
+    totalGold += goldGain; state.gold += goldGain;
+    totalGems += gemGain; state.gems += gemGain;
+    state.stats.kills++; killed++;
     if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
     setupStageHp(true);
   }
@@ -2466,7 +2491,7 @@ let state = null;
 
 function defaultState(nick) {
   return {
-    nick, gold: 200, gems: 40, shards: 15, stage: 1, maxStage: 1,
+    nick, gold: 200, gems: 40, stage: 1, maxStage: 1,
     villainHp: 80, villainMaxHp: 80, board: [1, 1, 0, 0, 0, 0, 0, 0], maxSlots: 8,
     discovered: { 1: true }, discoveredVillains: { 1: true }, heroLevels: {},
     squadSlots: 1, squad: [], squadAuto: true, bgMode: "auto",
@@ -2553,7 +2578,6 @@ function vipAllHeroState(nick) {
   const s = defaultState(nick);
   s.gold = 9000000000;
   s.gems = 99999;
-  s.shards = 99999;
   s.maxSlots = 45;
   s.board = Array.from({ length: 45 }, (_, i) => i + 1);
   s.discovered = {};
@@ -2676,7 +2700,8 @@ function enterGame(nick, data, isNew) {
   if (typeof state.squadAuto !== "boolean") state.squadAuto = true;
   if (typeof state.gold !== "number") state.gold = 200;
   if (typeof state.gems !== "number") state.gems = 40;
-  if (typeof state.shards !== "number") state.shards = 15;
+  // Blue shards are retired: old saves may still carry state.shards, silently drop it.
+  if (Object.prototype.hasOwnProperty.call(state, "shards")) delete state.shards;
   if (typeof state.stage !== "number") state.stage = 1;
   if (typeof state.maxStage !== "number") state.maxStage = Math.max(1, state.stage);
   syncSquadSlots(state);
@@ -2802,7 +2827,8 @@ function mergeSlots(fromIdx, toIdx) {
   if (isBurning() && Math.random() < 0.25) jump += 1;
   const newTier = Math.min(HEROES.length, a + jump);
   state.board[fromIdx] = 0; state.board[toIdx] = newTier;
-  state.stats.merges++; state.shards += newTier;
+  state.stats.merges++;
+  state.gold += Math.floor(15 * Math.pow(1.3, newTier - 1)); // merge bonus in gold
   const firstTime = !state.discovered[newTier];
   if (firstTime) {
     state.discovered[newTier] = true;
@@ -2839,6 +2865,47 @@ function performAttack(isManual = false) {
   });
 }
 
+// ===== HIT GOLD & STAGE REWARDS (2-CURRENCY ECONOMY: GOLD + RUBIES) =====
+function getHitGold(tier, dmg) {
+  if (!state) return 0;
+  const st = state.stage;
+  const stageMul = Math.pow(1.42, st - 1);
+  const earlyMul = st <= 20 ? 1.9 - (st - 1) * 0.045 : 1; // extra generous stages 1-20
+  const tierMul = 1 + Math.max(0, tier - 1) * 0.12;
+  const baseDmg = Math.max(1, getHeroDmg(tier));
+  const dmgMul = Math.min(4, Math.pow(Math.max(1, dmg) / baseDmg, 0.35)); // crit/skill/leveled hits pay a bit more
+  const goldUp = 1 + (state.upgrades.goldBonus || 0) * 0.15;
+  const burn = isBurning() ? 1.8 : 1;
+  return Math.max(1, Math.floor(6 * stageMul * earlyMul * tierMul * dmgMul * goldUp * burn));
+}
+function getStageKillGold(isBoss) {
+  return Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
+}
+function getStageKillGems(isBoss) {
+  if (isBoss) return Math.min(45, 15 + Math.floor(state.stage / 5) * 3); // juicy boss ruby burst 15~45
+  return Math.min(5, 2 + Math.floor((state.stage - 1) / 10)); // modest rubies 2~5 on normal enemies
+}
+let lastGoldFloatAt = 0, goldFloatAcc = 0;
+function queueGoldFloat(amount) {
+  goldFloatAcc += amount;
+  const now = Date.now();
+  if (now - lastGoldFloatAt < 900) return; // throttled: 10 heroes attacking together stay clean
+  lastGoldFloatAt = now;
+  const amt = goldFloatAcc; goldFloatAcc = 0;
+  if (amt > 0) spawnGoldFloat("+" + fmt(amt) + " G", "dmg-float gold-gain");
+}
+function spawnGoldFloat(text, cls) {
+  const box = document.getElementById("villainBox");
+  if (!box) return;
+  const d = document.createElement("div");
+  d.className = cls; d.textContent = text;
+  d.style.left = (9 + Math.random() * 16) + "%";
+  d.style.top = "auto";
+  d.style.bottom = (58 + Math.random() * 22) + "px";
+  box.appendChild(d);
+  setTimeout(() => d.remove(), 950);
+}
+
 function performHeroAttack(tier, isManual = false) {
   if (!state || !tier) return;
   state.stats.hitCount++;
@@ -2865,6 +2932,11 @@ function performHeroAttack(tier, isManual = false) {
     dmg *= 1 + state.skills.hellfire * 0.18;
   }
 
+  // Every hero hit grants Gold immediately (stage, tier/damage, goldBonus and Burning scaled)
+  const hitGold = getHitGold(tier, dmg);
+  state.gold += hitGold;
+  queueGoldFloat(hitGold);
+
   // Randomized anime attack motion + impact on a random boss hit zone (Ultimate cutscene ONLY on manual button tap!)
   const move = startAttackMotion(tier);
   const hit = getBossHitPoint();
@@ -2886,14 +2958,16 @@ function performHeroAttack(tier, isManual = false) {
 
   if (state.villainHp <= 0) {
     const isBoss = state.stage % 5 === 0;
-    const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
-    state.gold += goldGain; state.stats.kills++;
+    const goldGain = getStageKillGold(isBoss);
+    const gemGain = getStageKillGems(isBoss);
+    state.gold += goldGain; state.gems += gemGain; state.stats.kills++;
     if (isBoss) {
-      const gemGain = 8 + Math.floor(state.stage / 2);
-      state.gems += gemGain; state.shards += 6 + state.stage;
-      toast(`보스 처치! +${fmt(goldGain)} G, +${gemGain} 루비`);
+      toast(`보스 처치! +${fmt(goldGain)} G · 루비 +${gemGain}`);
+      spawnGoldFloat(`+${gemGain} 루비`, "dmg-float ruby-gain");
       flashArena("#ffcc33", 0.38); shakeArena("lg"); playTone(660, 0.2, "triangle", 0.1);
-    } else state.shards += Math.max(1, Math.floor(state.stage / 3));
+    } else {
+      toast(`스테이지 클리어! +${fmt(goldGain)} G · 루비 +${gemGain}`);
+    }
     if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
     setupStageHp(true); saveState();
   }
@@ -3108,7 +3182,7 @@ function openVillainModal(id) {
     </div>
     <div class="stat-grid">
       <div class="stat-box"><div class="lbl">등장 구간</div><div class="val">${(id-1)*5+1}층 ~</div></div>
-      <div class="stat-box"><div class="lbl">보스 보상</div><div class="val">루비 + 조각</div></div>
+      <div class="stat-box"><div class="lbl">보스 보상</div><div class="val">루비 + 골드</div></div>
     </div>`;
   document.getElementById("profileModal").classList.remove("hidden");
 }
@@ -3164,22 +3238,22 @@ const COMBAT_UPGS = [
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
   { key: "critDmg", name: "치명타 피해", desc: "치명타 피해 +15%/Lv", base: 150, mult: 1.55, max: 40, res: "gold" },
-  { key: "goldBonus", name: "골드 획득량", desc: "빌런 골드 보상 +15%/Lv", base: 100, mult: 1.5, max: 50, res: "gold" },
+  { key: "goldBonus", name: "골드 획득량", desc: "타격·처치 골드 +15%/Lv", base: 100, mult: 1.5, max: 50, res: "gold" },
 ];
 const CRAFT_UPGS = [
   { key: "spawnSpeed", name: "소환 속도 단축", desc: "자동 소환 시간 -0.35초/Lv", base: 120, mult: 1.7, max: 11, res: "gold" },
   { key: "slotUp", name: "보드 칸수 확장", desc: "최대 히어로 슬롯 +2칸 (최대 45칸)", base: 20, mult: 1.75, max: 19, res: "gems" },
-  { key: "craftLv", name: "제작술", desc: "소환되는 기본 히어로 단계 상승!", base: 8, mult: 1.65, max: 20, res: "shards" },
-  { key: "synthLv", name: "합성술", desc: "합칠 때 +1단계 추가 점프 확률 +6%/Lv", base: 10, mult: 1.65, max: 10, res: "shards" },
-  { key: "rapidLv", name: "급속 성장", desc: "합칠 때 대성공 점프 확률 +5%/Lv", base: 12, mult: 1.7, max: 10, res: "shards" },
+  { key: "craftLv", name: "제작술", desc: "소환되는 기본 히어로 단계 상승!", base: 150, mult: 1.65, max: 20, res: "gold" },
+  { key: "synthLv", name: "합성술", desc: "합칠 때 +1단계 추가 점프 확률 +6%/Lv", base: 180, mult: 1.7, max: 10, res: "gold" },
+  { key: "rapidLv", name: "급속 성장", desc: "합칠 때 대성공 점프 확률 +5%/Lv", base: 220, mult: 1.75, max: 10, res: "gold" },
   { key: "magnetLv", name: "자석 가속", desc: "자동 합치기 속도 향상", base: 15, mult: 1.75, max: 10, res: "gems" },
 ];
 const SKILLS = [
-  { key: "powerShot", name: "파워샷", desc: "최고 단계 히어로 피해 +15%/Lv", base: 5, mult: 1.5, max: 30 },
-  { key: "shadowClone", name: "분신술", desc: "확률적으로 2배 분신 공격!", base: 12, mult: 1.6, max: 15 },
-  { key: "bombShot", name: "폭탄샷", desc: "8회마다 강력한 폭발 피해", base: 18, mult: 1.65, max: 15 },
-  { key: "lightning", name: "번개샷 (토르)", desc: "12회마다 천둥 번개 대피해", base: 25, mult: 1.7, max: 15 },
-  { key: "hellfire", name: "지옥불 참회 (고스트라이더)", desc: "12단계 이상 히어로 피해 +18%/Lv", base: 30, mult: 1.75, max: 15 },
+  { key: "powerShot", name: "파워샷", desc: "최고 단계 히어로 피해 +15%/Lv", base: 120, mult: 1.5, max: 30, res: "gold" },
+  { key: "shadowClone", name: "분신술", desc: "확률적으로 2배 분신 공격!", base: 300, mult: 1.6, max: 15, res: "gold" },
+  { key: "bombShot", name: "폭탄샷", desc: "8회마다 강력한 폭발 피해", base: 450, mult: 1.65, max: 15, res: "gold" },
+  { key: "lightning", name: "번개샷 (토르)", desc: "12회마다 천둥 번개 대피해", base: 600, mult: 1.7, max: 15, res: "gold" },
+  { key: "hellfire", name: "지옥불 참회 (고스트라이더)", desc: "12단계 이상 히어로 피해 +18%/Lv", base: 800, mult: 1.75, max: 15, res: "gold" },
 ];
 const QUESTS = [
   { key: "merges", name: "히어로 합치기", step: 15, gemReward: 6, unit: "회" },
@@ -3217,9 +3291,43 @@ function buyHeroLevel(tier) {
 function buySkill(key) {
   const def = SKILLS.find(x => x.key === key);
   const lv = state.skills[key] || 0; if (lv >= def.max) return;
-  const cost = getCost(def, lv); if (state.shards < cost) { toast("히어로 조각이 부족해요!"); return; }
-  state.shards -= cost; state.skills[key] = lv + 1;
+  const cost = getCost(def, lv); const res = def.res || "gold";
+  if (state[res] < cost) { toast(res === "gems" ? "루비가 부족해요!" : "골드가 부족해요!"); return; }
+  state[res] -= cost; state.skills[key] = lv + 1;
   playTone(720, 0.1, "triangle", 0.08); saveState(); renderAll();
+}
+// ===== HERO SHOP: DIRECT GOLD PURCHASE =====
+function getHeroBuyCost(tier) { return Math.floor(50 * Math.pow(1.5, tier - 1)); }
+function getHeroShopMaxTier() {
+  let maxDiscovered = 0;
+  for (const k of Object.keys(state.discovered || {})) {
+    if (!state.discovered[k]) continue;
+    const t = Number(k); if (t > maxDiscovered) maxDiscovered = t;
+  }
+  for (const t of state.board || []) if (t > maxDiscovered) maxDiscovered = t;
+  return Math.min(HEROES.length, Math.max(5, maxDiscovered + 2));
+}
+function buyHeroWithGold(tier) {
+  tier = Number(tier);
+  if (!state || !tier) return;
+  const h = HEROES[tier - 1]; if (!h) return;
+  const cost = getHeroBuyCost(tier);
+  if (state.gold < cost) { toast(`골드가 부족해요! (${fmt(cost)} G 필요)`); return; }
+  const emptyIdx = state.board.findIndex((v, i) => i < state.maxSlots && v === 0);
+  if (emptyIdx === -1) { toast("보드에 빈 칸이 없어요! 히어로를 합쳐서 칸을 비우세요."); return; }
+  state.gold -= cost;
+  state.board[emptyIdx] = tier;
+  const firstTime = !state.discovered[tier];
+  if (firstTime) {
+    state.discovered[tier] = true;
+    state.gems += 8 + tier * 2;
+    toast(`신규 히어로 영입! T${tier} ${h.name} (+${8 + tier * 2} 루비)`);
+    playTone(880, 0.16, "triangle", 0.1);
+  } else {
+    toast(`T${tier} ${h.name} 영입 완료! (-${fmt(cost)} G)`);
+    playTone(640, 0.1, "triangle", 0.08);
+  }
+  saveState(); renderAll(emptyIdx);
 }
 function claimQuest(key) {
   const q = QUESTS.find(x => x.key === key);
@@ -3236,7 +3344,7 @@ function openCheckin() {
   const box = document.getElementById("checkinGrid");
   const streak = state.checkin.streak, todayDone = !canClaimCheckin();
   const nextDay = todayDone ? ((streak - 1) % 7) + 1 : (streak % 7) + 1;
-  document.getElementById("checkinStreak").textContent = `연속 출석 ${streak}일차 · 매일 접속해서 루비와 히어로 조각을 챙기세요!`;
+  document.getElementById("checkinStreak").textContent = `연속 출석 ${streak}일차 · 매일 접속해서 루비와 골드를 챙기세요!`;
   box.innerHTML = CHECKIN_REWARDS.map(r => {
     const claimed = todayDone ? r.day <= nextDay : r.day < nextDay;
     const isToday = !todayDone && r.day === nextDay;
@@ -3249,14 +3357,14 @@ function openCheckin() {
 function claimCheckin() {
   if (!canClaimCheckin()) return;
   const day = (state.checkin.streak % 7) + 1, r = CHECKIN_REWARDS[day - 1];
-  state.gold += r.gold; state.gems += r.gems; state.shards += r.shards;
+  state.gold += r.gold; state.gems += r.gems;
   state.checkin.streak += 1; state.checkin.lastClaimDate = todayStr();
   if (r.bonusHero) {
     const empty = state.board.findIndex((v, i) => i < state.maxSlots && v === 0);
     if (empty !== -1) { const bt = Math.min(HEROES.length, Math.max(4, getBestHeroTier())); state.board[empty] = bt; state.discovered[bt] = true; }
   }
   playTone(880, 0.2, "triangle", 0.1); saveState();
-  toast(`Day ${day} 보상! 골드+${fmt(r.gold)}, 루비+${r.gems}, 조각+${r.shards}`);
+  toast(`Day ${day} 보상! 골드+${fmt(r.gold)}, 루비+${r.gems}`);
   openCheckin(); renderAll();
 }
 function openAccountModal() {
@@ -3277,7 +3385,6 @@ function switchTab(tab, btn) {
 function renderTop() {
   document.getElementById("uiGold").textContent = fmt(state.gold);
   document.getElementById("uiGems").textContent = fmt(state.gems);
-  document.getElementById("uiShards").textContent = fmt(state.shards);
   document.getElementById("checkinDot").classList.toggle("hidden", !canClaimCheckin());
 }
 function renderArena() {
@@ -3307,11 +3414,12 @@ function renderArena() {
   const formation = document.getElementById("squadFormation");
   if (formation) {
     const n = Math.max(1, squad.length);
-    const sqh = n <= 1 ? 176 : n <= 3 ? 144 : n <= 6 ? 124 : 112; // BIG bold full-body squad!
+    const sqh = n <= 1 ? 196 : n <= 3 ? 168 : n <= 6 ? 150 : 138; // towering squad: even at 10 heroes each one tops half the boss (138px > 262/2)
     const backCount = Math.floor(n / 2);
     const front = squad.slice(0, n - backCount);
     const back = squad.slice(n - backCount);
     const sig = squad.map(t => `${t}:${(state.equippedSkins && state.equippedSkins[t]) || ""}:${(getHeroArt(t) || "").slice(-22)}`).join("|") + `|${sqh}`;
+    formation.classList.toggle("crowded", n >= 4);
     if (formation.dataset.sig !== sig) {
       formation.dataset.sig = sig;
       formation.style.setProperty("--sqh", sqh + "px");
@@ -3390,21 +3498,42 @@ function renderUpgrades() {
     return;
   }
   const list = upgSub === "combat" ? COMBAT_UPGS : CRAFT_UPGS;
-  el.innerHTML = list.map(def => {
+  const upgHtml = list.map(def => {
     const lv = state.upgrades[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
-    const btnCls = def.res === "gems" ? "buy-btn gem" : def.res === "shards" ? "buy-btn shard" : "buy-btn";
-    const unit = def.res === "gems" ? "루비" : def.res === "shards" ? "조각" : "G";
+    const btnCls = def.res === "gems" ? "buy-btn gem" : "buy-btn";
+    const unit = def.res === "gems" ? "루비" : "G";
     const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : def.desc;
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
     return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">Lv.${lv}/${def.max}</span></div><div class="item-desc">${descTxt}</div></div>
       <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
+  if (upgSub !== "craft") { el.innerHTML = upgHtml; return; }
+  // ===== 제작·상점: 히어로 바로 구매 (골드) =====
+  const shopMax = getHeroShopMaxTier();
+  const emptyCount = state.board.slice(0, state.maxSlots).filter(v => v === 0).length;
+  let shopHtml = `<div class="hero-shop-head">
+      <div class="hero-shop-title">히어로 바로 구매 (골드)</div>
+      <div class="hero-shop-sub">빈 칸 ${emptyCount}/${state.maxSlots}개 · 누르면 바로 보드에 배치 · 보유 <b style="color:var(--gold)">${fmt(state.gold)} G</b></div>
+    </div>`;
+  for (let t = 1; t <= shopMax; t++) {
+    const h = HEROES[t - 1], cost = getHeroBuyCost(t);
+    const owned = !!state.discovered[t];
+    const canBuy = state.gold >= cost && emptyCount > 0;
+    shopHtml += `<div class="item-card hero-shop-card" data-shoptier="${t}">
+      ${heroSvg(t, 42)}
+      <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="hero-shop-tag ${owned ? 'owned' : ''}">${owned ? '보유' : '신규'}</span></div><div class="item-desc">${h.fx} · 공격력 ${fmt(getHeroDmg(t))}</div></div>
+      <button type="button" class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>구매</span><span>${fmt(cost)} G</span></button>
+    </div>`;
+  }
+  el.innerHTML = shopHtml + `<div class="shop-divider">제작·합성 강화</div>` + upgHtml;
 }
 function renderSkills() {
   document.getElementById("skillList").innerHTML = SKILLS.map(def => {
     const lv = state.skills[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
+    const res = def.res || "gold", unit = res === "gems" ? "루비" : "G";
+    const btnCls = res === "gems" ? "buy-btn gem" : "buy-btn";
     return `<div class="item-card"><div class="item-info"><div class="item-title">${def.name} <span class="item-lv">Lv.${lv}/${def.max}</span></div><div class="item-desc">${def.desc}</div></div>
-      <button type="button" class="buy-btn shard" ${isMax || state.shards < cost ? 'disabled' : ''} onclick="buySkill('${def.key}')"><span>${isMax ? 'MAX' : (lv === 0 ? '해금' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} 조각</span>`}</button></div>`;
+      <button type="button" class="${btnCls}" ${isMax || state[res] < cost ? 'disabled' : ''} onclick="buySkill('${def.key}')"><span>${isMax ? 'MAX' : (lv === 0 ? '해금' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
 }
 function renderQuests() {
