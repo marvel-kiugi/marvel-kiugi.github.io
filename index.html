@@ -1181,7 +1181,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
     <div class="luck-banner" id="luckBanner">
       <div class="luck-head">
         <div style="min-width:0;flex:1">
-          <div class="luck-title">🍀 운(LUCK) 레벨 <span class="luck-lv" id="luckLvTxt">Lv.1/20</span></div>
+          <div class="luck-title">🍀 운(LUCK) 레벨 <span class="luck-lv" id="luckLvTxt">Lv.1 / ∞</span></div>
           <div class="luck-sub" id="luckRangeTxt">소환 가능 범위 T1 ~ T8</div>
         </div>
         <button type="button" class="luck-buy" id="luckBuyBtn" onclick="buyUpgrade('combat', 'luck')"><span>운 강화</span><span>150 G</span></button>
@@ -2761,7 +2761,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T45 히어로 + 스킨 ${SKINS.length}종 + 운(LUCK) Lv.20 만렙 + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T45 히어로 + 스킨 ${SKINS.length}종 + 운(LUCK) Lv.${getLuckLevel(loaded)}/∞ + 10인 스쿼드!`);
     return;
   }
 
@@ -2867,8 +2867,8 @@ function getHeroDmg(tier) {
 }
 
 // ===== HERO COPIES (돌파) + LUCK SUMMON =====
-const LUCK_MAX_LV = 20;
-const LUCK_MAX_UPG = 19;
+const LUCK_MAX_LV = Infinity;
+const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
 function getHeroCopies(tier) {
   return state && state.heroCopies ? Math.max(1, Math.floor(Number(state.heroCopies[tier]) || 1)) : 1;
@@ -2879,7 +2879,7 @@ function getCopyBonus(tier) {
 }
 function getLuckLevel(st) {
   st = st || state;
-  return Math.min(LUCK_MAX_LV, 1 + Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0)));
+  return 1 + Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
 }
 function getMaxTierForLuck(luckLv) {
   luckLv = Math.max(1, Math.floor(Number(luckLv) || 1));
@@ -2888,8 +2888,11 @@ function getMaxTierForLuck(luckLv) {
   return Math.min(HEROES.length, 6 + luckLv * 2);
 }
 function getLuckDecay(luckLv) {
-  const d = 0.52 + ((Math.max(1, luckLv) - 1) / 19) * 0.28; // 0.52 (Lv.1) → 0.80 (Lv.20)
-  return isBurning() ? Math.min(0.92, d + 0.08) : d;
+  const lv = Math.max(1, Number(luckLv) || 1);
+  let d = lv <= 20
+    ? 0.52 + ((lv - 1) / 19) * 0.28 // 0.52 (Lv.1) → 0.80 (Lv.20)
+    : 0.80 + 0.195 * (1 - Math.exp(-(lv - 20) / 30)); // Lv.20+ 계속 상승 → 0.995
+  return isBurning() ? Math.min(0.999, d + 0.08) : d;
 }
 function getSummonTierWeights(luckLv) {
   const maxTier = getMaxTierForLuck(luckLv);
@@ -2917,7 +2920,7 @@ function rollSummonTier() {
   return info.maxTier;
 }
 function getSummonBaseCost() {
-  return Math.floor(100 * Math.pow(1.16, getLuckLevel() - 1));
+  return Math.floor(100 * Math.pow(1.16, Math.min(getLuckLevel() - 1, 100)));
 }
 function getSummonCost(count) {
   count = Math.max(1, Number(count) || 1);
@@ -3452,7 +3455,7 @@ function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(
 function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
 
 const COMBAT_UPGS = [
-  { key: "luck", name: "운(LUCK) 레벨 (Lv.1 → 20)", desc: "소환 가능 최고 티어 확장 + 고단계 확률 대폭 상승!", base: 150, mult: 1.52, max: LUCK_MAX_UPG, res: "gold" },
+  { key: "luck", name: "운(LUCK) 레벨 (무제한 ∞)", desc: "소환 가능 최고 티어 확장 + 고단계 확률 무한 상승!", base: 150, mult: 1.52, max: Infinity, res: "gold" },
   { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 20, mult: 1.55, max: 9, res: "gems" },
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
@@ -3476,7 +3479,7 @@ const QUESTS = [
 function getCost(def, lv) { return Math.floor(def.base * Math.pow(def.mult, lv)); }
 function buyUpgrade(group, key) {
   const def = (group === "combat" ? COMBAT_UPGS : CRAFT_UPGS).find(x => x.key === key);
-  const lv = state.upgrades[key] || 0; if (lv >= def.max) return;
+  const lv = state.upgrades[key] || 0; if (Number.isFinite(def.max) && lv >= def.max) return;
   const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
   state[def.res] -= cost; state.upgrades[key] = lv + 1;
   if (key === "luck") {
@@ -3686,28 +3689,28 @@ function renderSummon() {
   if (!state) return;
   const lv = getLuckLevel();
   const upgLv = Math.max(0, Math.floor(Number(state.upgrades.luck) || 0));
-  const maxed = upgLv >= LUCK_MAX_UPG;
   const maxTier = getMaxTierForLuck(lv);
   const odds = getSummonProbPct(lv);
 
   // ---- Luck banner ----
   const lvEl = document.getElementById("luckLvTxt");
-  if (lvEl) lvEl.textContent = `Lv.${lv}/${LUCK_MAX_LV}`;
+  if (lvEl) lvEl.textContent = `Lv.${lv} / ∞`;
   const luckDef = COMBAT_UPGS.find(d => d.key === "luck");
-  const luckCost = maxed ? 0 : getCost(luckDef, upgLv);
+  const luckCost = getCost(luckDef, upgLv);
   const luckBtn = document.getElementById("luckBuyBtn");
   if (luckBtn) {
-    luckBtn.disabled = maxed || state.gold < luckCost;
-    luckBtn.innerHTML = maxed ? `<span>MAX</span><span>Lv.${LUCK_MAX_LV}</span>` : `<span>운 강화</span><span>${fmt(luckCost)} G</span>`;
+    luckBtn.disabled = state.gold < luckCost;
+    luckBtn.innerHTML = `<span>운 강화</span><span>${fmt(luckCost)} G</span>`;
   }
   const bar = document.getElementById("luckBarFill");
-  if (bar) bar.style.width = ((lv / LUCK_MAX_LV) * 100) + "%";
+  if (bar) bar.style.width = (maxTier >= HEROES.length ? 100 : Math.min(100, (lv / 19) * 100)) + "%";
   const rangeEl = document.getElementById("luckRangeTxt");
   if (rangeEl) {
-    const nextLv = Math.min(LUCK_MAX_LV, lv + 1);
+    const nextLv = lv + 1;
     const nextMax = getMaxTierForLuck(nextLv);
     const boost = isBurning() ? ` · <b style="color:var(--orange)">버닝 고단계 확률 UP!</b>` : "";
-    rangeEl.innerHTML = `소환 가능 범위 <b style="color:#fff">T1 ~ T${maxTier}</b>${nextMax > maxTier ? ` · 다음 레벨 <b style="color:var(--cyan)">T${nextMax} 개방</b>` : ""}${boost}`;
+    const nextInfo = nextMax > maxTier ? ` · 다음 레벨 <b style="color:var(--cyan)">T${nextMax} 개방</b>` : ` · 계속 올릴수록 <b style="color:var(--gold)">고단계 확률 무한 UP!</b>`;
+    rangeEl.innerHTML = `소환 가능 범위 <b style="color:#fff">T1 ~ T${maxTier}</b>${nextInfo}${boost}`;
   }
   // ---- live probability preview strip ----
   const lo5 = Math.max(1, maxTier - 4);
@@ -3800,13 +3803,13 @@ function renderUpgrades() {
   }
   const list = upgSub === "combat" ? COMBAT_UPGS : CRAFT_UPGS;
   const upgHtml = list.map(def => {
-    const lv = state.upgrades[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
+    const lv = state.upgrades[def.key] || 0, isMax = Number.isFinite(def.max) && lv >= def.max, cost = getCost(def, lv);
     const btnCls = def.res === "gems" ? "buy-btn gem" : "buy-btn";
     const unit = def.res === "gems" ? "루비" : "G";
     const isLuck = def.key === "luck";
-    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 Lv.${1 + lv} · 소환 범위 T1~T${getMaxTierForLuck(1 + lv)}${isMax ? " (MAX)" : ` → 다음 Lv.${2 + lv}: T1~T${getMaxTierForLuck(2 + lv)} · 고단계 확률 UP!`}` : def.desc;
+    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 Lv.${1 + lv} · 소환 범위 T1~T${getMaxTierForLuck(1 + lv)} → 다음 Lv.${2 + lv}: ${getMaxTierForLuck(2 + lv) > getMaxTierForLuck(1 + lv) ? `T1~T${getMaxTierForLuck(2 + lv)} 개방 · ` : ""}고단계 확률 무한 UP!` : def.desc;
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
-    const lvTxt = isLuck ? `Lv.${1 + lv}/${LUCK_MAX_LV}` : `Lv.${lv}/${def.max}`;
+    const lvTxt = isLuck ? `Lv.${1 + lv} / ∞` : `Lv.${lv}/${def.max}`;
     return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
       <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
