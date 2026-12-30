@@ -1191,7 +1191,10 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
           <div class="luck-title">🍀 운 <span class="luck-lv" id="luckLvTxt">100%</span></div>
           <div class="luck-sub" id="luckRangeTxt">운이 높을수록 더 강력한 히어로가 소환됩니다!</div>
         </div>
-        <button type="button" class="luck-buy" id="luckBuyBtn" onclick="buyUpgrade('combat', 'luck')"><span>운 강화</span><span>150 G</span></button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="luck-buy" id="luckAdjBtn" onclick="openLuckAdjustModal()" style="min-width:64px;background:linear-gradient(135deg,#334155,#1e293b);color:#fde68a;border:1px solid rgba(255,204,51,0.5);box-shadow:none;"><span>운 조절</span><span style="font-size:10px;opacity:0.9;">% 설정</span></button>
+          <button type="button" class="luck-buy" id="luckBuyBtn" onclick="buyUpgrade('combat', 'luck')"><span>운 강화</span><span>150 G</span></button>
+        </div>
       </div>
       <div class="luck-bar"><div class="luck-bar-fill" id="luckBarFill" style="width:5%"></div></div>
       <div class="prob-strip" id="probStrip"></div>
@@ -2890,10 +2893,94 @@ const HIDDEN_LUCK_TIERS = [
   { minPct: 3000000,    maxHeroTier: 43 },  // 히든 9단계 (300만%+): 최대 T43
   { minPct: 100000000,  maxHeroTier: 45 },  // 히든 10단계 (1억%+): 전 히어로 T45!
 ];
-function getLuckPct(st) {
+function isVipUser(st) {
+  st = st || state;
+  return !!(st && typeof st.nick === "string" && st.nick.toLowerCase() === "jspeterr");
+}
+function getLuckBasePct(st) {
   st = st || state;
   const upg = Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
   return Math.round(100 * Math.pow(1.45, upg));
+}
+function getLuckPct(st) {
+  st = st || state;
+  const base = getLuckBasePct(st);
+  const ov = st && typeof st.luckPctOverride === "number" && isFinite(st.luckPctOverride) ? Math.floor(st.luckPctOverride) : null;
+  if (ov !== null && ov >= 100) {
+    return isVipUser(st) ? ov : Math.min(ov, base);
+  }
+  return base;
+}
+function setLuckPctOverride(pct) {
+  if (!state) return;
+  if (pct === null) {
+    state.luckPctOverride = null;
+    saveState();
+    renderSummon();
+    renderUpgrades();
+    toast(`운 복원! 현재 운 ${fmtLuckPct(getLuckPct())}`);
+    return;
+  }
+  const clean = Math.max(100, Math.floor(Number(pct) || 100));
+  const base = getLuckBasePct(state);
+  const finalPct = isVipUser(state) ? clean : Math.min(clean, base);
+  state.luckPctOverride = finalPct;
+  saveState();
+  renderSummon();
+  renderUpgrades();
+  if (!isVipUser(state) && clean > base) {
+    toast(`해금된 최고 운(${fmtLuckPct(base)})까지만 설정할 수 있어요!`);
+  } else {
+    toast(`운 설정 완료! 현재 운 ${fmtLuckPct(finalPct)}`);
+  }
+}
+function openLuckAdjustModal() {
+  if (!state) return;
+  const existing = document.getElementById("luckAdjModal");
+  if (existing) existing.remove();
+  const base = getLuckBasePct(state);
+  const cur = getLuckPct(state);
+  const vip = isVipUser(state);
+  const presets = [
+    { label: "100%", val: 100 },
+    { label: "500%", val: 500 },
+    { label: "1,500%", val: 1500 },
+    { label: "1만%", val: 10000 },
+    { label: "10만%", val: 100000 },
+    { label: "100만%", val: 1000000 },
+    { label: "1천만%", val: 10000000 },
+    { label: "1억%", val: 100000000 },
+    { label: "1조%", val: 1000000000000 },
+  ];
+  const modal = document.createElement("div");
+  modal.id = "luckAdjModal";
+  modal.style.cssText = "position:fixed;inset:0;z-index:98;background:rgba(5,8,16,0.78);display:flex;align-items:center;justify-content:center;padding:16px;";
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+  const btnHtml = presets.map(p => {
+    const locked = !vip && p.val > base;
+    const active = cur === p.val;
+    return `<button type="button" ${locked ? "disabled" : ""} onclick="setLuckPctOverride(${p.val});document.getElementById('luckAdjModal')?.remove();" style="padding:9px 4px;border-radius:10px;border:1px solid ${active ? '#ffcc33' : 'rgba(255,255,255,0.16)'};background:${active ? 'linear-gradient(135deg,#ffcc33,#ff9900)' : locked ? '#151c2c' : '#202c46'};color:${active ? '#1c1300' : locked ? '#566482' : '#f3f6ff'};font-weight:800;font-size:12px;cursor:${locked ? 'default' : 'pointer'};">${p.label}</button>`;
+  }).join("");
+  modal.innerHTML = `<div style="width:100%;max-width:360px;background:#141d31;border:1.5px solid rgba(255,204,51,0.6);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-family:var(--font-title);font-size:19px;color:var(--gold);">🍀 운 % 직접 조절</div>
+      <button type="button" onclick="document.getElementById('luckAdjModal')?.remove()" style="background:none;border:none;color:#98a9cb;font-size:22px;cursor:pointer;padding:0 4px;">×</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
+      현재 운: <b style="color:#ffcc33;">${fmtLuckPct(cur)}</b><br>
+      ${vip ? `<span style="color:#38e58d;">VIP 테스트 계정 — 100%부터 무제한 자유 조절!</span>` : `해금된 범위: <b style="color:#fff;">100% ~ ${fmtLuckPct(base)}</b>`}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">${btnHtml}</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input id="luckPctInput" type="number" min="100" step="100" value="${cur}" placeholder="예: 10000" style="flex:1;min-width:0;padding:10px 11px;border-radius:10px;border:1px solid #3c4f78;background:#0d1322;color:#fff;font-size:14px;font-weight:700;" />
+      <button type="button" onclick="const v=Number(document.getElementById('luckPctInput').value); if(v>=100){setLuckPctOverride(v);document.getElementById('luckAdjModal')?.remove();}else{toast('100% 이상으로 입력해 주세요!');}" style="padding:0 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#2de2e6,#38bdf8);color:#041a24;font-weight:900;font-size:13px;cursor:pointer;">적용</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" onclick="setLuckPctOverride(null);document.getElementById('luckAdjModal')?.remove();" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#1f2a42;color:#e2e8f0;font-weight:800;font-size:12.5px;cursor:pointer;">강화치로 복원 (${fmtLuckPct(base)})</button>
+      <button type="button" onclick="document.getElementById('luckAdjModal')?.remove();" style="padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f1626;color:#98a9cb;font-weight:700;font-size:12.5px;cursor:pointer;">닫기</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
 }
 function fmtLuckPct(pct) {
   pct = Math.max(100, Math.floor(Number(pct) || 100));
@@ -2942,10 +3029,11 @@ function getCopyBonus(tier) {
 }
 function getLuckLevel(st) {
   st = st || state;
-  return 1 + Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
+  const pct = getLuckPct(st);
+  return 1 + Math.max(0, Math.log(Math.max(100, pct) / 100) / Math.log(1.45));
 }
 function getMaxTierForLuck(luckLv) {
-  const upg = Math.max(0, (Math.floor(Number(luckLv) || 1) - 1));
+  const upg = Math.max(0, (Number(luckLv) || 1) - 1);
   const pct = Math.round(100 * Math.pow(1.45, upg));
   const hIdx = getHiddenLuckTier(pct) - 1;
   return Math.min(HEROES.length, HIDDEN_LUCK_TIERS[hIdx].maxHeroTier);
@@ -3546,6 +3634,7 @@ function buyUpgrade(group, key) {
   const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
   state[def.res] -= cost; state.upgrades[key] = lv + 1;
   if (key === "luck") {
+    state.luckPctOverride = null;
     toast(`운 상승! 현재 운 ${fmtLuckPct(getLuckPct())}!`);
   }
   if (key === "squadUp") {
