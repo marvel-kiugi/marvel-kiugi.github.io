@@ -1414,7 +1414,7 @@ const RARITY_META = {
 };
 
 const SKINS = [
-  // === SECRET (BOX ONLY 0.5% — 10 ULTRA-RARE!) ===
+  // === SECRET (BOX ONLY 1% — ULTRA-RARE!) ===
   { id: "ss_bw", tier: 1, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
   { id: "ss_bw_summer", tier: 1, rarity: "secret", boxOnly: true, name: "썸머 스파이 퀸", img: "assets/ss_bw_summer.png", bonus: 0.70, desc: "시크릿! 한여름 태양과 파도 홀로그램 오라를 두른 스포티 썸머 룩 블랙 위도우" },
   { id: "ss_psy", tier: 13, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
@@ -1629,7 +1629,7 @@ function openSkinShop(tab) {
   document.getElementById("skTabGacha").classList.toggle("active", currentSkinTab === "gacha");
   const body = document.getElementById("skinShopBody");
   if (currentSkinTab === "shop") {
-    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(0.5%)로 나옵니다.</div>
+    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(1%)로 나옵니다.</div>
     <div class="skin-grid">${SKINS.map(s => {
       const h = HEROES[s.tier - 1];
       const rm = RARITY_META[s.rarity] || RARITY_META.rare;
@@ -1644,7 +1644,7 @@ function openSkinShop(tab) {
         ${owned
           ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
           : s.boxOnly
-            ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (0.5%)</button>`
+            ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (1%)</button>`
             : `<div class="skin-buy-row">
                  <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
                  <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
@@ -1654,7 +1654,7 @@ function openSkinShop(tab) {
   } else {
     const pool = getGachaPool();
     const poolSecret = pool.filter(s => s.rarity === "secret").length;
-    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b>시크릿 ${poolSecret}종(0.5%)</b>에 도전해 보세요!</div>`;
+    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b>시크릿 ${poolSecret}종(1%)</b>에 도전해 보세요!</div>`;
     if (lastGachaResults.length) {
       const total = lastGachaResults.length;
       const rank = { secret: 0, myth: 1, leg: 2, rare: 3 };
@@ -1695,10 +1695,10 @@ function openSkinShop(tab) {
         <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (4,500 루비)</button>
       </div>
       <div class="gacha-rates">
-        <span style="color:#2563eb">희귀 68%</span>
+        <span style="color:#2563eb">희귀 67.5%</span>
         <span style="color:#d97706">전설 24%</span>
         <span style="color:#9333ea">신화 7.5%</span>
-        <span style="color:#db2777">시크릿 0.5%</span>
+        <span style="color:#db2777">시크릿 1%</span>
       </div>
       ${resultsHtml}
     </div>`;
@@ -1711,7 +1711,7 @@ function rollOneSkin() {
   if (!pool.length) return null;
   const r = Math.random() * 100;
   let rarity = "rare";
-  if (r < 0.5) rarity = "secret";
+  if (r < 1.0) rarity = "secret";
   else if (r < 8.0) rarity = "myth";
   else if (r < 32.0) rarity = "leg";
   // 보유 히어로 풀에 해당 등급 스킨이 없으면 보유 풀 안에서 다음 등급으로 자동 폴백!
