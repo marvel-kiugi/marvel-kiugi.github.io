@@ -3527,12 +3527,13 @@ function performAttack(isManual = false) {
 }
 
 // ===== HIT GOLD & STAGE REWARDS (2-CURRENCY ECONOMY: GOLD + RUBIES) =====
-const GOLD_BOOST = 0.72; // balanced pacing with real progression walls!
+const GOLD_BOOST = 0.65; // mid/late-game wall!
 function getHitGold(tier, dmg) {
   if (!state) return 0;
   const st = state.stage;
-  const stageMul = Math.pow(1.22, st - 1);
-  const earlyMul = st <= 10 ? (1.25 - (st - 1) * 0.025) : 1; // mild early welcome, then real walls!
+  const stageMul = Math.pow(1.20, st - 1);
+  // Generous stages 1-15 (3.2x -> 1.0x), then real walls starting at stage 16+!
+  const earlyMul = st <= 15 ? (3.2 - (st - 1) * (2.2 / 14)) : 1;
   const tierMul = 1 + Math.max(0, tier - 1) * 0.10;
   const baseDmg = Math.max(1, getHeroDmg(tier));
   const dmgMul = Math.min(3.2, Math.pow(Math.max(1, dmg) / baseDmg, 0.32));
@@ -3541,7 +3542,8 @@ function getHitGold(tier, dmg) {
   return Math.max(1, Math.floor(6 * GOLD_BOOST * stageMul * earlyMul * tierMul * dmgMul * goldUp * burn));
 }
 function getStageKillGold(isBoss) {
-  return Math.floor(22 * GOLD_BOOST * Math.pow(1.24, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
+  const earlyKill = state.stage <= 15 ? (2.3 - (state.stage - 1) * (1.3 / 14)) : 1;
+  return Math.floor(22 * GOLD_BOOST * Math.pow(1.22, state.stage - 1) * earlyKill * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
 }
 function getStageKillGems(isBoss) {
   if (isBoss) return Math.min(45, 15 + Math.floor(state.stage / 5) * 3); // juicy boss ruby burst 15~45
