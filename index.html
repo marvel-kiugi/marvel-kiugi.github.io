@@ -1121,7 +1121,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
     <h1 class="login-title">마블 히어로 키우기</h1>
-    <p class="login-sub">운(LUCK)을 올려 소환하고 T70 원 어보브 올까지!</p>
+    <p class="login-sub">운(LUCK)을 올려 소환하고 T100 원 어보브 올까지!</p>
     <div class="login-tabs">
       <button type="button" class="login-tab active" id="tabLoginBtn" onclick="setAuthMode('login')">로그인</button>
       <button type="button" class="login-tab" id="tabSignupBtn" onclick="setAuthMode('signup')">새 계정 만들기</button>
@@ -1256,7 +1256,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
       <div class="collection-title">🦸 보유 히어로 컬렉션</div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
         <button type="button" onclick="autoEquipBestSquad(false)" style="border:1.5px solid #fde047;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;color:#111827;background:linear-gradient(135deg,#fde047,#fb923c);cursor:pointer;box-shadow:0 2px 0 #92400e;">⚡ 최강 자동 장착</button>
-        <div class="collection-count" id="collectionCount">0 / 70명</div>
+        <div class="collection-count" id="collectionCount">0 / 100명</div>
       </div>
     </div>
     <div class="collection-grid" id="collectionGrid"></div>
@@ -1285,7 +1285,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   <!-- TAB 5: CODEX -->
   <main class="tab-view" id="tab-codex">
     <div class="sub-tabs">
-      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (70)</button>
+      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (100)</button>
       <button type="button" class="sub-tab" onclick="setCodexSub('villains', this)">빌런 도감 (14)</button>
     </div>
     <div class="codex-grid" id="codexGrid"></div>
@@ -1352,76 +1352,106 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 <script>
 // ===== GAME DATA =====
 const HEROES = [
-  { t: 1, name: "블랙 위도우", grade: "스트리트", fx: "위도우 바이트 연사", color: "#2b2f3c", acc: "#ff3b5c", dmg: 12, lore: "레드룸 최정예 스파이 요원. 화려한 전기 스팅어 연타로 전장을 시작해요." },
-  { t: 2, name: "호크아이", grade: "스트리트", fx: "트릭 화살 저격", color: "#3b2c63", acc: "#c084fc", dmg: 22, lore: "백발백중의 명사수. 폭약 화살로 빌런의 빈틈을 노립니다." },
-  { t: 3, name: "데어데블", grade: "스트리트", fx: "빌리 클럽 투척", color: "#7f1d1d", acc: "#fb7185", dmg: 40, lore: "헬스 키친의 수호자. 초감각으로 어둠 속에서도 정확히 타격합니다." },
-  { t: 4, name: "퍼니셔", grade: "스트리트", fx: "중화기 화망", color: "#1e293b", acc: "#f8fafc", dmg: 74, lore: "자비 없는 중화기 스페셜리스트. 인간 최강급 화력을 퍼붓습니다." },
-  { t: 5, name: "로켓 라쿤", grade: "가디언즈", fx: "플라즈마 캐논 난사", color: "#9a3412", acc: "#fb923c", dmg: 135, lore: "작은 체구에 거대한 중화기를 들고 전장을 쓸어버리는 천재 거너!" },
-  { t: 6, name: "앤트맨", grade: "어벤져스", fx: "핌 입자 거대화 강타", color: "#991b1b", acc: "#ef4444", dmg: 250, lore: "개미만큼 작아졌다가 빌딩만큼 커지며 전장을 뒤흔드는 히어로." },
-  { t: 7, name: "문나이트", grade: "스트리트", fx: "크레센트 다트 폭풍", color: "#334155", acc: "#e2e8f0", dmg: 460, lore: "달의 신 콘슈의 기사. 은빛 초승달 표창으로 어둠을 찢습니다." },
-  { t: 8, name: "윈터 솔저", grade: "어벤져스", fx: "비브라늄 암 강타", color: "#1e293b", acc: "#60a5fa", dmg: 850, special: true, lore: "강철 왼팔과 냉철한 사격술을 지닌 전설의 암살자이자 수호자." },
-  { t: 9, name: "스타로드", grade: "가디언즈", fx: "엘리멘트 건 듀얼샷", color: "#7f1d1d", acc: "#fbbf24", dmg: 1550, lore: "우주를 누비는 무법자 캡틴! 번개와 화염 탄환을 동시에 난사해요." },
-  { t: 10, name: "캡틴 아메리카", grade: "어벤져스", fx: "비브라늄 방패 도탄", color: "#1d4ed8", acc: "#ef4444", dmg: 2850, lore: "슈퍼 솔저 혈청과 비브라늄 방패로 팀의 선두를 지키는 리더." },
-  { t: 11, name: "블랙 팬서", grade: "어벤져스", fx: "비브라늄 충격파 폭발", color: "#312e81", acc: "#a855f7", dmg: 5200, lore: "와칸다의 국왕. 충격을 흡수했다가 보라빛 에너지로 되돌려 줍니다." },
-  { t: 12, name: "데드풀", grade: "X-포스", fx: "쌍검 X-슬래시", color: "#b91c1c", acc: "#f8fafc", dmg: 9600, special: true, lore: "불사신급 힐링 팩터와 화려한 쌍검술! 제4의 벽을 넘나드는 용병." },
-  { t: 13, name: "사일록", grade: "X-맨", fx: "사이킥 카타나 일섬", color: "#701a75", acc: "#f472b6", dmg: 17500, special: true, lore: "정신 에너지로 빚은 보라빛 카타나로 적의 의식을 단칼에 베어 넘깁니다!" },
-  { t: 14, name: "울버린", grade: "X-맨", fx: "아다만티움 3연 클로", color: "#ca8a04", acc: "#38bdf8", dmg: 32000, lore: "강철보다 단단한 아다만티움 클로로 모든 것을 가르는 야성적 전사." },
-  { t: 15, name: "스파이더맨", grade: "에이스", fx: "거미줄 웹 스트라이크", color: "#dc2626", acc: "#3b82f6", dmg: 59000, lore: "스파이더 센스와 괴력으로 도시를 지키는 친절한 이웃 히어로." },
-  { t: 16, name: "로그", grade: "X-맨", fx: "에너지 흡수 드레인 펀치", color: "#15803d", acc: "#fde047", dmg: 108000, special: true, lore: "접촉한 상대의 힘과 능력을 흡수하는 매력적인 뮤턴트 에이스!" },
-  { t: 17, name: "베놈", grade: "심비오트", fx: "심비오트 촉수 & 포식", color: "#0b0f17", acc: "#38bdf8", dmg: 200000, special: true, lore: "치명적인 수호자! 거대한 턱과 촉수로 빌런을 통째로 삼킵니다." },
-  { t: 18, name: "스톰", grade: "X-맨", fx: "천둥 폭풍 허리케인", color: "#1e3a8a", acc: "#7dd3fc", dmg: 365000, lore: "하늘과 날씨를 지배하는 여신! 거대한 번개 폭풍을 내리꽂습니다." },
-  { t: 19, name: "아이언맨", grade: "S급 히어로", fx: "리펄서 & 유니빔", color: "#b91c1c", acc: "#38bdf8", dmg: 670000, lore: "나노 아머에서 뿜어지는 고출력 유니빔으로 전장을 관통합니다." },
-  { t: 20, name: "비전", grade: "S급 히어로", fx: "마인드 스톤 레이저", color: "#065f46", acc: "#fde047", dmg: 1230000, lore: "이마의 마인드 스톤에서 황금 광선을 쏘아 적의 분자를 분해합니다." },
-  { t: 21, name: "헐크", grade: "S급 히어로", fx: "감마 썬더클랩", color: "#15803d", acc: "#4ade80", dmg: 2250000, lore: "분노할수록 끝없이 강해지는 순수 물리 괴력의 화신!" },
-  { t: 22, name: "고스트 라이더", grade: "복수의 정령", fx: "지옥불 사슬 & 참회의 시선", color: "#7c2d12", acc: "#fb923c", dmg: 4150000, special: true, lore: "영혼을 태우는 지옥불의 주인. 거대한 불사슬로 전장을 태웁니다!" },
-  { t: 23, name: "토르", grade: "신급", fx: "스톰브레이커 천둥 낙뢰", color: "#1e3a8a", acc: "#38bdf8", dmg: 7600000, lore: "하늘에서 거대한 낙뢰를 내리꽂아 전장 전체를 마비시키는 천둥의 신." },
-  { t: 24, name: "닥터 스트레인지", grade: "신급", fx: "황금 엘드리치 마법진", color: "#6b21a8", acc: "#fbbf24", dmg: 14000000, lore: "미러 디멘션과 거대한 마법진을 펼쳐 차원 단위의 공격을 가합니다." },
-  { t: 25, name: "스칼렛 위치", grade: "현실 조작", fx: "혼돈의 헥스 폭발", color: "#881337", acc: "#fb7185", dmg: 26000000, lore: "진홍빛 혼돈 마법으로 현실 자체를 뒤트는 최강급 마녀." },
-  { t: 26, name: "캡틴 마블", grade: "코스믹", fx: "바이너리 포톤 빔", color: "#1d4ed8", acc: "#fde047", dmg: 48000000, lore: "별의 폭발 같은 광자 에너지를 휘두르며 행성을 가로지릅니다." },
-  { t: 27, name: "실버 서퍼", grade: "코스믹", fx: "파워 코스믹 혜성 돌진", color: "#475569", acc: "#bae6fd", dmg: 88000000, lore: "은빛 보드를 타고 우주의 힘을 직접 쏘아 보내는 사자." },
-  { t: 28, name: "오딘", grade: "올파더", fx: "궁니르 황금 신창 강림", color: "#92400e", acc: "#fde047", dmg: 162000000, lore: "아스가르드의 주신. 절대 빗나가지 않는 신의 창이 전장을 꿰뚫습니다." },
-  { t: 29, name: "진 그레이 (피닉스)", grade: "코스믹 피닉스", fx: "피닉스 포스 불사조 강림", color: "#991b1b", acc: "#facc15", dmg: 300000000, special: true, lore: "우주의 생명과 파괴의 화신! 황금 불사조의 날개로 전장을 정화합니다!" },
-  { t: 30, name: "리빙 트리뷰널", grade: "다중우주", fx: "삼위일체 우주 심판", color: "#3b0764", acc: "#fde047", dmg: 600000000, special: true, lore: "모든 다중우주의 균형을 집행하는 절대 심판관. 다중우주의 최후의 심판자!" },
-  { t: 31, name: "매직", grade: "X-맨", fx: "소울소드 인페르노 슬래시", color: "#1e1b4b", acc: "#fbbf24", dmg: 1120000000, special: true, lore: "지옥의 차원문을 열고 빛나는 소울소드로 악마와 적을 베어 넘기는 뮤턴트 소드마스터." },
-  { t: 32, name: "엠마 프로스트", grade: "X-맨", fx: "다이아몬드 크리스탈 스톰", color: "#e0f2fe", acc: "#bae6fd", dmg: 2100000000, special: true, lore: "피부를 단단한 다이아몬드로 변환해 어떤 공격도 튕겨내는 백의의 크리스탈 퀸." },
-  { t: 33, name: "인비저블 우먼", grade: "판타스틱 4", fx: "코스믹 포스필드 버스트", color: "#1d4ed8", acc: "#67e8f9", dmg: 3900000000, lore: "보이지 않는 우주 에너지로 거대한 방벽을 만들어 적을 압살하는 히어로 팀의 여주인공." },
-  { t: 34, name: "가모라", grade: "가디언즈", fx: "제노사이드 스타블레이드", color: "#0f172a", acc: "#34d399", dmg: 7300000000, lore: "우주에서 가장 위험한 여성이라 불리는 최강의 검사. 단 한 번의 베기로 행성을 가릅니다." },
-  { t: 35, name: "엘렉트라", grade: "스트리트", fx: "크림슨 트윈 사이 난무", color: "#7f1d1d", acc: "#ef4444", dmg: 13500000000, lore: "쌍사이를 쥔 붉은 암살자. 그림자처럼 파고들어 단숨에 급소를 꿰뚫습니다." },
-  { t: 36, name: "쉬-헐크", grade: "감마 타이탄", fx: "감마 썬더 펀치", color: "#166534", acc: "#a855f7", dmg: 25000000000, lore: "헐크의 힘과 지성을 함께 지닌 에메랄드빛 여전사. 우아하게 전장을 부숩니다." },
-  { t: 37, name: "발키리", grade: "아스가르드", fx: "발할라 윙드 스피어", color: "#92400e", acc: "#fde047", dmg: 45000000000, lore: "아스가르드의 날개 달린 전장의 처녀. 번개를 두른 창으로 용사들의 영혼을 이끕니다." },
-  { t: 38, name: "스파이더-그웬", grade: "스파이더", fx: "네온 핑크 웹 스윙 킥", color: "#be185d", acc: "#f472b6", dmg: 82000000000, lore: "하얀 후드와 핑크빛 거미줄을 휘두르는 리듬감 넘치는 스파이더 히어로." },
-  { t: 39, name: "휴먼 토치", grade: "판타스틱 4", fx: "슈퍼노바 파이어 버스트", color: "#c2410c", acc: "#fb923c", dmg: 150000000000, lore: "온몸을 초신성 불꽃으로 태우며 하늘을 날아 적을 불태우는 불의 히어로." },
-  { t: 40, name: "미스터 판타스틱", grade: "판타스틱 4", fx: "일라스틱 코스믹 피니시", color: "#1e3a8a", acc: "#60a5fa", dmg: 270000000000, lore: "천재적인 두뇌와 무한히 늘어나는 몸으로 팀을 이끄는 판타스틱 4의 리더." },
-  { t: 41, name: "씽", grade: "판타스틱 4", fx: "록 타이탄 메테오 스매시", color: "#9a3412", acc: "#fbbf24", dmg: 490000000000, lore: "주황빛 바위로 이루어진 불굴의 거인. 그라운드 슬램 한 방으로 대지를 쪼갭니다." },
-  { t: 42, name: "갬빗", grade: "X-맨", fx: "킨틱 카드 로얄 플러시", color: "#7f1d1d", acc: "#e879f9", dmg: 880000000000, special: true, lore: "트렌치코트의 매력적인 도적. 마젠타빛 폭발 카드를 던져 전장을 터뜨립니다." },
-  { t: 43, name: "나이트크롤러", grade: "X-맨", fx: "뱀프 텔레포트 쌍검 난무", color: "#312e81", acc: "#8b5cf6", dmg: 1600000000000, lore: "보랏빛 연기와 함께 순간이동하는 푸른 악마 검객. 쌍검으로 허를 찌릅니다." },
-  { t: 44, name: "사이클롭스", grade: "X-맨", fx: "오메가 루비 옵틱 빔", color: "#1e3a8a", acc: "#f43f5e", dmg: 2900000000000, special: true, lore: "황금 루비 바이저에서 진홍빛 광선을 쏘아내는 냉철한 X-맨의 사령관." },
-  { t: 45, name: "센트리", grade: "황금의 신", fx: "골든 솔라 저지먼트", color: "#b45309", acc: "#fde047", dmg: 5300000000000, special: true, lore: "태양의 힘을 지닌 황금빛 전능한 수호자. 단 한 번의 일격으로 우주를 정화합니다." },
-  { t: 46, name: "헬라", grade: "죽음의 여신", fx: "엔들리스 나이트 소드 레인", color: "#0f3d2e", acc: "#34d399", dmg: 9.8e12, special: true, lore: "아스가르드의 죽음의 여신. 검은 사슴뿔 왕관과 에메랄드빛 영혼검으로 끝없는 검의 폭풍을 부릅니다." },
-  { t: 47, name: "와스프", grade: "어벤져스", fx: "스팅거 에너지 스웜", color: "#a16207", acc: "#fde047", dmg: 1.8e13, lore: "황금빛 에너지 날개로 날아올라 무수한 스팅어 폭격을 퍼붓는 초소형 전투의 달인." },
-  { t: 48, name: "블랙 캣", grade: "스트리트", fx: "나인 라이브 클로 러시", color: "#1e293b", acc: "#e2e8f0", dmg: 3.35e13, lore: "플래티넘 블론드 도적. 행운의 은빛 발톱으로 적의 약점을 놀라운 타이밍에 긁어냅니다." },
-  { t: 49, name: "실크", grade: "스파이더", fx: "실크 웹 바인드 스트라이크", color: "#0f172a", acc: "#e2e8f0", dmg: 6.2e13, lore: "은빛 거미줄을 자유자재로 다루는 유연한 스파이더 히어로. 촘촘한 실크 그물에 적을 묶어버립니다." },
-  { t: 50, name: "스파이더우먼", grade: "스파이더", fx: "바이오일렉트릭 베놈 블래스트", color: "#b91c1c", acc: "#fde047", dmg: 1.15e14, lore: "황금빛 바이오 에너지 날개를 펼치고 강력한 베놈 블래스트를 쏘아내는 스파이더 히어로." },
-  { t: 51, name: "캡틴 카터", grade: "어벤져스", fx: "비브라늄 실드 브리티시 슬램", color: "#1d4ed8", acc: "#ef4444", dmg: 2.12e14, lore: "영국의 슈퍼 솔저. 유니언 잭 방패로 적의 공격을 튕겨내며 전장을 지휘합니다." },
-  { t: 52, name: "도미노", grade: "X-포스", fx: "프로바빌리티 더블 탭", color: "#111827", acc: "#f8fafc", dmg: 3.9e14, special: true, lore: "확률을 조작하는 용병. 두 자루 은빛 권총이 언제나 행운처럼 적의 급소를 꿰뚫습니다." },
-  { t: 53, name: "만티스", grade: "가디언즈", fx: "엠패틱 필라이트 버스트", color: "#166534", acc: "#86efac", dmg: 7.2e14, lore: "감정을 읽고 다스리는 외계 전사. 초록빛 엠패틱 에너지로 적의 의지를 꺾어버립니다." },
-  { t: 54, name: "네뷸라", grade: "가디언즈", fx: "사이버네틱 트윈 블레이드", color: "#312e81", acc: "#a855f7", dmg: 1.33e15, lore: "반은 기계인 우주 전사. 보랏빛 에너지 쌍검으로 거침없이 적진을 베어 들어갑니다." },
-  { t: 55, name: "아담 워록", grade: "코스믹", fx: "솔라 워록 코스믹 노바", color: "#b45309", acc: "#fde047", dmg: 2.45e15, special: true, lore: "황금빛 피부와 코스믹 파워를 지닌 우주의 수호자. 태양처럼 타오르는 주먹으로 악을 정화합니다." },
-  { t: 56, name: "노바", grade: "노바 군단", fx: "노바 포스 슈퍼노바 블래스트", color: "#1d4ed8", acc: "#fbbf24", dmg: 4.5e15, lore: "노바 군단의 최강 센추리온. 황금빛 별의 힘을 폭발시켜 은하를 가로지르는 빔을 쏩니다." },
-  { t: 57, name: "블레이드", grade: "헌터", fx: "아다만티움 카타나 뱀파이어 헌트", color: "#0b0f17", acc: "#ef4444", dmg: 8.3e15, lore: "흡혈귀를 사냥하는 반쪽짜리 뱀파이어. 은빛 카타나와 중화기로 어둠의 존재를 베어냅니다." },
-  { t: 58, name: "콜로서스", grade: "X-맨", fx: "오르가닉 스틸 콜로서스 슬램", color: "#475569", acc: "#cbd5e1", dmg: 1.53e16, lore: "온몸이 강철로 변하는 거대한 뮤턴트. 강철 주먹 한 방으로 대지를 울립니다." },
-  { t: 59, name: "아이스맨", grade: "X-맨", fx: "앱솔루트 제로 아이스 노바", color: "#0e7490", acc: "#a5f3fc", dmg: 2.82e16, lore: "얼음을 자유자재로 조종하는 오메가급 뮤턴트. 절대영도의 빙결 광선으로 모든 것을 얼려버립니다." },
-  { t: 60, name: "X-23 (로라)", grade: "X-맨", fx: "아다만티움 버서커 클로", color: "#ca8a04", acc: "#bef264", dmg: 5.2e16, lore: "울버린의 유전자를 이어받은 소녀 전사. 두 손의 아다만티움 발톱으로 무서운 속도로 내달립니다." },
-  { t: 61, name: "슈리", grade: "와칸다", fx: "바이브라늄 키네틱 펄스", color: "#4c1d95", acc: "#c084fc", dmg: 9.6e16, lore: "와칸다의 천재 공주. 바이브라늄 건틀릿에 모은 충격을 보랏빛 에너지로 되돌려줍니다." },
-  { t: 62, name: "제시카 존스", grade: "스트리트", fx: "아메시스트 쥬얼 쇼크 브롤", color: "#5b21b6", acc: "#a78bfa", dmg: 1.78e17, lore: "불굴의 사립 탐정. 초인적인 괴력과 보랏빛 충격파로 수많은 적을 때려눕힙니다." },
-  { t: 63, name: "미즈 마블", grade: "코스믹", fx: "크리스탈 라이트 스타 버스트", color: "#1d4ed8", acc: "#fde047", dmg: 3.29e17, lore: "우주 에너지로 몸을 감싼 에너지 히어로. 황금빛 크리스털 빛의 주먹으로 별을 부숩니다." },
-  { t: 64, name: "마이티 토르", grade: "신급", fx: "썬더 발키리 해머 스톰", color: "#b45309", acc: "#93c5fd", dmg: 6.08e17, special: true, lore: "묠니르를 이어받은 지구의 천둥 여신. 날개 달린 투구와 번개 망치로 하늘을 가릅니다." },
-  { t: 65, name: "스펙트럼", grade: "코스믹", fx: "프리즘 라인 레인보우 버스트", color: "#475569", acc: "#f0abfc", dmg: 1.12e18, special: true, lore: "빛의 모든 스펙트럼으로 변신하는 우주 에너지 히어로. 무지갯빛 광선으로 전장을 정화합니다." },
-  { t: 66, name: "미스틱", grade: "X-맨", fx: "미라지 바이올렛 블레이드", color: "#1e3a8a", acc: "#fbbf24", dmg: 2.07e18, lore: "어떤 모습으로든 변신하는 푸른 피부의 변신술사. 호박빛 눈동자로 적의 허를 찌릅니다." },
-  { t: 67, name: "닥터 둠", grade: "라트베리아", fx: "아케인 둠 에너지 폭풍", color: "#166534", acc: "#4ade80", dmg: 3.83e18, special: true, lore: "라트베리아의 강철 군주. 초록빛 아케인 마법과 중갑옷으로 세계를 지배하려 합니다." },
-  { t: 68, name: "마그네토", grade: "뮤턴트 군주", fx: "오메가 마그네틱 스톰", color: "#7f1d1d", acc: "#c084fc", dmg: 7.1e18, special: true, lore: "자기장을 지배하는 뮤턴트의 군주. 쇠붙이를 폭풍처럼 몰아붙여 모든 것을 짓밟습니다." },
-  { t: 69, name: "비욘더", grade: "초월 존재", fx: "비욘드 갤럭시 크리에이션", color: "#334155", acc: "#fef08a", dmg: 1.31e19, special: true, lore: "우주 그 자체를 초월한 존재. 손끝에서 은하를 탄생시키고 모든 법칙을 무시합니다." },
-  { t: 70, name: "원 어보브 올", grade: "전능자", fx: "크리에이션 저지먼트", color: "#b45309", acc: "#fef08a", dmg: 2.43e19, special: true, lore: "모든 우주를 창조한 절대자. 황금빛 은하의 날개를 펼치고 온 우주를 심판합니다." },
+  { t: 1, name: "호크아이", grade: "스트리트", fx: "트릭 화살 저격", color: "#3b2c63", acc: "#c084fc", dmg: 12, lore: "백발백중의 명사수. 폭약 화살로 빌런의 빈틈을 노립니다." },
+  { t: 2, name: "케이트 비숍", grade: "지구 최강 궁수", fx: "바이올렛 에너지 보우 샷", color: "#4c1d95", acc: "#c084fc", dmg: 19, lore: "보랏빛 에너지 활을 다루는 명사수. 어떤 각도에서도 적의 약점을 정확히 꿰뚫습니다." },
+  { t: 3, name: "블랙 위도우", grade: "스트리트", fx: "위도우 바이트 연사", color: "#2b2f3c", acc: "#ff3b5c", dmg: 29, lore: "레드룸 최정예 스파이 요원. 화려한 전기 스팅어 연타로 전장을 시작해요." },
+  { t: 4, name: "옐레나 벨로바", grade: "화이트 위도우", fx: "트윈 스턴 배턴 댄스", color: "#0f172a", acc: "#38bdf8", dmg: 45, lore: "전설적인 레드룸 출신 스파이. 쌍 전격봉으로 소리 없이 적을 제압합니다." },
+  { t: 5, name: "퍼니셔", grade: "스트리트", fx: "중화기 화망", color: "#1e293b", acc: "#f8fafc", dmg: 69, lore: "자비 없는 중화기 스페셜리스트. 인간 최강급 화력을 퍼붓습니다." },
+  { t: 6, name: "데어데블", grade: "스트리트", fx: "빌리 클럽 투척", color: "#7f1d1d", acc: "#fb7185", dmg: 107, lore: "헬스 키친의 수호자. 초감각으로 어둠 속에서도 정확히 타격합니다." },
+  { t: 7, name: "블랙 캣", grade: "스트리트", fx: "나인 라이브 클로 러시", color: "#1e293b", acc: "#e2e8f0", dmg: 166, lore: "플래티넘 블론드 도적. 행운의 은빛 발톱으로 적의 약점을 놀라운 타이밍에 긁어냅니다." },
+  { t: 8, name: "도미노", grade: "X-포스", fx: "프로바빌리티 더블 탭", color: "#111827", acc: "#f8fafc", dmg: 258, special: true, lore: "확률을 조작하는 용병. 두 자루 은빛 권총이 언제나 행운처럼 적의 급소를 꿰뚫습니다." },
+  { t: 9, name: "엘렉트라", grade: "스트리트", fx: "크림슨 트윈 사이 난무", color: "#7f1d1d", acc: "#ef4444", dmg: 400, lore: "쌍사이를 쥔 붉은 암살자. 그림자처럼 파고들어 단숨에 급소를 꿰뚫습니다." },
+  { t: 10, name: "문나이트", grade: "스트리트", fx: "크레센트 다트 폭풍", color: "#334155", acc: "#e2e8f0", dmg: 620, lore: "달의 신 콘슈의 기사. 은빛 초승달 표창으로 어둠을 찢습니다." },
+  { t: 11, name: "윈터 솔저", grade: "어벤져스", fx: "비브라늄 암 강타", color: "#1e293b", acc: "#60a5fa", dmg: 961, special: true, lore: "강철 왼팔과 냉철한 사격술을 지닌 전설의 암살자이자 수호자." },
+  { t: 12, name: "로켓 라쿤", grade: "가디언즈", fx: "플라즈마 캐논 난사", color: "#9a3412", acc: "#fb923c", dmg: 1489, lore: "작은 체구에 거대한 중화기를 들고 전장을 쓸어버리는 천재 거너!" },
+  { t: 13, name: "제시카 존스", grade: "스트리트", fx: "아메시스트 쥬얼 쇼크 브롤", color: "#5b21b6", acc: "#a78bfa", dmg: 2308, lore: "불굴의 사립 탐정. 초인적인 괴력과 보랏빛 충격파로 수많은 적을 때려눕힙니다." },
+  { t: 14, name: "실크", grade: "스파이더", fx: "실크 웹 바인드 스트라이크", color: "#0f172a", acc: "#e2e8f0", dmg: 3577, lore: "은빛 거미줄을 자유자재로 다루는 유연한 스파이더 히어로. 촘촘한 실크 그물에 적을 묶어버립니다." },
+  { t: 15, name: "스파이더우먼", grade: "스파이더", fx: "바이오일렉트릭 베놈 블래스트", color: "#b91c1c", acc: "#fde047", dmg: 5544, lore: "황금빛 바이오 에너지 날개를 펼치고 강력한 베놈 블래스트를 쏘아내는 스파이더 히어로." },
+  { t: 16, name: "캡틴 카터", grade: "어벤져스", fx: "비브라늄 실드 브리티시 슬램", color: "#1d4ed8", acc: "#ef4444", dmg: 8593, lore: "영국의 슈퍼 솔저. 유니언 잭 방패로 적의 공격을 튕겨내며 전장을 지휘합니다." },
+  { t: 17, name: "슈리", grade: "와칸다", fx: "바이브라늄 키네틱 펄스", color: "#4c1d95", acc: "#c084fc", dmg: 13320, lore: "와칸다의 천재 공주. 바이브라늄 건틀릿에 모은 충격을 보랏빛 에너지로 되돌려줍니다." },
+  { t: 18, name: "캡틴 아메리카", grade: "어벤져스", fx: "비브라늄 방패 도탄", color: "#1d4ed8", acc: "#ef4444", dmg: 20645, lore: "슈퍼 솔저 혈청과 비브라늄 방패로 팀의 선두를 지키는 리더." },
+  { t: 19, name: "블랙 팬서", grade: "어벤져스", fx: "비브라늄 충격파 폭발", color: "#312e81", acc: "#a855f7", dmg: 32000, lore: "와칸다의 국왕. 충격을 흡수했다가 보라빛 에너지로 되돌려 줍니다." },
+  { t: 20, name: "와스프", grade: "어벤져스", fx: "스팅거 에너지 스웜", color: "#a16207", acc: "#fde047", dmg: 49600, lore: "황금빛 에너지 날개로 날아올라 무수한 스팅어 폭격을 퍼붓는 초소형 전투의 달인." },
+  { t: 21, name: "앤트맨", grade: "어벤져스", fx: "핌 입자 거대화 강타", color: "#991b1b", acc: "#ef4444", dmg: 76880, lore: "개미만큼 작아졌다가 빌딩만큼 커지며 전장을 뒤흔드는 히어로." },
+  { t: 22, name: "미즈 마블", grade: "코스믹", fx: "크리스탈 라이트 스타 버스트", color: "#1d4ed8", acc: "#fde047", dmg: 1.19e5, lore: "우주 에너지로 몸을 감싼 에너지 히어로. 황금빛 크리스털 빛의 주먹으로 별을 부숩니다." },
+  { t: 23, name: "아메리카 차베즈", grade: "차원 포털 브롤러", fx: "스타 포털 브롤 러시", color: "#1d4ed8", acc: "#f87171", dmg: 1.85e5, lore: "별의 힘을 주먹에 담아 차원 포털을 뚫고 싸우는 유쾌한 브롤러. 푸른 별의 포털 너머로 적을 강타합니다." },
+  { t: 24, name: "스타로드", grade: "가디언즈", fx: "엘리멘트 건 듀얼샷", color: "#7f1d1d", acc: "#fbbf24", dmg: 2.86e5, lore: "우주를 누비는 무법자 캡틴! 번개와 화염 탄환을 동시에 난사해요." },
+  { t: 25, name: "미스틱", grade: "X-맨", fx: "미라지 바이올렛 블레이드", color: "#1e3a8a", acc: "#fbbf24", dmg: 4.44e5, lore: "어떤 모습으로든 변신하는 푸른 피부의 변신술사. 호박빛 눈동자로 적의 허를 찌릅니다." },
+  { t: 26, name: "만티스", grade: "가디언즈", fx: "엠패틱 필라이트 버스트", color: "#166534", acc: "#86efac", dmg: 6.88e5, lore: "감정을 읽고 다스리는 외계 전사. 초록빛 엠패틱 에너지로 적의 의지를 꺾어버립니다." },
+  { t: 27, name: "네뷸라", grade: "가디언즈", fx: "사이버네틱 트윈 블레이드", color: "#312e81", acc: "#a855f7", dmg: 1.07e6, lore: "반은 기계인 우주 전사. 보랏빛 에너지 쌍검으로 거침없이 적진을 베어 들어갑니다." },
+  { t: 28, name: "가모라", grade: "가디언즈", fx: "제노사이드 스타블레이드", color: "#0f172a", acc: "#34d399", dmg: 1.65e6, lore: "우주에서 가장 위험한 여성이라 불리는 최강의 검사. 단 한 번의 베기로 행성을 가릅니다." },
+  { t: 29, name: "블레이드", grade: "헌터", fx: "아다만티움 카타나 뱀파이어 헌트", color: "#0b0f17", acc: "#ef4444", dmg: 2.56e6, lore: "흡혈귀를 사냥하는 반쪽짜리 뱀파이어. 은빛 카타나와 중화기로 어둠의 존재를 베어냅니다." },
+  { t: 30, name: "데드풀", grade: "X-포스", fx: "쌍검 X-슬래시", color: "#b91c1c", acc: "#f8fafc", dmg: 3.97e6, special: true, lore: "불사신급 힐링 팩터와 화려한 쌍검술! 제4의 벽을 넘나드는 용병." },
+  { t: 31, name: "갬빗", grade: "X-맨", fx: "킨틱 카드 로얄 플러시", color: "#7f1d1d", acc: "#e879f9", dmg: 6.15e6, special: true, lore: "트렌치코트의 매력적인 도적. 마젠타빛 폭발 카드를 던져 전장을 터뜨립니다." },
+  { t: 32, name: "나이트크롤러", grade: "X-맨", fx: "뱀프 텔레포트 쌍검 난무", color: "#312e81", acc: "#8b5cf6", dmg: 9.54e6, lore: "보랏빛 연기와 함께 순간이동하는 푸른 악마 검객. 쌍검으로 허를 찌릅니다." },
+  { t: 33, name: "사이클롭스", grade: "X-맨", fx: "오메가 루비 옵틱 빔", color: "#1e3a8a", acc: "#f43f5e", dmg: 1.48e7, special: true, lore: "황금 루비 바이저에서 진홍빛 광선을 쏘아내는 냉철한 X-맨의 사령관." },
+  { t: 34, name: "X-23 (로라)", grade: "X-맨", fx: "아다만티움 버서커 클로", color: "#ca8a04", acc: "#bef264", dmg: 2.29e7, lore: "울버린의 유전자를 이어받은 소녀 전사. 두 손의 아다만티움 발톱으로 무서운 속도로 내달립니다." },
+  { t: 35, name: "울버린", grade: "X-맨", fx: "아다만티움 3연 클로", color: "#ca8a04", acc: "#38bdf8", dmg: 3.55e7, lore: "강철보다 단단한 아다만티움 클로로 모든 것을 가르는 야성적 전사." },
+  { t: 36, name: "사일록", grade: "X-맨", fx: "사이킥 카타나 일섬", color: "#701a75", acc: "#f472b6", dmg: 5.51e7, special: true, lore: "정신 에너지로 빚은 보라빛 카타나로 적의 의식을 단칼에 베어 넘깁니다!" },
+  { t: 37, name: "콜로서스", grade: "X-맨", fx: "오르가닉 스틸 콜로서스 슬램", color: "#475569", acc: "#cbd5e1", dmg: 8.53e7, lore: "온몸이 강철로 변하는 거대한 뮤턴트. 강철 주먹 한 방으로 대지를 울립니다." },
+  { t: 38, name: "스파이더맨", grade: "에이스", fx: "거미줄 웹 스트라이크", color: "#dc2626", acc: "#3b82f6", dmg: 1.32e8, lore: "스파이더 센스와 괴력으로 도시를 지키는 친절한 이웃 히어로." },
+  { t: 39, name: "스파이더-그웬", grade: "스파이더", fx: "네온 핑크 웹 스윙 킥", color: "#be185d", acc: "#f472b6", dmg: 2.05e8, lore: "하얀 후드와 핑크빛 거미줄을 휘두르는 리듬감 넘치는 스파이더 히어로." },
+  { t: 40, name: "로그", grade: "X-맨", fx: "에너지 흡수 드레인 펀치", color: "#15803d", acc: "#fde047", dmg: 3.18e8, special: true, lore: "접촉한 상대의 힘과 능력을 흡수하는 매력적인 뮤턴트 에이스!" },
+  { t: 41, name: "엠마 프로스트", grade: "X-맨", fx: "다이아몬드 크리스탈 스톰", color: "#e0f2fe", acc: "#bae6fd", dmg: 4.93e8, special: true, lore: "피부를 단단한 다이아몬드로 변환해 어떤 공격도 튕겨내는 백의의 크리스탈 퀸." },
+  { t: 42, name: "매직", grade: "X-맨", fx: "소울소드 인페르노 슬래시", color: "#1e1b4b", acc: "#fbbf24", dmg: 7.63e8, special: true, lore: "지옥의 차원문을 열고 빛나는 소울소드로 악마와 적을 베어 넘기는 뮤턴트 소드마스터." },
+  { t: 43, name: "스톰", grade: "X-맨", fx: "천둥 폭풍 허리케인", color: "#1e3a8a", acc: "#7dd3fc", dmg: 1.18e9, lore: "하늘과 날씨를 지배하는 여신! 거대한 번개 폭풍을 내리꽂습니다." },
+  { t: 44, name: "아이스맨", grade: "X-맨", fx: "앱솔루트 제로 아이스 노바", color: "#0e7490", acc: "#a5f3fc", dmg: 1.83e9, lore: "얼음을 자유자재로 조종하는 오메가급 뮤턴트. 절대영도의 빙결 광선으로 모든 것을 얼려버립니다." },
+  { t: 45, name: "베놈", grade: "심비오트", fx: "심비오트 촉수 & 포식", color: "#0b0f17", acc: "#38bdf8", dmg: 2.84e9, special: true, lore: "치명적인 수호자! 거대한 턱과 촉수로 빌런을 통째로 삼킵니다." },
+  { t: 46, name: "쉬-헐크", grade: "감마 타이탄", fx: "감마 썬더 펀치", color: "#166534", acc: "#a855f7", dmg: 4.41e9, lore: "헐크의 힘과 지성을 함께 지닌 에메랄드빛 여전사. 우아하게 전장을 부숩니다." },
+  { t: 47, name: "씽", grade: "판타스틱 4", fx: "록 타이탄 메테오 스매시", color: "#9a3412", acc: "#fbbf24", dmg: 6.83e9, lore: "주황빛 바위로 이루어진 불굴의 거인. 그라운드 슬램 한 방으로 대지를 쪼갭니다." },
+  { t: 48, name: "미스터 판타스틱", grade: "판타스틱 4", fx: "일라스틱 코스믹 피니시", color: "#1e3a8a", acc: "#60a5fa", dmg: 1.06e10, lore: "천재적인 두뇌와 무한히 늘어나는 몸으로 팀을 이끄는 판타스틱 4의 리더." },
+  { t: 49, name: "인비저블 우먼", grade: "판타스틱 4", fx: "코스믹 포스필드 버스트", color: "#1d4ed8", acc: "#67e8f9", dmg: 1.64e10, lore: "보이지 않는 우주 에너지로 거대한 방벽을 만들어 적을 압살하는 히어로 팀의 여주인공." },
+  { t: 50, name: "휴먼 토치", grade: "판타스틱 4", fx: "슈퍼노바 파이어 버스트", color: "#c2410c", acc: "#fb923c", dmg: 2.54e10, lore: "온몸을 초신성 불꽃으로 태우며 하늘을 날아 적을 불태우는 불의 히어로." },
+  { t: 51, name: "아이언맨", grade: "S급 히어로", fx: "리펄서 & 유니빔", color: "#b91c1c", acc: "#38bdf8", dmg: 3.94e10, lore: "나노 아머에서 뿜어지는 고출력 유니빔으로 전장을 관통합니다." },
+  { t: 52, name: "레스큐 (페퍼 포츠)", grade: "파워드 아머", fx: "리펄서 서포트 버스트", color: "#1d4ed8", acc: "#93c5fd", dmg: 6.11e10, lore: "스타크 기술의 최신 파워드 아머를 입은 히어로. 푸른 추진 날개로 전장을 누비며 아군을 지킵니다." },
+  { t: 53, name: "비전", grade: "S급 히어로", fx: "마인드 스톤 레이저", color: "#065f46", acc: "#fde047", dmg: 9.47e10, lore: "이마의 마인드 스톤에서 황금 광선을 쏘아 적의 분자를 분해합니다." },
+  { t: 54, name: "헐크", grade: "S급 히어로", fx: "감마 썬더클랩", color: "#15803d", acc: "#4ade80", dmg: 1.47e11, lore: "분노할수록 끝없이 강해지는 순수 물리 괴력의 화신!" },
+  { t: 55, name: "마그네토", grade: "뮤턴트 군주", fx: "오메가 마그네틱 스톰", color: "#7f1d1d", acc: "#c084fc", dmg: 2.28e11, special: true, lore: "자기장을 지배하는 뮤턴트의 군주. 쇠붙이를 폭풍처럼 몰아붙여 모든 것을 짓밟습니다." },
+  { t: 56, name: "발키리", grade: "아스가르드", fx: "발할라 윙드 스피어", color: "#92400e", acc: "#fde047", dmg: 3.53e11, lore: "아스가르드의 날개 달린 전장의 처녀. 번개를 두른 창으로 용사들의 영혼을 이끕니다." },
+  { t: 57, name: "레이디 시프", grade: "아스가르드 전사", fx: "실버 발할라 슬래시", color: "#7f1d1d", acc: "#e2e8f0", dmg: 5.47e11, lore: "아스가르드의 수석 전사. 거대한 은검과 원형 방패로 천군만마를 홀로 막아섭니다." },
+  { t: 58, name: "닥터 둠", grade: "라트베리아", fx: "아케인 둠 에너지 폭풍", color: "#166534", acc: "#4ade80", dmg: 8.47e11, special: true, lore: "라트베리아의 강철 군주. 초록빛 아케인 마법과 중갑옷으로 세계를 지배하려 합니다." },
+  { t: 59, name: "아가사 하크니스", grade: "고대의 마녀", fx: "바이올렛 룬 크로니클", color: "#4c1d95", acc: "#a855f7", dmg: 1.31e12, lore: "수백 년을 살아온 마녀. 보랏빛 룬 마법으로 상대의 마음을 읽고 운명을 뒤틉니다." },
+  { t: 60, name: "에이션트 원", grade: "미스틱 마스터", fx: "골든 만다라 저지먼트", color: "#b45309", acc: "#fde047", dmg: 2.04e12, lore: "지구를 지켜온 미스틱 마스터. 황금빛 만다라 방패로 시간과 차원을 다스립니다." },
+  { t: 61, name: "고스트 라이더", grade: "복수의 정령", fx: "지옥불 사슬 & 참회의 시선", color: "#7c2d12", acc: "#fb923c", dmg: 3.16e12, special: true, lore: "영혼을 태우는 지옥불의 주인. 거대한 불사슬로 전장을 태웁니다!" },
+  { t: 62, name: "닥터 스트레인지", grade: "신급", fx: "황금 엘드리치 마법진", color: "#6b21a8", acc: "#fbbf24", dmg: 4.89e12, lore: "미러 디멘션과 거대한 마법진을 펼쳐 차원 단위의 공격을 가합니다." },
+  { t: 63, name: "마이티 토르", grade: "신급", fx: "썬더 발키리 해머 스톰", color: "#b45309", acc: "#93c5fd", dmg: 7.58e12, special: true, lore: "묠니르를 이어받은 지구의 천둥 여신. 날개 달린 투구와 번개 망치로 하늘을 가릅니다." },
+  { t: 64, name: "헬라", grade: "죽음의 여신", fx: "엔들리스 나이트 소드 레인", color: "#0f3d2e", acc: "#34d399", dmg: 1.18e13, special: true, lore: "아스가르드의 죽음의 여신. 검은 사슴뿔 왕관과 에메랄드빛 영혼검으로 끝없는 검의 폭풍을 부릅니다." },
+  { t: 65, name: "노바", grade: "노바 군단", fx: "노바 포스 슈퍼노바 블래스트", color: "#1d4ed8", acc: "#fbbf24", dmg: 1.82e13, lore: "노바 군단의 최강 센추리온. 황금빛 별의 힘을 폭발시켜 은하를 가로지르는 빔을 쏩니다." },
+  { t: 66, name: "스펙트럼", grade: "코스믹", fx: "프리즘 라인 레인보우 버스트", color: "#475569", acc: "#f0abfc", dmg: 2.82e13, special: true, lore: "빛의 모든 스펙트럼으로 변신하는 우주 에너지 히어로. 무지갯빛 광선으로 전장을 정화합니다." },
+  { t: 67, name: "아담 워록", grade: "코스믹", fx: "솔라 워록 코스믹 노바", color: "#b45309", acc: "#fde047", dmg: 4.38e13, special: true, lore: "황금빛 피부와 코스믹 파워를 지닌 우주의 수호자. 태양처럼 타오르는 주먹으로 악을 정화합니다." },
+  { t: 68, name: "캡틴 마블", grade: "코스믹", fx: "바이너리 포톤 빔", color: "#1d4ed8", acc: "#fde047", dmg: 6.78e13, lore: "별의 폭발 같은 광자 에너지를 휘두르며 행성을 가로지릅니다." },
+  { t: 69, name: "토르", grade: "신급", fx: "스톰브레이커 천둥 낙뢰", color: "#1e3a8a", acc: "#38bdf8", dmg: 1.05e14, lore: "하늘에서 거대한 낙뢰를 내리꽂아 전장 전체를 마비시키는 천둥의 신." },
+  { t: 70, name: "오딘", grade: "올파더", fx: "궁니르 황금 신창 강림", color: "#92400e", acc: "#fde047", dmg: 1.63e14, lore: "아스가르드의 주신. 절대 빗나가지 않는 신의 창이 전장을 꿰뚫습니다." },
+  { t: 71, name: "센트리", grade: "황금의 신", fx: "골든 솔라 저지먼트", color: "#b45309", acc: "#fde047", dmg: 2.53e14, special: true, lore: "태양의 힘을 지닌 황금빛 전능한 수호자. 단 한 번의 일격으로 우주를 정화합니다." },
+  { t: 72, name: "스칼렛 위치", grade: "현실 조작", fx: "혼돈의 헥스 폭발", color: "#881337", acc: "#fb7185", dmg: 3.92e14, lore: "진홍빛 혼돈 마법으로 현실 자체를 뒤트는 최강급 마녀." },
+  { t: 73, name: "진 그레이 (피닉스)", grade: "코스믹 피닉스", fx: "피닉스 포스 불사조 강림", color: "#991b1b", acc: "#facc15", dmg: 6.07e14, special: true, lore: "우주의 생명과 파괴의 화신! 황금 불사조의 날개로 전장을 정화합니다!" },
+  { t: 74, name: "실버 서퍼", grade: "코스믹", fx: "파워 코스믹 혜성 돌진", color: "#475569", acc: "#bae6fd", dmg: 9.41e14, lore: "은빛 보드를 타고 우주의 힘을 직접 쏘아 보내는 사자." },
+  { t: 75, name: "타노스", grade: "인피니티 제왕", fx: "인피니티 건틀릿 스냅", color: "#b45309", acc: "#fbbf24", dmg: 1.46e15, special: true, lore: "여섯 인피니티 스톤을 모두 모은 우주의 정복자. 손가락 하나로 우주의 절반을 소멸시킵니다." },
+  { t: 76, name: "갤럭투스", grade: "세계의 포식자", fx: "플래닛 디바우러", color: "#4c1d95", acc: "#60a5fa", dmg: 2.26e15, special: true, lore: "행성을 삼키며 우주의 균형을 유지하는 우주 거신. 손에 쥔 행성을 에너지로 바꿔버립니다." },
+  { t: 77, name: "블랙 위도우 (초월)", grade: "코스믹 스파이", fx: "크림슨 라이트닝 위도우 바이트", color: "#7f1d1d", acc: "#e2e8f0", dmg: 3.50e15, special: true, lore: "우주의 비밀을 캐낸 초월 첩보원. 은빛-핏빛 번개로 시공간을 가로질러 침투합니다." },
+  { t: 78, name: "X-23 (초월)", grade: "골든 아다만티움", fx: "올뉴 골든 클로 버서커", color: "#78350f", acc: "#fde047", dmg: 5.43e15, special: true, lore: "분노를 황금빛으로 벼려낸 초월 형태. 여섯 자루의 아다만티움 발톱으로 모든 것을 찢습니다." },
+  { t: 79, name: "슈리 (초월)", grade: "와칸다 바이브레이션 여신", fx: "로얄 바이브라늄 팬서 레이", color: "#4c1d95", acc: "#c084fc", dmg: 8.41e15, special: true, lore: "바이브라늄의 신전을 깨운 초월 형태. 보랏빛 팬서 정령과 함께 와칸다의 힘을 해방합니다." },
+  { t: 80, name: "사일록 (초월)", grade: "섀도우 마스터", fx: "네온 사이킥 블레이드 댄스", color: "#4c1d95", acc: "#e879f9", dmg: 1.30e16, special: true, lore: "정신 에너지의 극치에 도달한 초월 형태. 네온빛 사이킥 쌍검으로 차원의 장막을 베어냅니다." },
+  { t: 81, name: "스파이더-그웬 (초월)", grade: "코스믹 고스트 스파이더", fx: "프리즘 웹 디멘션", color: "#0e7490", acc: "#f0abfc", dmg: 2.02e16, special: true, lore: "우주의 거미줄을 엮는 초월 형태. 무지갯빛 프리즘 웹으로 차원을 오가며 적을 묶어냅니다." },
+  { t: 82, name: "매직 (초월)", grade: "림보 여왕", fx: "림보 소울파이어 크라운", color: "#7f1d1d", acc: "#fde047", dmg: 3.13e16, special: true, lore: "림보 차원의 왕좌에 오른 초월 형태. 홍금빛 소울소드로 지옥의 군단을 이끕니다." },
+  { t: 83, name: "엠마 프로스트 (초월)", grade: "다이아몬드 여제", fx: "다이아몬드 프리즘 노바", color: "#334155", acc: "#bae6fd", dmg: 4.86e16, special: true, lore: "영혼까지 다이아몬드로 변한 초월 형태. 무지갯빛 결정 날개로 모든 공격을 튕겨냅니다." },
+  { t: 84, name: "로그 (초월)", grade: "오메가 에너지", fx: "오메가 에메랄드 드레인", color: "#166534", acc: "#fde047", dmg: 7.53e16, special: true, lore: "모든 능력을 흡수해 오메가급으로 각성한 초월 형태. 에메랄드-황금빛 에너지로 만물의 힘을 삼킵니다." },
+  { t: 85, name: "스톰 (초월)", grade: "웨더 갓데스", fx: "화이트 오로라 썬더 스톰", color: "#334155", acc: "#fef08a", dmg: 1.17e17, special: true, lore: "날씨 자체를 신의 권능으로 다스리는 초월 형태. 백금빛 번개 폭풍으로 하늘을 갈라버립니다." },
+  { t: 86, name: "캡틴 마블 (초월)", grade: "바이너리 스타", fx: "바이너리 플라즈마 노바", color: "#b45309", acc: "#fb923c", dmg: 1.81e17, special: true, lore: "항성의 쌍성 에너지를 깨운 초월 형태. 황금빛 플라즈마로 은하를 가로지르는 빛이 됩니다." },
+  { t: 87, name: "헬라 (초월)", grade: "언더월드 여제", fx: "언더월드 소울 사신", color: "#064e3b", acc: "#34d399", dmg: 2.80e17, special: true, lore: "저승 그 자체를 지배하는 초월 형태. 흑요석 왕관과 에메랄드 영혼 날개로 죽음의 군단을 부립니다." },
+  { t: 88, name: "스칼렛 위치 (초월)", grade: "넥서스 여왕", fx: "넥서스 리얼리티 리라이트", color: "#7f1d1d", acc: "#fb7185", dmg: 4.35e17, special: true, lore: "모든 현실의 중심 넥서스를 깨운 초월 형태. 홍염의 왕관으로 우주의 법칙 자체를 다시 씁니다." },
+  { t: 89, name: "진 그레이 (초월)", grade: "화이트 피닉스", fx: "화이트 피닉스 이터니티", color: "#b45309", acc: "#fef08a", dmg: 6.74e17, special: true, lore: "생명과 불사의 피닉스 힘을 완전히 받아들인 초월 형태. 백금빛 불꽃으로 별을 창조하고 소멸시킵니다." },
+  { t: 90, name: "베놈 (초월)", grade: "블랙의 왕", fx: "킹 인 블랙 심비오트 스톰", color: "#450a0a", acc: "#ef4444", dmg: 1.04e18, special: true, lore: "심비오트 신의 왕좌에 오른 초월 형태. 진홍빛 용 날개로 우주의 어둠을 삼켜버립니다." },
+  { t: 91, name: "고스트 라이더 (초월)", grade: "코스믹 라이더", fx: "코스믹 헬파이어 체인", color: "#1e3a8a", acc: "#fbbf24", dmg: 1.62e18, special: true, lore: "우주를 달리는 복수의 정령. 푸른-황금 지옥불 사슬로 별을 태워버립니다." },
+  { t: 92, name: "아이언맨 (초월)", grade: "갓버스터 셀레스티얼", fx: "갓버스터 셀레스티얼 캐논", color: "#78350f", acc: "#fef08a", dmg: 2.51e18, special: true, lore: "천상의 기술로 완성한 최강의 파워드 아머. 태양을 통째로 쏘아내는 캐논을 장착했습니다." },
+  { t: 93, name: "토르 (초월)", grade: "룬 왕", fx: "룬 킹 코스믹 썬더", color: "#1d4ed8", acc: "#fde047", dmg: 3.89e18, special: true, lore: "룬 마법과 우주 뇌전을 모두 깨우친 초월 형태. 룬이 새겨진 거대한 도끼로 은하를 가릅니다." },
+  { t: 94, name: "닥터 스트레인지 (초월)", grade: "슈프림 소서러", fx: "슈프림 멀티 만다라", color: "#4c1d95", acc: "#fbbf24", dmg: 6.03e18, special: true, lore: "다중우주의 최고 마법사로 초월한 형태. 천 개의 마법 팔로 모든 차원을 지켜냅니다." },
+  { t: 95, name: "로키 (초월)", grade: "이야기의 신", fx: "스토리텔러 타임 루프", color: "#065f46", acc: "#fde047", dmg: 9.34e18, special: true, lore: "모든 이야기의 신으로 각성한 초월 형태. 시간의 가지를 자유롭게 엮어 운명을 뒤집습니다." },
+  { t: 96, name: "실버 서퍼 (초월)", grade: "코스믹 허럴드", fx: "플래티넘 스타라이트 서핑", color: "#334155", acc: "#f8fafc", dmg: 1.45e19, special: true, lore: "은하의 전령으로서 각성한 초월 형태. 백금빛 별빛 보드를 타고 우주의 끝을 누빕니다." },
+  { t: 97, name: "갓 엠퍼러 둠", grade: "배틀월드 군주", fx: "배틀월드 골든 룬 저지먼트", color: "#b45309", acc: "#4ade80", dmg: 2.24e19, special: true, lore: "전능한 힘을 손에 넣은 백금빛 두건의 군주. 룬 마법과 기술로 모든 세계를 지배합니다." },
+  { t: 98, name: "비욘더", grade: "초월 존재", fx: "비욘드 갤럭시 크리에이션", color: "#334155", acc: "#fef08a", dmg: 3.48e19, special: true, lore: "우주 그 자체를 초월한 존재. 손끝에서 은하를 탄생시키고 모든 법칙을 무시합니다." },
+  { t: 99, name: "리빙 트리뷰널", grade: "다중우주", fx: "삼위일체 우주 심판", color: "#3b0764", acc: "#fde047", dmg: 5.39e19, special: true, lore: "모든 다중우주의 균형을 집행하는 절대 심판관. 다중우주의 최후의 심판자!" },
+  { t: 100, name: "원 어보브 올", grade: "전능자", fx: "크리에이션 저지먼트", color: "#b45309", acc: "#fef08a", dmg: 8.36e19, special: true, lore: "모든 우주를 창조한 절대자. 황금빛 은하의 날개를 펼치고 온 우주를 심판합니다." },
 ];
 
 const VILLAINS = [
@@ -1497,78 +1527,108 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.add("hidden"), 1900);
 }
 
-// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 70/70!) =====
+// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 100/100!) =====
 const HERO_ART = {
-  1: "assets/h1.png",
-  2: "assets/n_hawkeye.png",
-  3: "assets/n_daredevil.png",
-  4: "assets/n_punisher.png",
-  5: "assets/n_rocket.png",
-  6: "assets/n_antman.png",
-  7: "assets/n_moonknight.png",
-  8: "assets/n_winter.png",
-  9: "assets/n_starlord.png",
-  10: "assets/n_cap.png",
-  11: "assets/n_panther.png",
-  12: "assets/h6.png",
-  13: "assets/n_psylocke.png",
-  14: "assets/n_wolverine.png",
-  15: "assets/h8.png",
-  16: "assets/n_rogue.png",
-  17: "assets/h9.png",
-  18: "assets/n_storm.png",
-  19: "assets/h10.png",
-  20: "assets/n_vision.png",
-  21: "assets/n_hulk.png",
-  22: "assets/h12.png",
-  23: "assets/h13.png",
-  24: "assets/h14.png",
-  25: "assets/h15.png",
-  26: "assets/h16.png",
-  27: "assets/n_surfer.png",
-  28: "assets/n_odin.png",
-  29: "assets/n_phoenix.png",
-  30: "assets/h20.png",
-  31: "assets/n_magik.png",
-  32: "assets/n_emma.png",
-  33: "assets/n_iw.png",
-  34: "assets/n_gamora.png",
-  35: "assets/n_elektra.png",
-  36: "assets/n_shehulk.png",
-  37: "assets/n_valkyrie.png",
-  38: "assets/n_gwen.png",
-  39: "assets/n_torch.png",
-  40: "assets/n_reed.png",
-  41: "assets/n_thing.png",
-  42: "assets/n_gambit.png",
-  43: "assets/n_nightcrawler.png",
-  44: "assets/n_cyclops.png",
-  45: "assets/n_sentry.png",
-  46: "assets/n_hela.png",
-  47: "assets/n_wasp.png",
-  48: "assets/n_blackcat.png",
-  49: "assets/n_silk.png",
-  50: "assets/n_spiderwoman.png",
-  51: "assets/n_carter.png",
-  52: "assets/n_domino.png",
-  53: "assets/n_mantis.png",
-  54: "assets/n_nebula.png",
-  55: "assets/n_warlock.png",
-  56: "assets/n_nova.png",
-  57: "assets/n_blade.png",
-  58: "assets/n_colossus.png",
-  59: "assets/n_iceman.png",
-  60: "assets/n_x23.png",
-  61: "assets/n_shuri.png",
-  62: "assets/n_jessica.png",
-  63: "assets/n_msmarvel.png",
-  64: "assets/n_mightythor.png",
-  65: "assets/n_spectrum.png",
-  66: "assets/n_mystique.png",
-  67: "assets/n_doom.png",
-  68: "assets/n_magneto.png",
-  69: "assets/n_beyonder.png",
-  70: "assets/n_oaa.png",
+  1: "assets/n_hawkeye.png",
+  2: "assets/n_kate.png",
+  3: "assets/h1.png",
+  4: "assets/n_yelena.png",
+  5: "assets/n_punisher.png",
+  6: "assets/n_daredevil.png",
+  7: "assets/n_blackcat.png",
+  8: "assets/n_domino.png",
+  9: "assets/n_elektra.png",
+  10: "assets/n_moonknight.png",
+  11: "assets/n_winter.png",
+  12: "assets/n_rocket.png",
+  13: "assets/n_jessica.png",
+  14: "assets/n_silk.png",
+  15: "assets/n_spiderwoman.png",
+  16: "assets/n_carter.png",
+  17: "assets/n_shuri.png",
+  18: "assets/n_cap.png",
+  19: "assets/n_panther.png",
+  20: "assets/n_wasp.png",
+  21: "assets/n_antman.png",
+  22: "assets/n_msmarvel.png",
+  23: "assets/n_chavez.png",
+  24: "assets/n_starlord.png",
+  25: "assets/n_mystique.png",
+  26: "assets/n_mantis.png",
+  27: "assets/n_nebula.png",
+  28: "assets/n_gamora.png",
+  29: "assets/n_blade.png",
+  30: "assets/h6.png",
+  31: "assets/n_gambit.png",
+  32: "assets/n_nightcrawler.png",
+  33: "assets/n_cyclops.png",
+  34: "assets/n_x23.png",
+  35: "assets/n_wolverine.png",
+  36: "assets/n_psylocke.png",
+  37: "assets/n_colossus.png",
+  38: "assets/h8.png",
+  39: "assets/n_gwen.png",
+  40: "assets/n_rogue.png",
+  41: "assets/n_emma.png",
+  42: "assets/n_magik.png",
+  43: "assets/n_storm.png",
+  44: "assets/n_iceman.png",
+  45: "assets/h9.png",
+  46: "assets/n_shehulk.png",
+  47: "assets/n_thing.png",
+  48: "assets/n_reed.png",
+  49: "assets/n_iw.png",
+  50: "assets/n_torch.png",
+  51: "assets/h10.png",
+  52: "assets/n_rescue.png",
+  53: "assets/n_vision.png",
+  54: "assets/n_hulk.png",
+  55: "assets/n_magneto.png",
+  56: "assets/n_valkyrie.png",
+  57: "assets/n_sif.png",
+  58: "assets/n_doom.png",
+  59: "assets/n_agatha.png",
+  60: "assets/n_ancient.png",
+  61: "assets/h12.png",
+  62: "assets/h14.png",
+  63: "assets/n_mightythor.png",
+  64: "assets/n_hela.png",
+  65: "assets/n_nova.png",
+  66: "assets/n_spectrum.png",
+  67: "assets/n_warlock.png",
+  68: "assets/h16.png",
+  69: "assets/h13.png",
+  70: "assets/n_odin.png",
+  71: "assets/n_sentry.png",
+  72: "assets/h15.png",
+  73: "assets/n_phoenix.png",
+  74: "assets/n_surfer.png",
+  75: "assets/n_thanos.png",
+  76: "assets/n_galactus.png",
+  77: "assets/n_bw_t.png",
+  78: "assets/n_x23_t.png",
+  79: "assets/n_shuri_t.png",
+  80: "assets/n_psy_t.png",
+  81: "assets/n_gwen_t.png",
+  82: "assets/n_magik_t.png",
+  83: "assets/n_emma_t.png",
+  84: "assets/n_rogue_t.png",
+  85: "assets/n_storm_t.png",
+  86: "assets/n_cm_t.png",
+  87: "assets/n_hela_t.png",
+  88: "assets/n_sw_t.png",
+  89: "assets/n_ph_t.png",
+  90: "assets/n_venom_t.png",
+  91: "assets/n_gr_t.png",
+  92: "assets/n_im_t.png",
+  93: "assets/n_thor_t.png",
+  94: "assets/n_ds_t.png",
+  95: "assets/n_loki_t.png",
+  96: "assets/n_surfer_t.png",
+  97: "assets/n_goddoom.png",
+  98: "assets/n_beyonder.png",
+  99: "assets/h20.png",
+  100: "assets/n_oaa.png",
 };
 
 const RARITY_META = {
@@ -1579,136 +1639,194 @@ const RARITY_META = {
 };
 
 const SKINS = [
-  // === SECRET (BOX ONLY 1% — ULTRA-RARE!) ===
-  { id: "ss_bw", tier: 1, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
-  { id: "ss_bw_summer", tier: 1, rarity: "secret", boxOnly: true, name: "썸머 스파이 퀸", img: "assets/ss_bw_summer.png", bonus: 0.70, desc: "시크릿! 한여름 태양과 파도 홀로그램 오라를 두른 스포티 썸머 룩 블랙 위도우" },
-  { id: "ss_psy", tier: 13, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
-  { id: "ss_rogue", tier: 16, rarity: "secret", boxOnly: true, name: "에메랄드 발키리", img: "assets/ss_rogue.png", bonus: 0.68, desc: "시크릿! 황금 날개의 전쟁 여신 로그" },
-  { id: "ss_storm", tier: 18, rarity: "secret", boxOnly: true, name: "은하수 번개 여제", img: "assets/ss_storm.png", bonus: 0.72, desc: "시크릿! 오로라와 은하수를 부리는 스톰" },
-  { id: "ss_im", tier: 19, rarity: "secret", boxOnly: true, name: "셀레스티얼 갓킬러 Mk.∞", img: "assets/ss_im.png", bonus: 0.74, desc: "시크릿! 천상의 날개 병기를 펼친 신화급 아이언맨" },
-  { id: "ss_gr", tier: 22, rarity: "secret", boxOnly: true, name: "심연의 헬로드", img: "assets/ss_gr.png", bonus: 0.76, desc: "시크릿! 지옥불 날개와 붉은 용을 부리는 고스트 라이더" },
-  { id: "ss_thor", tier: 23, rarity: "secret", boxOnly: true, name: "올파더 오메가", img: "assets/ss_thor.png", bonus: 0.78, desc: "시크릿! 쌍번개룡과 바이프로스트 망토의 신왕 토르" },
-  { id: "ss_sw", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.80, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
-  { id: "ss_cm", tier: 26, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.82, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
-  { id: "ss_ph", tier: 29, rarity: "secret", boxOnly: true, name: "오메가 스타라이트 피닉스", img: "assets/ss_ph.png", bonus: 0.88, desc: "시크릿! 은하계 날개를 펼친 궁극의 진 그레이" },
-  { id: "ss_magik", tier: 31, rarity: "secret", boxOnly: true, name: "인퍼널 소울소버린", img: "assets/ss_magik.png", bonus: 0.90, desc: "시크릿! 지옥의 왕좌와 거대한 불꽃 소울소드를 두른 마계의 여왕 매직" },
-  { id: "ss_emma", tier: 32, rarity: "secret", boxOnly: true, name: "프리즘 다이아몬드 여제", img: "assets/ss_emma.png", bonus: 0.90, desc: "시크릿! 별빛처럼 부서지는 거대한 크리스털 날개를 펼친 다이아몬드 여제" },
-  { id: "ss_iw", tier: 33, rarity: "secret", boxOnly: true, name: "코스믹 배리어 여제", img: "assets/ss_iw.png", bonus: 0.91, desc: "시크릿! 은하를 감싸는 성스러운 방벽과 별빛 날개를 두른 우주의 수호자" },
-  { id: "ss_gamora", tier: 34, rarity: "secret", boxOnly: true, name: "제노사이드 스타블레이드", img: "assets/ss_gamora.png", bonus: 0.91, desc: "시크릿! 부서진 행성의 파편을 두르고 쌍성검을 휘두르는 우주 최강의 암살신" },
-  { id: "ss_elektra", tier: 35, rarity: "secret", boxOnly: true, name: "크림슨 블러드 로터스", img: "assets/ss_elektra.png", bonus: 0.92, desc: "시크릿! 핏빛 보름달 아래 여섯 자루의 사이를 띄우는 암살 여제" },
-  { id: "ss_shehulk", tier: 36, rarity: "secret", boxOnly: true, name: "감마 티타니아 퀸", img: "assets/ss_shehulk.png", bonus: 0.92, desc: "시크릿! 초록빛 감마 별을 주먹에 담은 전장의 여왕" },
-  { id: "ss_valkyrie", tier: 37, rarity: "secret", boxOnly: true, name: "발할라 골든 윙퀸", img: "assets/ss_valkyrie.png", bonus: 0.93, desc: "시크릿! 황금 날개를 펼치고 번개 창을 휘두르는 발할라의 전쟁 여왕" },
-  { id: "ss_gwen", tier: 38, rarity: "secret", boxOnly: true, name: "네온 웹 퀸", img: "assets/ss_gwen.png", bonus: 0.93, desc: "시크릿! 거대한 핑크빛 거미줄 날개를 펼친 별밤의 스파이더 퀸" },
-  { id: "ss_torch", tier: 39, rarity: "secret", boxOnly: true, name: "솔라 노바 신", img: "assets/ss_torch.png", bonus: 0.94, desc: "시크릿! 손에 미니 태양을 쥔 황금빛 초신성 불꽃의 신" },
-  { id: "ss_reed", tier: 40, rarity: "secret", boxOnly: true, name: "코스믹 일라스틱 갓", img: "assets/ss_reed.png", bonus: 0.95, desc: "시크릿! 은하를 감아쥐는 무한 신축의 팔을 지닌 우주적 천재" },
-  { id: "ss_thing", tier: 41, rarity: "secret", boxOnly: true, name: "아스트랄 메테오 타이탄", img: "assets/ss_thing.png", bonus: 0.95, desc: "시크릿! 우주 운석 갑주를 두른 황금빛 거인 타이탄" },
-  { id: "ss_gambit", tier: 42, rarity: "secret", boxOnly: true, name: "킨틱 피닉스 갬블러", img: "assets/ss_gambit.png", bonus: 0.96, desc: "시크릿! 수십 장의 마젠타 카드로 불사조 날개를 만드는 도박의 제왕" },
-  { id: "ss_nightcrawler", tier: 43, rarity: "secret", boxOnly: true, name: "아비소스 데몬 프린스", img: "assets/ss_nightcrawler.png", bonus: 0.96, desc: "시크릿! 보랏빛 차원문과 거대한 월광 쌍검을 휘두르는 심연의 악마 왕자" },
-  { id: "ss_cyclops", tier: 44, rarity: "secret", boxOnly: true, name: "오메가 루비 워로드", img: "assets/ss_cyclops.png", bonus: 0.96, desc: "시크릿! 하늘을 가르는 거대한 진홍빛 옵틱 빔을 쏘는 최강의 사령관" },
-  { id: "ss_sentry", tier: 45, rarity: "secret", boxOnly: true, name: "골든 갓 오브 선", img: "assets/ss_sentry.png", bonus: 0.97, desc: "시크릿! 손에 태양을 쥐고 황금 날개를 펼친 전능한 황금의 신" },
-  { id: "ss_hela", tier: 46, rarity: "secret", boxOnly: true, name: "인퍼널 데스 퀸", img: "assets/ss_hela.png", bonus: 0.97, desc: "시크릿! 황금빛 사슴뿔 왕관과 거대한 에메랄드 소울 날개를 펼친 죽음의 여왕 헬라" },
-  { id: "ss_wasp", tier: 47, rarity: "secret", boxOnly: true, name: "솔라 스팅 퀸", img: "assets/ss_wasp.png", bonus: 0.97, desc: "시크릿! 태양처럼 빛나는 황금 날개와 스팅어 창을 두른 와스프" },
-  { id: "ss_blackcat", tier: 48, rarity: "secret", boxOnly: true, name: "나인 라이브 아크 퀸", img: "assets/ss_blackcat.png", bonus: 0.97, desc: "시크릿! 보랏빛 행운의 날개와 마젠타 클로를 두른 블랙 캣" },
-  { id: "ss_silk", tier: 49, rarity: "secret", boxOnly: true, name: "코스믹 웹 위버 퀸", img: "assets/ss_silk.png", bonus: 0.98, desc: "시크릿! 은하수 거미줄 날개를 펼친 별빛의 방직 여왕 실크" },
-  { id: "ss_spiderwoman", tier: 50, rarity: "secret", boxOnly: true, name: "바이오 베놈 여제", img: "assets/ss_spiderwoman.png", bonus: 0.98, desc: "시크릿! 황금빛 바이오 에너지 날개를 펼친 베놈의 여제 스파이더우먼" },
-  { id: "ss_carter", tier: 51, rarity: "secret", boxOnly: true, name: "크라운 오브 아발론", img: "assets/ss_carter.png", bonus: 0.98, desc: "시크릿! 은빛 날개 갑주와 황금 비브라늄 방패를 든 브리튼의 여왕 캡틴 카터" },
-  { id: "ss_domino", tier: 52, rarity: "secret", boxOnly: true, name: "프로바빌리티 갓퀸", img: "assets/ss_domino.png", bonus: 0.98, desc: "시크릿! 네온 확률 오라와 쌍권총을 두른 행운의 여신 도미노" },
-  { id: "ss_mantis", tier: 53, rarity: "secret", boxOnly: true, name: "코스믹 엠프레스", img: "assets/ss_mantis.png", bonus: 0.99, desc: "시크릿! 은하수 나비 날개와 황금 안테나를 두른 엠패스의 여왕 만티스" },
-  { id: "ss_nebula", tier: 54, rarity: "secret", boxOnly: true, name: "스타사이더 퀸", img: "assets/ss_nebula.png", bonus: 0.99, desc: "시크릿! 보랏빛 사이버 날개와 쌍검을 두른 사이보그 여왕 네뷸라" },
-  { id: "ss_warlock", tier: 55, rarity: "secret", boxOnly: true, name: "인피니티 골든 갓", img: "assets/ss_warlock.png", bonus: 0.99, desc: "시크릿! 황금 우주 날개와 인피니티 보석을 두른 코스믹의 신 아담 워록" },
-  { id: "ss_nova", tier: 56, rarity: "secret", boxOnly: true, name: "센추리온 프라임", img: "assets/ss_nova.png", bonus: 0.99, desc: "시크릿! 거대한 황금 초신성 날개를 펼친 최강의 노바" },
-  { id: "ss_blade", tier: 57, rarity: "secret", boxOnly: true, name: "데이워커 블레이드 로드", img: "assets/ss_blade.png", bonus: 0.99, desc: "시크릿! 핏빛 날개와 거대한 아다만티움 대검을 든 뱀파이어 헌터 블레이드" },
-  { id: "ss_colossus", tier: 58, rarity: "secret", boxOnly: true, name: "코스믹 스틸 타이탄", img: "assets/ss_colossus.png", bonus: 0.99, desc: "시크릿! 황금 강철 몸과 우주 운석 갑주를 지닌 콜로서스" },
-  { id: "ss_iceman", tier: 59, rarity: "secret", boxOnly: true, name: "앱솔루트 제로 크리스탈 갓", img: "assets/ss_iceman.png", bonus: 0.99, desc: "시크릿! 거대한 얼음 결정 날개를 펼친 절대영도의 아이스맨" },
-  { id: "ss_x23", tier: 60, rarity: "secret", boxOnly: true, name: "페럴 클로 퀸", img: "assets/ss_x23.png", bonus: 0.99, desc: "시크릿! 황금빛 발톱 날개와 광폭한 버서커 오라를 두른 X-23" },
-  { id: "ss_shuri", tier: 61, rarity: "secret", boxOnly: true, name: "바이브라늄 팬서 퀸", img: "assets/ss_shuri.png", bonus: 0.99, desc: "시크릿! 보랏빛 팬서 에너지 날개를 펼친 와칸다의 여왕 슈리" },
-  { id: "ss_jessica", tier: 62, rarity: "secret", boxOnly: true, name: "아메시스트 쥬얼 퀸", img: "assets/ss_jessica.png", bonus: 0.99, desc: "시크릿! 거대한 자수정 결정 날개를 펼친 제시카 존스" },
-  { id: "ss_msmarvel", tier: 63, rarity: "secret", boxOnly: true, name: "노바 크리스탈 스타", img: "assets/ss_msmarvel.png", bonus: 0.99, desc: "시크릿! 황금빛 크리스털 날개를 펼친 코스믹 히어로 미즈 마블" },
-  { id: "ss_mightythor", tier: 64, rarity: "secret", boxOnly: true, name: "발키리 썬더 퀸", img: "assets/ss_mightythor.png", bonus: 0.99, desc: "시크릿! 황금 번개 날개와 폭풍 망치를 두른 천둥의 여왕 마이티 토르" },
-  { id: "ss_spectrum", tier: 65, rarity: "secret", boxOnly: true, name: "프리즘 코스믹 퀸", img: "assets/ss_spectrum.png", bonus: 0.99, desc: "시크릿! 무지갯빛 프리즘 날개를 펼친 빛의 여왕 스펙트럼" },
-  { id: "ss_mystique", tier: 66, rarity: "secret", boxOnly: true, name: "크림슨 미라지 퀸", img: "assets/ss_mystique.png", bonus: 0.99, desc: "시크릿! 호박빛 미라지 날개를 펼친 변신술의 여왕 미스틱" },
-  { id: "ss_doom", tier: 67, rarity: "secret", boxOnly: true, name: "갓 엠퍼러 둠", img: "assets/ss_doom.png", bonus: 0.99, desc: "시크릿! 황금 가면과 에메랄드 마법 날개를 두른 최후의 군주 닥터 둠" },
-  { id: "ss_magneto", tier: 68, rarity: "secret", boxOnly: true, name: "오메가 마그네틱 로드", img: "assets/ss_magneto.png", bonus: 0.99, desc: "시크릿! 강철 고리 날개와 보랏빛 자기장을 두른 뮤턴트의 군주 마그네토" },
-  { id: "ss_beyonder", tier: 69, rarity: "secret", boxOnly: true, name: "오메가 비욘드 갓", img: "assets/ss_beyonder.png", bonus: 0.99, desc: "시크릿! 은하 날개를 펼치고 소우주를 손에 쥔 초월자 비욘더" },
-  { id: "ss_oaa", tier: 70, rarity: "secret", boxOnly: true, name: "오메가 크리에이션 갓", img: "assets/ss_oaa.png", bonus: 0.99, desc: "시크릿! 은하수 날개와 황금 후광을 두른 만물의 창조신" },
-
-  // === MYTHIC / LEGENDARY / RARE (SHOP + BOX!) ===
-  { id: "bw_white", tier: 1, rarity: "rare", name: "화이트 스노우 슈트", img: "assets/s_bw_white.png", gemCost: 70, goldCost: 150000, bonus: 0.22, desc: "설원 작전용 순백 스텔스 슈트!" },
-  { id: "bw_gold", tier: 1, rarity: "leg", name: "골드 엘리트 슈트", img: "assets/s_bw_gold.png", gemCost: 120, goldCost: 420000, bonus: 0.28, desc: "황금 건틀릿으로 무장한 정예 블랙 위도우!" },
-  { id: "psy_red", tier: 13, rarity: "rare", name: "크림슨 섀도우", img: "assets/s_psy_red.png", gemCost: 90, goldCost: 350000, bonus: 0.24, desc: "진홍빛 쿠노이치 클래식 사일록!" },
-  { id: "psy_xforce", tier: 13, rarity: "leg", name: "X-포스 실버 블랙", img: "assets/s_psy_xforce.png", gemCost: 150, goldCost: 850000, bonus: 0.30, desc: "은빛과 칠흑의 비밀 암살부대 X-포스 폼!" },
-  { id: "spidey_sym", tier: 15, rarity: "rare", name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 90, goldCost: 500000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
-  { id: "spidey_iron", tier: 15, rarity: "leg", name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 160, goldCost: 1400000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
-  { id: "rogue_classic", tier: 16, rarity: "rare", name: "클래식 에메랄드 케이프", img: "assets/s_rogue_classic.png", gemCost: 100, goldCost: 650000, bonus: 0.24, desc: "90년대 원작 코믹스 그린&골드 망토 룩!" },
-  { id: "rogue_gold", tier: 16, rarity: "leg", name: "에메랄드 골드 아머", img: "assets/s_rogue_gold.png", gemCost: 170, goldCost: 1600000, bonus: 0.30, desc: "황금 견갑과 광채를 두른 미래형 로그!" },
-  { id: "venom_anti", tier: 17, rarity: "leg", name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 170, goldCost: 1700000, bonus: 0.26, desc: "순백의 정화 심비오트로 반전된 베놈!" },
-  { id: "venom_agent", tier: 17, rarity: "rare", name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 100, goldCost: 850000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
-  { id: "storm_white", tier: 18, rarity: "leg", name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.28, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
-  { id: "storm_punk", tier: 18, rarity: "rare", name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 110, goldCost: 1100000, bonus: 0.24, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
-  { id: "im_silver", tier: 19, rarity: "rare", name: "실버 센추리온", img: "assets/s_im_silver.png", gemCost: 120, goldCost: 1400000, bonus: 0.22, desc: "클래식 레드&실버 중장갑 아이언맨 아머!" },
-  { id: "im_cosmic", tier: 19, rarity: "myth", name: "갓킬러 코스믹 아머", img: "assets/s_im_cosmic.png", gemCost: 310, goldCost: 6200000, bonus: 0.36, desc: "우주의 힘을 두른 나노 갓킬러 아머!" },
-  { id: "vis_white", tier: 20, rarity: "rare", name: "화이트 비전", img: "assets/s_vis_white.png", gemCost: 120, goldCost: 1600000, bonus: 0.22, desc: "감정을 지우고 재기동한 순백의 비전!" },
-  { id: "vis_gold", tier: 20, rarity: "leg", name: "솔라 골드 비전", img: "assets/s_vis_gold.png", gemCost: 200, goldCost: 3000000, bonus: 0.29, desc: "태양빛 황금 갑주를 두른 미래형 비전!" },
-  { id: "hulk_world", tier: 21, rarity: "leg", name: "월드 브레이커 헐크", img: "assets/s_hulk_world.png", gemCost: 210, goldCost: 3200000, bonus: 0.30, desc: "사카르 행성 최강의 검투사 헐크!" },
-  { id: "hulk_red", tier: 21, rarity: "leg", name: "레드 헐크", img: "assets/s_hulk_red.png", gemCost: 220, goldCost: 3600000, bonus: 0.31, desc: "열기를 내뿜는 분노의 붉은 타이탄!" },
-  { id: "gr_cosmic", tier: 22, rarity: "myth", name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 290, goldCost: 5500000, bonus: 0.36, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
-  { id: "gr_blue", tier: 22, rarity: "leg", name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 190, goldCost: 3200000, bonus: 0.28, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
-  { id: "thor_rune", tier: 23, rarity: "myth", name: "룬 킹 토르", img: "assets/s_thor_rune.png", gemCost: 340, goldCost: 8500000, bonus: 0.38, desc: "룬의 지혜로 신격을 초월한 왕 토르!" },
-  { id: "thor_cosmic", tier: 23, rarity: "leg", name: "헤럴드 코스믹 토르", img: "assets/s_thor_cosmic.png", gemCost: 240, goldCost: 5000000, bonus: 0.31, desc: "우주의 전령으로 각성한 칠흑의 토르!" },
-  { id: "ds_def", tier: 24, rarity: "leg", name: "디펜더 아스트랄", img: "assets/s_ds_def.png", gemCost: 230, goldCost: 4800000, bonus: 0.30, desc: "모던 코트를 두른 디펜더 닥터 스트레인지!" },
-  { id: "ds_supreme", tier: 24, rarity: "myth", name: "슈프림 소서러", img: "assets/s_ds_supreme.png", gemCost: 350, goldCost: 9200000, bonus: 0.39, desc: "멀티버스를 지배하는 어둠의 대마법사!" },
-  { id: "sw_classic", tier: 25, rarity: "leg", name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 220, goldCost: 5200000, bonus: 0.30, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
-  { id: "sw_darkhold", tier: 25, rarity: "myth", name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9500000, bonus: 0.38, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
-  { id: "cm_binary", tier: 26, rarity: "myth", name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 330, goldCost: 10000000, bonus: 0.38, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
-  { id: "cm_classic", tier: 26, rarity: "leg", name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 240, goldCost: 7000000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
-  { id: "ss_black", tier: 27, rarity: "myth", name: "실버 서퍼 블랙", img: "assets/s_ss_black.png", gemCost: 330, goldCost: 10500000, bonus: 0.37, desc: "어둠의 우주를 가르는 칠흑의 전령!" },
-  { id: "ss_gold", tier: 27, rarity: "leg", name: "솔라 골드 서퍼", img: "assets/s_ss_gold.png", gemCost: 260, goldCost: 7800000, bonus: 0.32, desc: "황금빛 항성 에너지를 두른 서퍼!" },
-  { id: "odin_young", tier: 28, rarity: "leg", name: "젊은 전성기 오딘", img: "assets/s_odin_young.png", gemCost: 280, goldCost: 8500000, bonus: 0.33, desc: "젊은 시절 창을 휘두르던 아스가르드 정복왕!" },
-  { id: "odin_cosmic", tier: 28, rarity: "myth", name: "디스트로이어 아머 오딘", img: "assets/s_odin_cosmic.png", gemCost: 390, goldCost: 14000000, bonus: 0.42, desc: "천상의 디스트로이어 갑옷을 두른 오딘!" },
-  { id: "ph_dark", tier: 29, rarity: "myth", name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 360, goldCost: 12000000, bonus: 0.40, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
-  { id: "ph_white", tier: 29, rarity: "myth", name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 440, goldCost: 18000000, bonus: 0.46, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
-  { id: "lt_nebula", tier: 30, rarity: "myth", name: "네뷸라 심판자", img: "assets/s_lt_nebula.png", gemCost: 420, goldCost: 16000000, bonus: 0.44, desc: "성운의 빛으로 다중우주를 심판하는 신격!" },
-  { id: "lt_prime", tier: 30, rarity: "myth", name: "오메가 프라임 신격", img: "assets/s_lt_prime.png", gemCost: 490, goldCost: 24000000, bonus: 0.50, desc: "순백의 황금 고리로 빛나는 절대 심판자!" },
-  { id: "s_magik_hellfire", tier: 31, rarity: "leg", name: "헬파이어 소울 나이트", img: "assets/s_magik_hellfire.png", gemCost: 210, goldCost: 3800000, bonus: 0.30, desc: "지옥불 망토와 불타는 소울소드를 두른 매직!" },
-  { id: "s_emma_crystal", tier: 32, rarity: "leg", name: "크리스탈 스노우 퀸", img: "assets/s_emma_crystal.png", gemCost: 220, goldCost: 4200000, bonus: 0.31, desc: "눈처럼 새하얀 크리스털 드레스를 입은 다이아몬드 여왕!" },
-  { id: "s_iw_violet", tier: 33, rarity: "rare", name: "바이올렛 포스 아머", img: "assets/s_iw_violet.png", gemCost: 110, goldCost: 900000, bonus: 0.24, desc: "보랏빛 힘의 장막을 두른 인비저블 우먼!" },
-  { id: "s_gamora_iron", tier: 34, rarity: "rare", name: "크림슨 블레이드 아머", img: "assets/s_gamora_iron.png", gemCost: 115, goldCost: 1100000, bonus: 0.24, desc: "붉은 광검과 전투 갑주로 무장한 가모라!" },
-  { id: "s_elektra_scarlet", tier: 35, rarity: "leg", name: "스칼렛 사이 어쌔신", img: "assets/s_elektra_scarlet.png", gemCost: 230, goldCost: 4800000, bonus: 0.31, desc: "붉은 두건과 피빛 쌍사이의 엘렉트라!" },
-  { id: "s_shehulk_violet", tier: 36, rarity: "rare", name: "바이올렛 감마 스트라이커", img: "assets/s_shehulk_violet.png", gemCost: 120, goldCost: 1400000, bonus: 0.25, desc: "보랏빛 감마 에너지를 두른 쉬-헐크!" },
-  { id: "s_valkyrie_winged", tier: 37, rarity: "leg", name: "윙드 발키리 아머", img: "assets/s_valkyrie_winged.png", gemCost: 240, goldCost: 5600000, bonus: 0.32, desc: "은빛 날개 갑주와 뇌광검을 든 발키리!" },
-  { id: "s_gwen_crimson", tier: 38, rarity: "rare", name: "크림슨 후드 스파이더", img: "assets/s_gwen_crimson.png", gemCost: 125, goldCost: 1700000, bonus: 0.25, desc: "진홍빛 후드로 갈아입은 스파이더-그웬!" },
-  { id: "s_torch_blueflame", tier: 39, rarity: "myth", name: "블루 플레임 노바", img: "assets/s_torch_blueflame.png", gemCost: 380, goldCost: 14000000, bonus: 0.38, desc: "푸른 초신성 불꽃으로 타오르는 휴먼 토치!" },
-  { id: "s_reed_stealth", tier: 40, rarity: "rare", name: "스텔스 디렉터 슈트", img: "assets/s_reed_stealth.png", gemCost: 135, goldCost: 2100000, bonus: 0.26, desc: "남색 스텔스 슈트로 무장한 판타스틱 4의 리더!" },
-  { id: "s_thing_golden", tier: 41, rarity: "leg", name: "골든 골렘 타이탄", img: "assets/s_thing_golden.png", gemCost: 270, goldCost: 8200000, bonus: 0.34, desc: "황금 건틀릿을 낀 거대한 바위 타이탄!" },
-  { id: "s_gambit_heart", tier: 42, rarity: "leg", name: "하트 오브 스페이드", img: "assets/s_gambit_heart.png", gemCost: 280, goldCost: 9500000, bonus: 0.34, desc: "붉은 하트 문양 트렌치코트의 갬빗!" },
-  { id: "s_nightcrawler_demon", tier: 43, rarity: "myth", name: "데몬 블레이드 뱀프", img: "assets/s_nightcrawler_demon.png", gemCost: 410, goldCost: 19000000, bonus: 0.41, desc: "작은 악마 뿔과 보랏빛 쌍검의 나이트크롤러!" },
-  { id: "s_cyclops_red", tier: 44, rarity: "myth", name: "크림슨 옵틱 커맨더", img: "assets/s_cyclops_red.png", gemCost: 420, goldCost: 21000000, bonus: 0.42, desc: "진홍빛 광선을 뿜는 홍금 갑주의 사이클롭스!" },
-  { id: "s_sentry_void", tier: 45, rarity: "myth", name: "보이드 골든 아머", img: "assets/s_sentry_void.png", gemCost: 450, goldCost: 26000000, bonus: 0.44, desc: "칠흑과 황금의 보이드 에너지를 두른 센트리!" },
-  { id: "s_hela_necro", tier: 46, rarity: "leg", name: "네크로 소울 아머", img: "assets/s_hela_necro.png", gemCost: 240, goldCost: 6000000, bonus: 0.32, desc: "보랏빛 죽음 마법으로 물든 헬라의 네크로 갑주!" },
-  { id: "s_wasp_gold", tier: 47, rarity: "rare", name: "골든 아머 와스프", img: "assets/s_wasp_gold.png", gemCost: 130, goldCost: 2000000, bonus: 0.25, desc: "황금 장갑 전투복으로 갈아입은 와스프!" },
-  { id: "s_blackcat_stealth", tier: 48, rarity: "leg", name: "스텔스 블랙 크로우", img: "assets/s_blackcat_stealth.png", gemCost: 250, goldCost: 7000000, bonus: 0.33, desc: "칠흑 스텔스 슈트와 시안빛 발톱의 블랙 캣!" },
-  { id: "s_silk_crimson", tier: 49, rarity: "rare", name: "크림슨 웹 러너", img: "assets/s_silk_crimson.png", gemCost: 135, goldCost: 2400000, bonus: 0.26, desc: "진홍빛 거미줄로 전장을 누비는 실크!" },
-  { id: "s_spiderwoman_black", tier: 50, rarity: "leg", name: "블랙 위도우 스파이더", img: "assets/s_spiderwoman_black.png", gemCost: 260, goldCost: 8000000, bonus: 0.34, desc: "칠흑 슈트와 보랏빛 베놈 블래스트의 스파이더우먼!" },
-  { id: "s_carter_armor", tier: 51, rarity: "rare", name: "하이랜더 아머", img: "assets/s_carter_armor.png", gemCost: 140, goldCost: 2900000, bonus: 0.26, desc: "강철 전투 갑주와 원형 방패로 무장한 캡틴 카터!" },
-  { id: "s_domino_neon", tier: 52, rarity: "myth", name: "네온 로터스 건너", img: "assets/s_domino_neon.png", gemCost: 460, goldCost: 28000000, bonus: 0.45, desc: "네온 홀로그램 갑주를 두른 도미노!" },
-  { id: "s_mantis_blade", tier: 53, rarity: "leg", name: "베르데 블레이드 댄서", img: "assets/s_mantis_blade.png", gemCost: 270, goldCost: 9500000, bonus: 0.34, desc: "쌍검과 초록 엠패틱 에너지를 다루는 만티스!" },
-  { id: "s_nebula_cyber", tier: 54, rarity: "myth", name: "사이버 아마조네스", img: "assets/s_nebula_cyber.png", gemCost: 470, goldCost: 32000000, bonus: 0.46, desc: "강화 사이보그 아머와 플라즈마 캐논의 네뷸라!" },
-  { id: "s_warlock_inferno", tier: 55, rarity: "myth", name: "인페르노 코스믹 아머", img: "assets/s_warlock_inferno.png", gemCost: 480, goldCost: 36000000, bonus: 0.47, desc: "타오르는 홍금빛 코스믹 갑주의 아담 워록!" },
-  { id: "s_nova_gold", tier: 56, rarity: "leg", name: "골든 센추리온", img: "assets/s_nova_gold.png", gemCost: 280, goldCost: 11000000, bonus: 0.35, desc: "황금 노바 군단 갑주를 두른 노바!" },
-  { id: "s_blade_knight", tier: 57, rarity: "myth", name: "나이트 헌터 아머", img: "assets/s_blade_knight.png", gemCost: 490, goldCost: 41000000, bonus: 0.48, desc: "심연 갑주와 핏빛 쌍검을 든 블레이드!" },
-  { id: "s_colossus_magma", tier: 58, rarity: "leg", name: "마그마 스틸 콜로서스", img: "assets/s_colossus_magma.png", gemCost: 290, goldCost: 12500000, bonus: 0.36, desc: "용융 마그마가 흐르는 강철 몸의 콜로서스!" },
-  { id: "s_iceman_frost", tier: 59, rarity: "myth", name: "프로스트 리퍼 아머", img: "assets/s_iceman_frost.png", gemCost: 500, goldCost: 46000000, bonus: 0.49, desc: "서리 갑주와 얼음 낫을 든 아이스맨!" },
-  { id: "s_x23_fury", tier: 60, rarity: "leg", name: "버서커 크림슨 클로", img: "assets/s_x23_fury.png", gemCost: 300, goldCost: 14000000, bonus: 0.36, desc: "진홍빛 버서커 발톱의 X-23!" },
-  { id: "s_shuri_kinetic", tier: 61, rarity: "rare", name: "키네틱 바이브라늄 아머", img: "assets/s_shuri_kinetic.png", gemCost: 150, goldCost: 3600000, bonus: 0.27, desc: "은보라 키네틱 갑주로 무장한 슈리!" },
-  { id: "s_jessica_noir", tier: 62, rarity: "leg", name: "느와르 블랙 아머", img: "assets/s_jessica_noir.png", gemCost: 310, goldCost: 16000000, bonus: 0.37, desc: "칠흑 레더 재킷과 보랏빛 충격파의 제시카 존스!" },
-  { id: "s_msmarvel_light", tier: 63, rarity: "myth", name: "라이트폼 아머", img: "assets/s_msmarvel_light.png", gemCost: 520, goldCost: 55000000, bonus: 0.5, desc: "황금빛 크리스털 빛 갑주의 미즈 마블!" },
-  { id: "s_mightythor_storm", tier: 64, rarity: "leg", name: "스톰브레이커 아머", img: "assets/s_mightythor_storm.png", gemCost: 320, goldCost: 18000000, bonus: 0.38, desc: "푸른 번개 갑주와 폭풍 망치의 마이티 토르!" },
-  { id: "s_spectrum_photon", tier: 65, rarity: "myth", name: "포톤 레인보우 아머", img: "assets/s_spectrum_photon.png", gemCost: 540, goldCost: 62000000, bonus: 0.51, desc: "무지갯빛 광자 갑주를 두른 스펙트럼!" },
-  { id: "s_mystique_raptor", tier: 66, rarity: "leg", name: "라벤더 미라지 아머", img: "assets/s_mystique_raptor.png", gemCost: 330, goldCost: 20000000, bonus: 0.38, desc: "보랏빛 미라지 갑주와 호박빛 쌍검의 미스틱!" },
-  { id: "s_doom_arcane", tier: 67, rarity: "myth", name: "아케인 오블리비언 아머", img: "assets/s_doom_arcane.png", gemCost: 560, goldCost: 70000000, bonus: 0.52, desc: "보랏빛 아케인 룬 갑주를 두른 닥터 둠!" },
-  { id: "s_magneto_white", tier: 68, rarity: "myth", name: "화이트 로드 아머", img: "assets/s_magneto_white.png", gemCost: 580, goldCost: 78000000, bonus: 0.53, desc: "순백의 자기장 갑주와 강철 파편을 두른 마그네토!" },
-  { id: "s_beyonder_secretwars", tier: 69, rarity: "myth", name: "시크릿 워즈 아머", img: "assets/s_beyonder_secretwars.png", gemCost: 600, goldCost: 86000000, bonus: 0.54, desc: "칠흑과 황금의 우주 갑주를 두른 비욘더!" },
-  { id: "s_oaa_galaxy", tier: 70, rarity: "myth", name: "갤럭시 크리에이션 아머", img: "assets/s_oaa_galaxy.png", gemCost: 620, goldCost: 95000000, bonus: 0.55, desc: "은하수를 두른 보랏빛 황금 갑주의 창조신!" },
+  // === T1~T100 REMAPPED (LORE ORDER) + 60 NEW T100 SKINS ===
+  { id: "ss_bw", tier: 3, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
+  { id: "ss_bw_summer", tier: 3, rarity: "secret", boxOnly: true, name: "썸머 스파이 퀸", img: "assets/ss_bw_summer.png", bonus: 0.70, desc: "시크릿! 한여름 태양과 파도 홀로그램 오라를 두른 스포티 썸머 룩 블랙 위도우" },
+  { id: "ss_psy", tier: 36, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
+  { id: "ss_rogue", tier: 40, rarity: "secret", boxOnly: true, name: "에메랄드 발키리", img: "assets/ss_rogue.png", bonus: 0.68, desc: "시크릿! 황금 날개의 전쟁 여신 로그" },
+  { id: "ss_storm", tier: 43, rarity: "secret", boxOnly: true, name: "은하수 번개 여제", img: "assets/ss_storm.png", bonus: 0.72, desc: "시크릿! 오로라와 은하수를 부리는 스톰" },
+  { id: "ss_im", tier: 51, rarity: "secret", boxOnly: true, name: "셀레스티얼 갓킬러 Mk.∞", img: "assets/ss_im.png", bonus: 0.74, desc: "시크릿! 천상의 날개 병기를 펼친 신화급 아이언맨" },
+  { id: "ss_gr", tier: 61, rarity: "secret", boxOnly: true, name: "심연의 헬로드", img: "assets/ss_gr.png", bonus: 0.76, desc: "시크릿! 지옥불 날개와 붉은 용을 부리는 고스트 라이더" },
+  { id: "ss_thor", tier: 69, rarity: "secret", boxOnly: true, name: "올파더 오메가", img: "assets/ss_thor.png", bonus: 0.78, desc: "시크릿! 쌍번개룡과 바이프로스트 망토의 신왕 토르" },
+  { id: "ss_sw", tier: 72, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.80, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
+  { id: "ss_cm", tier: 68, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.82, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
+  { id: "ss_ph", tier: 73, rarity: "secret", boxOnly: true, name: "오메가 스타라이트 피닉스", img: "assets/ss_ph.png", bonus: 0.88, desc: "시크릿! 은하계 날개를 펼친 궁극의 진 그레이" },
+  { id: "ss_magik", tier: 42, rarity: "secret", boxOnly: true, name: "인퍼널 소울소버린", img: "assets/ss_magik.png", bonus: 0.90, desc: "시크릿! 지옥의 왕좌와 거대한 불꽃 소울소드를 두른 마계의 여왕 매직" },
+  { id: "ss_emma", tier: 41, rarity: "secret", boxOnly: true, name: "프리즘 다이아몬드 여제", img: "assets/ss_emma.png", bonus: 0.90, desc: "시크릿! 별빛처럼 부서지는 거대한 크리스털 날개를 펼친 다이아몬드 여제" },
+  { id: "ss_iw", tier: 49, rarity: "secret", boxOnly: true, name: "코스믹 배리어 여제", img: "assets/ss_iw.png", bonus: 0.91, desc: "시크릿! 은하를 감싸는 성스러운 방벽과 별빛 날개를 두른 우주의 수호자" },
+  { id: "ss_gamora", tier: 28, rarity: "secret", boxOnly: true, name: "제노사이드 스타블레이드", img: "assets/ss_gamora.png", bonus: 0.91, desc: "시크릿! 부서진 행성의 파편을 두르고 쌍성검을 휘두르는 우주 최강의 암살신" },
+  { id: "ss_elektra", tier: 9, rarity: "secret", boxOnly: true, name: "크림슨 블러드 로터스", img: "assets/ss_elektra.png", bonus: 0.92, desc: "시크릿! 핏빛 보름달 아래 여섯 자루의 사이를 띄우는 암살 여제" },
+  { id: "ss_shehulk", tier: 46, rarity: "secret", boxOnly: true, name: "감마 티타니아 퀸", img: "assets/ss_shehulk.png", bonus: 0.92, desc: "시크릿! 초록빛 감마 별을 주먹에 담은 전장의 여왕" },
+  { id: "ss_valkyrie", tier: 56, rarity: "secret", boxOnly: true, name: "발할라 골든 윙퀸", img: "assets/ss_valkyrie.png", bonus: 0.93, desc: "시크릿! 황금 날개를 펼치고 번개 창을 휘두르는 발할라의 전쟁 여왕" },
+  { id: "ss_gwen", tier: 39, rarity: "secret", boxOnly: true, name: "네온 웹 퀸", img: "assets/ss_gwen.png", bonus: 0.93, desc: "시크릿! 거대한 핑크빛 거미줄 날개를 펼친 별밤의 스파이더 퀸" },
+  { id: "ss_torch", tier: 50, rarity: "secret", boxOnly: true, name: "솔라 노바 신", img: "assets/ss_torch.png", bonus: 0.94, desc: "시크릿! 손에 미니 태양을 쥔 황금빛 초신성 불꽃의 신" },
+  { id: "ss_reed", tier: 48, rarity: "secret", boxOnly: true, name: "코스믹 일라스틱 갓", img: "assets/ss_reed.png", bonus: 0.95, desc: "시크릿! 은하를 감아쥐는 무한 신축의 팔을 지닌 우주적 천재" },
+  { id: "ss_thing", tier: 47, rarity: "secret", boxOnly: true, name: "아스트랄 메테오 타이탄", img: "assets/ss_thing.png", bonus: 0.95, desc: "시크릿! 우주 운석 갑주를 두른 황금빛 거인 타이탄" },
+  { id: "ss_gambit", tier: 31, rarity: "secret", boxOnly: true, name: "킨틱 피닉스 갬블러", img: "assets/ss_gambit.png", bonus: 0.96, desc: "시크릿! 수십 장의 마젠타 카드로 불사조 날개를 만드는 도박의 제왕" },
+  { id: "ss_nightcrawler", tier: 32, rarity: "secret", boxOnly: true, name: "아비소스 데몬 프린스", img: "assets/ss_nightcrawler.png", bonus: 0.96, desc: "시크릿! 보랏빛 차원문과 거대한 월광 쌍검을 휘두르는 심연의 악마 왕자" },
+  { id: "ss_cyclops", tier: 33, rarity: "secret", boxOnly: true, name: "오메가 루비 워로드", img: "assets/ss_cyclops.png", bonus: 0.96, desc: "시크릿! 하늘을 가르는 거대한 진홍빛 옵틱 빔을 쏘는 최강의 사령관" },
+  { id: "ss_sentry", tier: 71, rarity: "secret", boxOnly: true, name: "골든 갓 오브 선", img: "assets/ss_sentry.png", bonus: 0.97, desc: "시크릿! 손에 태양을 쥐고 황금 날개를 펼친 전능한 황금의 신" },
+  { id: "ss_hela", tier: 64, rarity: "secret", boxOnly: true, name: "인퍼널 데스 퀸", img: "assets/ss_hela.png", bonus: 0.97, desc: "시크릿! 황금빛 사슴뿔 왕관과 거대한 에메랄드 소울 날개를 펼친 죽음의 여왕 헬라" },
+  { id: "ss_wasp", tier: 20, rarity: "secret", boxOnly: true, name: "솔라 스팅 퀸", img: "assets/ss_wasp.png", bonus: 0.97, desc: "시크릿! 태양처럼 빛나는 황금 날개와 스팅어 창을 두른 와스프" },
+  { id: "ss_blackcat", tier: 7, rarity: "secret", boxOnly: true, name: "나인 라이브 아크 퀸", img: "assets/ss_blackcat.png", bonus: 0.97, desc: "시크릿! 보랏빛 행운의 날개와 마젠타 클로를 두른 블랙 캣" },
+  { id: "ss_silk", tier: 14, rarity: "secret", boxOnly: true, name: "코스믹 웹 위버 퀸", img: "assets/ss_silk.png", bonus: 0.98, desc: "시크릿! 은하수 거미줄 날개를 펼친 별빛의 방직 여왕 실크" },
+  { id: "ss_spiderwoman", tier: 15, rarity: "secret", boxOnly: true, name: "바이오 베놈 여제", img: "assets/ss_spiderwoman.png", bonus: 0.98, desc: "시크릿! 황금빛 바이오 에너지 날개를 펼친 베놈의 여제 스파이더우먼" },
+  { id: "ss_carter", tier: 16, rarity: "secret", boxOnly: true, name: "크라운 오브 아발론", img: "assets/ss_carter.png", bonus: 0.98, desc: "시크릿! 은빛 날개 갑주와 황금 비브라늄 방패를 든 브리튼의 여왕 캡틴 카터" },
+  { id: "ss_domino", tier: 8, rarity: "secret", boxOnly: true, name: "프로바빌리티 갓퀸", img: "assets/ss_domino.png", bonus: 0.98, desc: "시크릿! 네온 확률 오라와 쌍권총을 두른 행운의 여신 도미노" },
+  { id: "ss_mantis", tier: 26, rarity: "secret", boxOnly: true, name: "코스믹 엠프레스", img: "assets/ss_mantis.png", bonus: 0.99, desc: "시크릿! 은하수 나비 날개와 황금 안테나를 두른 엠패스의 여왕 만티스" },
+  { id: "ss_nebula", tier: 27, rarity: "secret", boxOnly: true, name: "스타사이더 퀸", img: "assets/ss_nebula.png", bonus: 0.99, desc: "시크릿! 보랏빛 사이버 날개와 쌍검을 두른 사이보그 여왕 네뷸라" },
+  { id: "ss_warlock", tier: 67, rarity: "secret", boxOnly: true, name: "인피니티 골든 갓", img: "assets/ss_warlock.png", bonus: 0.99, desc: "시크릿! 황금 우주 날개와 인피니티 보석을 두른 코스믹의 신 아담 워록" },
+  { id: "ss_nova", tier: 65, rarity: "secret", boxOnly: true, name: "센추리온 프라임", img: "assets/ss_nova.png", bonus: 0.99, desc: "시크릿! 거대한 황금 초신성 날개를 펼친 최강의 노바" },
+  { id: "ss_blade", tier: 29, rarity: "secret", boxOnly: true, name: "데이워커 블레이드 로드", img: "assets/ss_blade.png", bonus: 0.99, desc: "시크릿! 핏빛 날개와 거대한 아다만티움 대검을 든 뱀파이어 헌터 블레이드" },
+  { id: "ss_colossus", tier: 37, rarity: "secret", boxOnly: true, name: "코스믹 스틸 타이탄", img: "assets/ss_colossus.png", bonus: 0.99, desc: "시크릿! 황금 강철 몸과 우주 운석 갑주를 지닌 콜로서스" },
+  { id: "ss_iceman", tier: 44, rarity: "secret", boxOnly: true, name: "앱솔루트 제로 크리스탈 갓", img: "assets/ss_iceman.png", bonus: 0.99, desc: "시크릿! 거대한 얼음 결정 날개를 펼친 절대영도의 아이스맨" },
+  { id: "ss_x23", tier: 34, rarity: "secret", boxOnly: true, name: "페럴 클로 퀸", img: "assets/ss_x23.png", bonus: 0.99, desc: "시크릿! 황금빛 발톱 날개와 광폭한 버서커 오라를 두른 X-23" },
+  { id: "ss_shuri", tier: 17, rarity: "secret", boxOnly: true, name: "바이브라늄 팬서 퀸", img: "assets/ss_shuri.png", bonus: 0.99, desc: "시크릿! 보랏빛 팬서 에너지 날개를 펼친 와칸다의 여왕 슈리" },
+  { id: "ss_jessica", tier: 13, rarity: "secret", boxOnly: true, name: "아메시스트 쥬얼 퀸", img: "assets/ss_jessica.png", bonus: 0.99, desc: "시크릿! 거대한 자수정 결정 날개를 펼친 제시카 존스" },
+  { id: "ss_msmarvel", tier: 22, rarity: "secret", boxOnly: true, name: "노바 크리스탈 스타", img: "assets/ss_msmarvel.png", bonus: 0.99, desc: "시크릿! 황금빛 크리스털 날개를 펼친 코스믹 히어로 미즈 마블" },
+  { id: "ss_mightythor", tier: 63, rarity: "secret", boxOnly: true, name: "발키리 썬더 퀸", img: "assets/ss_mightythor.png", bonus: 0.99, desc: "시크릿! 황금 번개 날개와 폭풍 망치를 두른 천둥의 여왕 마이티 토르" },
+  { id: "ss_spectrum", tier: 66, rarity: "secret", boxOnly: true, name: "프리즘 코스믹 퀸", img: "assets/ss_spectrum.png", bonus: 0.99, desc: "시크릿! 무지갯빛 프리즘 날개를 펼친 빛의 여왕 스펙트럼" },
+  { id: "ss_mystique", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 미라지 퀸", img: "assets/ss_mystique.png", bonus: 0.99, desc: "시크릿! 호박빛 미라지 날개를 펼친 변신술의 여왕 미스틱" },
+  { id: "ss_doom", tier: 58, rarity: "secret", boxOnly: true, name: "갓 엠퍼러 둠", img: "assets/ss_doom.png", bonus: 0.99, desc: "시크릿! 황금 가면과 에메랄드 마법 날개를 두른 최후의 군주 닥터 둠" },
+  { id: "ss_magneto", tier: 55, rarity: "secret", boxOnly: true, name: "오메가 마그네틱 로드", img: "assets/ss_magneto.png", bonus: 0.99, desc: "시크릿! 강철 고리 날개와 보랏빛 자기장을 두른 뮤턴트의 군주 마그네토" },
+  { id: "ss_beyonder", tier: 98, rarity: "secret", boxOnly: true, name: "오메가 비욘드 갓", img: "assets/ss_beyonder.png", bonus: 0.99, desc: "시크릿! 은하 날개를 펼치고 소우주를 손에 쥔 초월자 비욘더" },
+  { id: "ss_oaa", tier: 100, rarity: "secret", boxOnly: true, name: "오메가 크리에이션 갓", img: "assets/ss_oaa.png", bonus: 0.99, desc: "시크릿! 은하수 날개와 황금 후광을 두른 만물의 창조신" },
+  { id: "bw_white", tier: 3, rarity: "rare", name: "화이트 스노우 슈트", img: "assets/s_bw_white.png", gemCost: 70, goldCost: 150000, bonus: 0.22, desc: "설원 작전용 순백 스텔스 슈트!" },
+  { id: "bw_gold", tier: 3, rarity: "leg", name: "골드 엘리트 슈트", img: "assets/s_bw_gold.png", gemCost: 120, goldCost: 420000, bonus: 0.28, desc: "황금 건틀릿으로 무장한 정예 블랙 위도우!" },
+  { id: "psy_red", tier: 36, rarity: "rare", name: "크림슨 섀도우", img: "assets/s_psy_red.png", gemCost: 90, goldCost: 350000, bonus: 0.24, desc: "진홍빛 쿠노이치 클래식 사일록!" },
+  { id: "psy_xforce", tier: 36, rarity: "leg", name: "X-포스 실버 블랙", img: "assets/s_psy_xforce.png", gemCost: 150, goldCost: 850000, bonus: 0.30, desc: "은빛과 칠흑의 비밀 암살부대 X-포스 폼!" },
+  { id: "spidey_sym", tier: 38, rarity: "rare", name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 90, goldCost: 500000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
+  { id: "spidey_iron", tier: 38, rarity: "leg", name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 160, goldCost: 1400000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
+  { id: "rogue_classic", tier: 40, rarity: "rare", name: "클래식 에메랄드 케이프", img: "assets/s_rogue_classic.png", gemCost: 100, goldCost: 650000, bonus: 0.24, desc: "90년대 원작 코믹스 그린&골드 망토 룩!" },
+  { id: "rogue_gold", tier: 40, rarity: "leg", name: "에메랄드 골드 아머", img: "assets/s_rogue_gold.png", gemCost: 170, goldCost: 1600000, bonus: 0.30, desc: "황금 견갑과 광채를 두른 미래형 로그!" },
+  { id: "venom_anti", tier: 45, rarity: "leg", name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 170, goldCost: 1700000, bonus: 0.26, desc: "순백의 정화 심비오트로 반전된 베놈!" },
+  { id: "venom_agent", tier: 45, rarity: "rare", name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 100, goldCost: 850000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
+  { id: "storm_white", tier: 43, rarity: "leg", name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.28, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
+  { id: "storm_punk", tier: 43, rarity: "rare", name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 110, goldCost: 1100000, bonus: 0.24, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
+  { id: "im_silver", tier: 51, rarity: "rare", name: "실버 센추리온", img: "assets/s_im_silver.png", gemCost: 120, goldCost: 1400000, bonus: 0.22, desc: "클래식 레드&실버 중장갑 아이언맨 아머!" },
+  { id: "im_cosmic", tier: 51, rarity: "myth", name: "갓킬러 코스믹 아머", img: "assets/s_im_cosmic.png", gemCost: 310, goldCost: 6200000, bonus: 0.36, desc: "우주의 힘을 두른 나노 갓킬러 아머!" },
+  { id: "vis_white", tier: 53, rarity: "rare", name: "화이트 비전", img: "assets/s_vis_white.png", gemCost: 120, goldCost: 1600000, bonus: 0.22, desc: "감정을 지우고 재기동한 순백의 비전!" },
+  { id: "vis_gold", tier: 53, rarity: "leg", name: "솔라 골드 비전", img: "assets/s_vis_gold.png", gemCost: 200, goldCost: 3000000, bonus: 0.29, desc: "태양빛 황금 갑주를 두른 미래형 비전!" },
+  { id: "hulk_world", tier: 54, rarity: "leg", name: "월드 브레이커 헐크", img: "assets/s_hulk_world.png", gemCost: 210, goldCost: 3200000, bonus: 0.30, desc: "사카르 행성 최강의 검투사 헐크!" },
+  { id: "hulk_red", tier: 54, rarity: "leg", name: "레드 헐크", img: "assets/s_hulk_red.png", gemCost: 220, goldCost: 3600000, bonus: 0.31, desc: "열기를 내뿜는 분노의 붉은 타이탄!" },
+  { id: "gr_cosmic", tier: 61, rarity: "myth", name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 290, goldCost: 5500000, bonus: 0.36, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
+  { id: "gr_blue", tier: 61, rarity: "leg", name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 190, goldCost: 3200000, bonus: 0.28, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
+  { id: "thor_rune", tier: 69, rarity: "myth", name: "룬 킹 토르", img: "assets/s_thor_rune.png", gemCost: 340, goldCost: 8500000, bonus: 0.38, desc: "룬의 지혜로 신격을 초월한 왕 토르!" },
+  { id: "thor_cosmic", tier: 69, rarity: "leg", name: "헤럴드 코스믹 토르", img: "assets/s_thor_cosmic.png", gemCost: 240, goldCost: 5000000, bonus: 0.31, desc: "우주의 전령으로 각성한 칠흑의 토르!" },
+  { id: "ds_def", tier: 62, rarity: "leg", name: "디펜더 아스트랄", img: "assets/s_ds_def.png", gemCost: 230, goldCost: 4800000, bonus: 0.30, desc: "모던 코트를 두른 디펜더 닥터 스트레인지!" },
+  { id: "ds_supreme", tier: 62, rarity: "myth", name: "슈프림 소서러", img: "assets/s_ds_supreme.png", gemCost: 350, goldCost: 9200000, bonus: 0.39, desc: "멀티버스를 지배하는 어둠의 대마법사!" },
+  { id: "sw_classic", tier: 72, rarity: "leg", name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 220, goldCost: 5200000, bonus: 0.30, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
+  { id: "sw_darkhold", tier: 72, rarity: "myth", name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9500000, bonus: 0.38, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
+  { id: "cm_binary", tier: 68, rarity: "myth", name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 330, goldCost: 10000000, bonus: 0.38, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
+  { id: "cm_classic", tier: 68, rarity: "leg", name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 240, goldCost: 7000000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
+  { id: "ss_black", tier: 74, rarity: "myth", name: "실버 서퍼 블랙", img: "assets/s_ss_black.png", gemCost: 330, goldCost: 10500000, bonus: 0.37, desc: "어둠의 우주를 가르는 칠흑의 전령!" },
+  { id: "ss_gold", tier: 74, rarity: "leg", name: "솔라 골드 서퍼", img: "assets/s_ss_gold.png", gemCost: 260, goldCost: 7800000, bonus: 0.32, desc: "황금빛 항성 에너지를 두른 서퍼!" },
+  { id: "odin_young", tier: 70, rarity: "leg", name: "젊은 전성기 오딘", img: "assets/s_odin_young.png", gemCost: 280, goldCost: 8500000, bonus: 0.33, desc: "젊은 시절 창을 휘두르던 아스가르드 정복왕!" },
+  { id: "odin_cosmic", tier: 70, rarity: "myth", name: "디스트로이어 아머 오딘", img: "assets/s_odin_cosmic.png", gemCost: 390, goldCost: 14000000, bonus: 0.42, desc: "천상의 디스트로이어 갑옷을 두른 오딘!" },
+  { id: "ph_dark", tier: 73, rarity: "myth", name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 360, goldCost: 12000000, bonus: 0.40, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
+  { id: "ph_white", tier: 73, rarity: "myth", name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 440, goldCost: 18000000, bonus: 0.46, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
+  { id: "lt_nebula", tier: 99, rarity: "myth", name: "네뷸라 심판자", img: "assets/s_lt_nebula.png", gemCost: 420, goldCost: 16000000, bonus: 0.44, desc: "성운의 빛으로 다중우주를 심판하는 신격!" },
+  { id: "lt_prime", tier: 99, rarity: "myth", name: "오메가 프라임 신격", img: "assets/s_lt_prime.png", gemCost: 490, goldCost: 24000000, bonus: 0.50, desc: "순백의 황금 고리로 빛나는 절대 심판자!" },
+  { id: "s_magik_hellfire", tier: 42, rarity: "leg", name: "헬파이어 소울 나이트", img: "assets/s_magik_hellfire.png", gemCost: 210, goldCost: 3800000, bonus: 0.30, desc: "지옥불 망토와 불타는 소울소드를 두른 매직!" },
+  { id: "s_emma_crystal", tier: 41, rarity: "leg", name: "크리스탈 스노우 퀸", img: "assets/s_emma_crystal.png", gemCost: 220, goldCost: 4200000, bonus: 0.31, desc: "눈처럼 새하얀 크리스털 드레스를 입은 다이아몬드 여왕!" },
+  { id: "s_iw_violet", tier: 49, rarity: "rare", name: "바이올렛 포스 아머", img: "assets/s_iw_violet.png", gemCost: 110, goldCost: 900000, bonus: 0.24, desc: "보랏빛 힘의 장막을 두른 인비저블 우먼!" },
+  { id: "s_gamora_iron", tier: 28, rarity: "rare", name: "크림슨 블레이드 아머", img: "assets/s_gamora_iron.png", gemCost: 115, goldCost: 1100000, bonus: 0.24, desc: "붉은 광검과 전투 갑주로 무장한 가모라!" },
+  { id: "s_elektra_scarlet", tier: 9, rarity: "leg", name: "스칼렛 사이 어쌔신", img: "assets/s_elektra_scarlet.png", gemCost: 230, goldCost: 4800000, bonus: 0.31, desc: "붉은 두건과 피빛 쌍사이의 엘렉트라!" },
+  { id: "s_shehulk_violet", tier: 46, rarity: "rare", name: "바이올렛 감마 스트라이커", img: "assets/s_shehulk_violet.png", gemCost: 120, goldCost: 1400000, bonus: 0.25, desc: "보랏빛 감마 에너지를 두른 쉬-헐크!" },
+  { id: "s_valkyrie_winged", tier: 56, rarity: "leg", name: "윙드 발키리 아머", img: "assets/s_valkyrie_winged.png", gemCost: 240, goldCost: 5600000, bonus: 0.32, desc: "은빛 날개 갑주와 뇌광검을 든 발키리!" },
+  { id: "s_gwen_crimson", tier: 39, rarity: "rare", name: "크림슨 후드 스파이더", img: "assets/s_gwen_crimson.png", gemCost: 125, goldCost: 1700000, bonus: 0.25, desc: "진홍빛 후드로 갈아입은 스파이더-그웬!" },
+  { id: "s_torch_blueflame", tier: 50, rarity: "myth", name: "블루 플레임 노바", img: "assets/s_torch_blueflame.png", gemCost: 380, goldCost: 14000000, bonus: 0.38, desc: "푸른 초신성 불꽃으로 타오르는 휴먼 토치!" },
+  { id: "s_reed_stealth", tier: 48, rarity: "rare", name: "스텔스 디렉터 슈트", img: "assets/s_reed_stealth.png", gemCost: 135, goldCost: 2100000, bonus: 0.26, desc: "남색 스텔스 슈트로 무장한 판타스틱 4의 리더!" },
+  { id: "s_thing_golden", tier: 47, rarity: "leg", name: "골든 골렘 타이탄", img: "assets/s_thing_golden.png", gemCost: 270, goldCost: 8200000, bonus: 0.34, desc: "황금 건틀릿을 낀 거대한 바위 타이탄!" },
+  { id: "s_gambit_heart", tier: 31, rarity: "leg", name: "하트 오브 스페이드", img: "assets/s_gambit_heart.png", gemCost: 280, goldCost: 9500000, bonus: 0.34, desc: "붉은 하트 문양 트렌치코트의 갬빗!" },
+  { id: "s_nightcrawler_demon", tier: 32, rarity: "myth", name: "데몬 블레이드 뱀프", img: "assets/s_nightcrawler_demon.png", gemCost: 410, goldCost: 19000000, bonus: 0.41, desc: "작은 악마 뿔과 보랏빛 쌍검의 나이트크롤러!" },
+  { id: "s_cyclops_red", tier: 33, rarity: "myth", name: "크림슨 옵틱 커맨더", img: "assets/s_cyclops_red.png", gemCost: 420, goldCost: 21000000, bonus: 0.42, desc: "진홍빛 광선을 뿜는 홍금 갑주의 사이클롭스!" },
+  { id: "s_sentry_void", tier: 71, rarity: "myth", name: "보이드 골든 아머", img: "assets/s_sentry_void.png", gemCost: 450, goldCost: 26000000, bonus: 0.44, desc: "칠흑과 황금의 보이드 에너지를 두른 센트리!" },
+  { id: "s_hela_necro", tier: 64, rarity: "leg", name: "네크로 소울 아머", img: "assets/s_hela_necro.png", gemCost: 240, goldCost: 6000000, bonus: 0.32, desc: "보랏빛 죽음 마법으로 물든 헬라의 네크로 갑주!" },
+  { id: "s_wasp_gold", tier: 20, rarity: "rare", name: "골든 아머 와스프", img: "assets/s_wasp_gold.png", gemCost: 130, goldCost: 2000000, bonus: 0.25, desc: "황금 장갑 전투복으로 갈아입은 와스프!" },
+  { id: "s_blackcat_stealth", tier: 7, rarity: "leg", name: "스텔스 블랙 크로우", img: "assets/s_blackcat_stealth.png", gemCost: 250, goldCost: 7000000, bonus: 0.33, desc: "칠흑 스텔스 슈트와 시안빛 발톱의 블랙 캣!" },
+  { id: "s_silk_crimson", tier: 14, rarity: "rare", name: "크림슨 웹 러너", img: "assets/s_silk_crimson.png", gemCost: 135, goldCost: 2400000, bonus: 0.26, desc: "진홍빛 거미줄로 전장을 누비는 실크!" },
+  { id: "s_spiderwoman_black", tier: 15, rarity: "leg", name: "블랙 위도우 스파이더", img: "assets/s_spiderwoman_black.png", gemCost: 260, goldCost: 8000000, bonus: 0.34, desc: "칠흑 슈트와 보랏빛 베놈 블래스트의 스파이더우먼!" },
+  { id: "s_carter_armor", tier: 16, rarity: "rare", name: "하이랜더 아머", img: "assets/s_carter_armor.png", gemCost: 140, goldCost: 2900000, bonus: 0.26, desc: "강철 전투 갑주와 원형 방패로 무장한 캡틴 카터!" },
+  { id: "s_domino_neon", tier: 8, rarity: "myth", name: "네온 로터스 건너", img: "assets/s_domino_neon.png", gemCost: 460, goldCost: 28000000, bonus: 0.45, desc: "네온 홀로그램 갑주를 두른 도미노!" },
+  { id: "s_mantis_blade", tier: 26, rarity: "leg", name: "베르데 블레이드 댄서", img: "assets/s_mantis_blade.png", gemCost: 270, goldCost: 9500000, bonus: 0.34, desc: "쌍검과 초록 엠패틱 에너지를 다루는 만티스!" },
+  { id: "s_nebula_cyber", tier: 27, rarity: "myth", name: "사이버 아마조네스", img: "assets/s_nebula_cyber.png", gemCost: 470, goldCost: 32000000, bonus: 0.46, desc: "강화 사이보그 아머와 플라즈마 캐논의 네뷸라!" },
+  { id: "s_warlock_inferno", tier: 67, rarity: "myth", name: "인페르노 코스믹 아머", img: "assets/s_warlock_inferno.png", gemCost: 480, goldCost: 36000000, bonus: 0.47, desc: "타오르는 홍금빛 코스믹 갑주의 아담 워록!" },
+  { id: "s_nova_gold", tier: 65, rarity: "leg", name: "골든 센추리온", img: "assets/s_nova_gold.png", gemCost: 280, goldCost: 11000000, bonus: 0.35, desc: "황금 노바 군단 갑주를 두른 노바!" },
+  { id: "s_blade_knight", tier: 29, rarity: "myth", name: "나이트 헌터 아머", img: "assets/s_blade_knight.png", gemCost: 490, goldCost: 41000000, bonus: 0.48, desc: "심연 갑주와 핏빛 쌍검을 든 블레이드!" },
+  { id: "s_colossus_magma", tier: 37, rarity: "leg", name: "마그마 스틸 콜로서스", img: "assets/s_colossus_magma.png", gemCost: 290, goldCost: 12500000, bonus: 0.36, desc: "용융 마그마가 흐르는 강철 몸의 콜로서스!" },
+  { id: "s_iceman_frost", tier: 44, rarity: "myth", name: "프로스트 리퍼 아머", img: "assets/s_iceman_frost.png", gemCost: 500, goldCost: 46000000, bonus: 0.49, desc: "서리 갑주와 얼음 낫을 든 아이스맨!" },
+  { id: "s_x23_fury", tier: 34, rarity: "leg", name: "버서커 크림슨 클로", img: "assets/s_x23_fury.png", gemCost: 300, goldCost: 14000000, bonus: 0.36, desc: "진홍빛 버서커 발톱의 X-23!" },
+  { id: "s_shuri_kinetic", tier: 17, rarity: "rare", name: "키네틱 바이브라늄 아머", img: "assets/s_shuri_kinetic.png", gemCost: 150, goldCost: 3600000, bonus: 0.27, desc: "은보라 키네틱 갑주로 무장한 슈리!" },
+  { id: "s_jessica_noir", tier: 13, rarity: "leg", name: "느와르 블랙 아머", img: "assets/s_jessica_noir.png", gemCost: 310, goldCost: 16000000, bonus: 0.37, desc: "칠흑 레더 재킷과 보랏빛 충격파의 제시카 존스!" },
+  { id: "s_msmarvel_light", tier: 22, rarity: "myth", name: "라이트폼 아머", img: "assets/s_msmarvel_light.png", gemCost: 520, goldCost: 55000000, bonus: 0.5, desc: "황금빛 크리스털 빛 갑주의 미즈 마블!" },
+  { id: "s_mightythor_storm", tier: 63, rarity: "leg", name: "스톰브레이커 아머", img: "assets/s_mightythor_storm.png", gemCost: 320, goldCost: 18000000, bonus: 0.38, desc: "푸른 번개 갑주와 폭풍 망치의 마이티 토르!" },
+  { id: "s_spectrum_photon", tier: 66, rarity: "myth", name: "포톤 레인보우 아머", img: "assets/s_spectrum_photon.png", gemCost: 540, goldCost: 62000000, bonus: 0.51, desc: "무지갯빛 광자 갑주를 두른 스펙트럼!" },
+  { id: "s_mystique_raptor", tier: 25, rarity: "leg", name: "라벤더 미라지 아머", img: "assets/s_mystique_raptor.png", gemCost: 330, goldCost: 20000000, bonus: 0.38, desc: "보랏빛 미라지 갑주와 호박빛 쌍검의 미스틱!" },
+  { id: "s_doom_arcane", tier: 58, rarity: "myth", name: "아케인 오블리비언 아머", img: "assets/s_doom_arcane.png", gemCost: 560, goldCost: 70000000, bonus: 0.52, desc: "보랏빛 아케인 룬 갑주를 두른 닥터 둠!" },
+  { id: "s_magneto_white", tier: 55, rarity: "myth", name: "화이트 로드 아머", img: "assets/s_magneto_white.png", gemCost: 580, goldCost: 78000000, bonus: 0.53, desc: "순백의 자기장 갑주와 강철 파편을 두른 마그네토!" },
+  { id: "s_beyonder_secretwars", tier: 98, rarity: "myth", name: "시크릿 워즈 아머", img: "assets/s_beyonder_secretwars.png", gemCost: 600, goldCost: 86000000, bonus: 0.54, desc: "칠흑과 황금의 우주 갑주를 두른 비욘더!" },
+  { id: "s_oaa_galaxy", tier: 100, rarity: "myth", name: "갤럭시 크리에이션 아머", img: "assets/s_oaa_galaxy.png", gemCost: 620, goldCost: 95000000, bonus: 0.55, desc: "은하수를 두른 보랏빛 황금 갑주의 창조신!" },
+  { id: "ss_chavez", tier: 23, rarity: "secret", boxOnly: true, name: "스타포털 퀸", img: "assets/ss_chavez.png", bonus: 0.74, desc: "시크릿! 청바지빛 푸른 별의 포털 날개를 펼친 우주의 브롤러 아메리카 차베즈" },
+  { id: "s_chavez_strike", tier: 23, rarity: "rare", name: "스타라이트 스트라이커", img: "assets/s_chavez_strike.png", gemCost: 94, goldCost: 150000, bonus: 0.23, desc: "별빛 건틀릿과 경쾌한 스트라이커 슈트로 갈아입은 아메리카 차베즈!" },
+  { id: "ss_kate", tier: 2, rarity: "secret", boxOnly: true, name: "에너지 보우 퀸", img: "assets/ss_kate.png", bonus: 0.62, desc: "시크릿! 보랏빛 매의 날개와 거대한 에너지 활을 든 명사수 케이트 비숍" },
+  { id: "s_kate_hawk", tier: 2, rarity: "rare", name: "미드나이트 호크", img: "assets/s_kate_hawk.png", gemCost: 70, goldCost: 150000, bonus: 0.2, desc: "한밤중 보랏빛 활시위로 어둠을 꿰뚫는 케이트 비숍!" },
+  { id: "ss_yelena", tier: 4, rarity: "secret", boxOnly: true, name: "화이트 위도우 엠프레스", img: "assets/ss_yelena.png", bonus: 0.63, desc: "시크릿! 백설의 올빼미 날개와 쌍 전격봉을 두른 최강의 첩보원 옐레나" },
+  { id: "s_yelena_shadow", tier: 4, rarity: "rare", name: "섀도우 스텔스", img: "assets/s_yelena_shadow.png", gemCost: 70, goldCost: 150000, bonus: 0.2, desc: "칠흑 스텔스 슈트와 시안빛 전격봉의 옐레나 벨로바!" },
+  { id: "ss_rescue", tier: 52, rarity: "secret", boxOnly: true, name: "솔라 리스큐 프라임", img: "assets/ss_rescue.png", bonus: 0.9, desc: "시크릿! 황금빛 추진 날개를 펼친 태양의 파워드 아머 레스큐" },
+  { id: "s_rescue_mk2", tier: 52, rarity: "leg", name: "레드실버 마크 II", img: "assets/s_rescue_mk2.png", gemCost: 267, goldCost: 10200000, bonus: 0.33, desc: "적은 레드-실버 파워드 슈트와 리펄서 캐논을 장착한 레스큐!" },
+  { id: "ss_sif", tier: 57, rarity: "secret", boxOnly: true, name: "발키리 워퀸", img: "assets/ss_sif.png", bonus: 0.92, desc: "시크릿! 은빛-핏빛 전투 날개와 거대한 대검을 든 아스가르드의 전쟁 여왕 시프" },
+  { id: "s_sif_bronze", tier: 57, rarity: "leg", name: "브론즈 발키리", img: "assets/s_sif_bronze.png", gemCost: 290, goldCost: 13700000, bonus: 0.35, desc: "청동 갑주와 황금 창을 든 아스가르드의 전사 레이디 시프!" },
+  { id: "ss_agatha", tier: 59, rarity: "secret", boxOnly: true, name: "크림슨 룬 위치 퀸", img: "assets/ss_agatha.png", bonus: 0.93, desc: "시크릿! 보랏빛 룬진과 홍보랏빛 마법진을 펼친 마녀 여왕 아가사" },
+  { id: "s_agatha_dark", tier: 59, rarity: "myth", name: "다크홀드 아케인", img: "assets/s_agatha_dark.png", gemCost: 560, goldCost: 42200000, bonus: 0.48, desc: "어둠의 마법서를 펼치고 에메랄드 룬을 다루는 아가사 하크니스!" },
+  { id: "ss_ancient", tier: 60, rarity: "secret", boxOnly: true, name: "골든 선더 마스터", img: "assets/ss_ancient.png", bonus: 0.94, desc: "시크릿! 수백 개의 황금 만다라 방패를 두른 미스틱 마스터 에이션트 원" },
+  { id: "s_ancient_astral", tier: 60, rarity: "leg", name: "아스트랄 마스터", img: "assets/s_ancient_astral.png", gemCost: 303, goldCost: 15800000, bonus: 0.35, desc: "푸른 아스트랄 갑주와 만다라 방패를 두른 에이션트 원!" },
+  { id: "ss_sw_t", tier: 88, rarity: "secret", boxOnly: true, name: "넥서스 리얼리티 퀸", img: "assets/ss_sw_t.png", bonus: 1.09, desc: "시크릿! 핏빛 현실 왜곡 왕관과 코스믹 날개를 두른 넥서스 여왕 스칼렛 위치" },
+  { id: "s_sw_t_chaos", tier: 88, rarity: "myth", name: "카오스 매직 아머", img: "assets/s_sw_t_chaos.png", gemCost: 723, goldCost: 174000000, bonus: 0.56, desc: "혼돈의 핏빛 마법 갑주로 현실을 뒤흔드는 스칼렛 위치 (초월)!" },
+  { id: "ss_ph_t", tier: 89, rarity: "secret", boxOnly: true, name: "화이트 피닉스 임페리얼", img: "assets/ss_ph_t.png", bonus: 1.1, desc: "시크릿! 백금빛 불꽃 날개와 태양 왕관을 두른 화이트 피닉스 여제" },
+  { id: "s_ph_t_dark", tier: 89, rarity: "myth", name: "다크 피닉스 아포칼립스", img: "assets/s_ph_t_dark.png", gemCost: 728, goldCost: 183000000, bonus: 0.57, desc: "칠흑-핏빛 불꽃 날개를 펼친 진 그레이 (초월)!" },
+  { id: "ss_bw_t", tier: 77, rarity: "secret", boxOnly: true, name: "코스믹 스파이 퀸", img: "assets/ss_bw_t.png", bonus: 1.03, desc: "시크릿! 은빛-핏빛 번개 날개를 두른 우주의 첩보 여왕 블랙 위도우" },
+  { id: "s_bw_t_gold", tier: 77, rarity: "leg", name: "골든 위도우 아머", img: "assets/s_bw_t_gold.png", gemCost: 380, goldCost: 27700000, bonus: 0.39, desc: "황금빛 전격 건틀릿과 칠흑 슈트를 입은 블랙 위도우 (초월)!" },
+  { id: "ss_psy_t", tier: 80, rarity: "secret", boxOnly: true, name: "섀도우 마스터 퀸", img: "assets/ss_psy_t.png", bonus: 1.05, desc: "시크릿! 네온 보랏빛 사이킥 나비 날개를 펼친 섀도우 마스터 사일록" },
+  { id: "s_psy_t_astral", tier: 80, rarity: "myth", name: "아스트랄 블레이드", img: "assets/s_psy_t_astral.png", gemCost: 678, goldCost: 118000000, bonus: 0.54, desc: "보랏빛 사이킥 쌍검과 나비 오라를 두른 사일록 (초월)!" },
+  { id: "ss_storm_t", tier: 85, rarity: "secret", boxOnly: true, name: "웨더 갓데스", img: "assets/ss_storm_t.png", bonus: 1.08, desc: "시크릿! 백금빛 오로라 번개 날개를 펼친 폭풍의 여신 스톰" },
+  { id: "s_storm_t_thunder", tier: 85, rarity: "leg", name: "골든 썬더 갓데스", img: "assets/s_storm_t_thunder.png", gemCost: 416, goldCost: 33300000, bonus: 0.41, desc: "황금 번개 왕관과 뇌제 갑주를 두른 스톰 (초월)!" },
+  { id: "ss_cm_t", tier: 86, rarity: "secret", boxOnly: true, name: "바이너리 스타 엠프레스", img: "assets/ss_cm_t.png", bonus: 1.08, desc: "시크릿! 황금빛 플라즈마 항성 날개를 펼친 바이너리 스타 캡틴 마블" },
+  { id: "s_cm_t_solar", tier: 86, rarity: "myth", name: "솔라 플레어 아머", img: "assets/s_cm_t_solar.png", gemCost: 712, goldCost: 158000000, bonus: 0.56, desc: "타오르는 홍금 태양 갑주를 두른 캡틴 마블 (초월)!" },
+  { id: "ss_rogue_t", tier: 84, rarity: "secret", boxOnly: true, name: "오메가 에메랄드 갓데스", img: "assets/ss_rogue_t.png", bonus: 1.07, desc: "시크릿! 에메랄드-황금 에너지 날개를 펼친 오메가 로그" },
+  { id: "s_rogue_t_absorb", tier: 84, rarity: "myth", name: "앱솔루트 터치 아머", img: "assets/s_rogue_t_absorb.png", gemCost: 700, goldCost: 143000000, bonus: 0.55, desc: "흡수한 에너지를 감싸 안은 초록빛 갑주의 로그 (초월)!" },
+  { id: "ss_hela_t", tier: 87, rarity: "secret", boxOnly: true, name: "언더월드 엠프레스", img: "assets/ss_hela_t.png", bonus: 1.09, desc: "시크릿! 흑요석-에메랄드 영혼 날개를 펼친 저승의 여제 헬라" },
+  { id: "s_hela_t_abyss", tier: 87, rarity: "myth", name: "아비소스 데스 퀸", img: "assets/s_hela_t_abyss.png", gemCost: 717, goldCost: 166000000, bonus: 0.56, desc: "심연의 흑록 갑주와 영혼검을 든 헬라 (초월)!" },
+  { id: "ss_gwen_t", tier: 81, rarity: "secret", boxOnly: true, name: "코스믹 고스트 스파이더", img: "assets/ss_gwen_t.png", bonus: 1.06, desc: "시크릿! 무지갯빛 프리즘 거미줄 날개를 펼친 고스트 스파이더 그웬" },
+  { id: "s_gwen_t_punk", tier: 81, rarity: "leg", name: "네온 프리즘 그웬", img: "assets/s_gwen_t_punk.png", gemCost: 398, goldCost: 30500000, bonus: 0.4, desc: "네온 핑크-틸 프리즘 슈트의 스파이더-그웬 (초월)!" },
+  { id: "ss_magik_t", tier: 82, rarity: "secret", boxOnly: true, name: "림보 퀸", img: "assets/ss_magik_t.png", bonus: 1.06, desc: "시크릿! 홍금빛 소울파이어 날개와 거대한 소울소드를 두른 림보의 여왕 매직" },
+  { id: "s_magik_t_ember", tier: 82, rarity: "myth", name: "엠버 소울 블레이드", img: "assets/s_magik_t_ember.png", gemCost: 689, goldCost: 130000000, bonus: 0.55, desc: "타오르는 핏빛 소울소드를 든 매직 (초월)!" },
+  { id: "ss_emma_t", tier: 83, rarity: "secret", boxOnly: true, name: "다이아몬드 엠프레스", img: "assets/ss_emma_t.png", bonus: 1.07, desc: "시크릿! 무지갯빛 다이아몬드 결정 날개를 펼친 다이아몬드 여제 엠마 프로스트" },
+  { id: "s_emma_t_white", tier: 83, rarity: "leg", name: "화이트 퀸 크리스탈", img: "assets/s_emma_t_white.png", gemCost: 406, goldCost: 31900000, bonus: 0.4, desc: "백금빛 크리스털 갑주를 두른 엠마 프로스트 (초월)!" },
+  { id: "ss_x23_t", tier: 78, rarity: "secret", boxOnly: true, name: "올뉴 골든 클로 퀸", img: "assets/ss_x23_t.png", bonus: 1.04, desc: "시크릿! 황금 발톱 불꽃 날개를 펼친 아다만티움 격노의 X-23" },
+  { id: "s_x23_t_savage", tier: 78, rarity: "myth", name: "새비지 아다만티움", img: "assets/s_x23_t_savage.png", gemCost: 667, goldCost: 107000000, bonus: 0.53, desc: "황금 발톱과 광폭한 오라의 X-23 (초월)!" },
+  { id: "ss_shuri_t", tier: 79, rarity: "secret", boxOnly: true, name: "와칸다 바이브라늄 갓데스", img: "assets/ss_shuri_t.png", bonus: 1.04, desc: "시크릿! 보랏빛 팬서 정령 날개를 펼친 와칸다의 여신 슈리" },
+  { id: "s_shuri_t_kinetic", tier: 79, rarity: "myth", name: "퀀텀 팬서 퀸", img: "assets/s_shuri_t_kinetic.png", gemCost: 672, goldCost: 112000000, bonus: 0.54, desc: "보랏빛 키네틱 건틀릿을 두른 슈리 (초월)!" },
+  { id: "ss_thanos", tier: 75, rarity: "secret", boxOnly: true, name: "인피니티 임페리얼", img: "assets/ss_thanos.png", bonus: 1.02, desc: "시크릿! 여섯 인피니티 젬이 빛나는 황금 건틀릿과 우주 제왕의 후광을 두른 타노스" },
+  { id: "s_thanos_war", tier: 75, rarity: "myth", name: "워로드 아머", img: "assets/s_thanos_war.png", gemCost: 650, goldCost: 92200000, bonus: 0.53, desc: "칠흑-황금 전쟁 갑주와 거대한 쌍날검의 타노스!" },
+  { id: "ss_loki_t", tier: 95, rarity: "secret", boxOnly: true, name: "스토리텔러 갓", img: "assets/ss_loki_t.png", bonus: 1.13, desc: "시크릿! 녹금빛 이야기 마법 날개와 거대한 뿔 왕관을 두른 이야기의 신 로키" },
+  { id: "s_loki_t_mischief", tier: 95, rarity: "myth", name: "미스치프 아바타", img: "assets/s_loki_t_mischief.png", gemCost: 762, goldCost: 245000000, bonus: 0.58, desc: "환영 분신과 에메랄드 단검을 두른 로키 (초월)!" },
+  { id: "ss_thor_t", tier: 93, rarity: "secret", boxOnly: true, name: "룬 킹 토르", img: "assets/ss_thor_t.png", bonus: 1.12, desc: "시크릿! 황금-푸른 우주 뇌전 날개와 거대한 룬 전투도끼를 든 룬 왕 토르" },
+  { id: "s_thor_t_storm", tier: 93, rarity: "myth", name: "코스믹 썬더 아머", img: "assets/s_thor_t_storm.png", gemCost: 751, goldCost: 222000000, bonus: 0.58, desc: "쌍둥이 폭풍 망치와 황금 뇌전 갑주의 토르 (초월)!" },
+  { id: "ss_im_t", tier: 92, rarity: "secret", boxOnly: true, name: "갓버스터 셀레스티얼", img: "assets/ss_im_t.png", bonus: 1.12, desc: "시크릿! 백금-홍금 천상 갑주와 거대한 천상 캐논을 장착한 갓버스터 아이언맨" },
+  { id: "s_im_t_stealth", tier: 92, rarity: "leg", name: "골든 마크 아머", img: "assets/s_im_t_stealth.png", gemCost: 447, goldCost: 38200000, bonus: 0.42, desc: "백금-홍금 나노 아머와 황금 건블레이드의 아이언맨 (초월)!" },
+  { id: "ss_gr_t", tier: 91, rarity: "secret", boxOnly: true, name: "코스믹 라이더", img: "assets/ss_gr_t.png", bonus: 1.11, desc: "시크릿! 푸른-황금 지옥불 사슬과 우주 바이크를 몰고 달리는 코스믹 고스트 라이더" },
+  { id: "s_gr_t_gold", tier: 91, rarity: "myth", name: "골드 플레임 라이더", img: "assets/s_gr_t_gold.png", gemCost: 740, goldCost: 201000000, bonus: 0.57, desc: "황금 지옥불 체인과 플레임 바이크의 고스트 라이더 (초월)!" },
+  { id: "ss_ds_t", tier: 94, rarity: "secret", boxOnly: true, name: "슈프림 아바타", img: "assets/ss_ds_t.png", bonus: 1.13, desc: "시크릿! 수많은 황금-보랏빛 만다라와 천 개의 마법 팔을 펼친 최고 마법사 수프림" },
+  { id: "s_ds_t_astral", tier: 94, rarity: "myth", name: "골든 바이샨티", img: "assets/s_ds_t_astral.png", gemCost: 756, goldCost: 233000000, bonus: 0.58, desc: "황금-보랏빛 만다라 방패를 두른 닥터 스트레인지 (초월)!" },
+  { id: "ss_venom_t", tier: 90, rarity: "secret", boxOnly: true, name: "킹 인 블랙", img: "assets/ss_venom_t.png", bonus: 1.1, desc: "시크릿! 거대한 진홍빛 심비오트 용 날개를 펼친 블랙의 왕 베놈" },
+  { id: "s_venom_t_chaos", tier: 90, rarity: "myth", name: "크림슨 심비오트 아머", img: "assets/s_venom_t_chaos.png", gemCost: 734, goldCost: 192000000, bonus: 0.57, desc: "진홍빛 심비오트 촉수를 두른 베놈 (초월)!" },
+  { id: "ss_galactus", tier: 76, rarity: "secret", boxOnly: true, name: "데보러 갓", img: "assets/ss_galactus.png", bonus: 1.03, desc: "시크릿! 은하를 손에 쥔 보랏빛 우주 거신 갤럭투스" },
+  { id: "s_galactus_herald", tier: 76, rarity: "myth", name: "바이올렛 갤럭시 타이탄", img: "assets/s_galactus_herald.png", gemCost: 656, goldCost: 96800000, bonus: 0.53, desc: "보랏빛 은하 갑주를 두른 행성 포식자 갤럭투스!" },
+  { id: "ss_goddoom", tier: 97, rarity: "secret", boxOnly: true, name: "배틀월드 소버린", img: "assets/ss_goddoom.png", bonus: 1.14, desc: "시크릿! 백금빛 두건과 에메랄드 룬 후광을 두른 전능한 배틀월드의 군주" },
+  { id: "s_goddoom_iron", tier: 97, rarity: "myth", name: "골든 둠 임페리얼", img: "assets/s_goddoom_iron.png", gemCost: 773, goldCost: 270000000, bonus: 0.59, desc: "백금-황금 두건 갑주와 에메랄드 룬을 두른 갓 엠퍼러 둠!" },
+  { id: "ss_surfer_t", tier: 96, rarity: "secret", boxOnly: true, name: "플래티넘 스타라이트 허럴드", img: "assets/ss_surfer_t.png", bonus: 1.14, desc: "시크릿! 백금빛 별빛 날개를 펼치고 은빛 보드를 타는 우주의 전령" },
+  { id: "s_surfer_t_gold", tier: 96, rarity: "myth", name: "골든 허럴드", img: "assets/s_surfer_t_gold.png", gemCost: 768, goldCost: 257000000, bonus: 0.59, desc: "황금빛 보드와 별빛을 타는 실버 서퍼 (초월)!" },
 ];
 
 const SKIN_FX = {
@@ -1749,6 +1867,17 @@ const SKIN_FX = {
   s_msmarvel_light: "#fef08a", ss_mightythor: "#93c5fd", s_mightythor_storm: "#38bdf8", ss_spectrum: "#f0abfc", s_spectrum_photon: "#fef08a",
   ss_mystique: "#fbbf24", s_mystique_raptor: "#a78bfa", ss_doom: "#4ade80", s_doom_arcane: "#c084fc", ss_magneto: "#c084fc",
   s_magneto_white: "#e2e8f0", ss_beyonder: "#fef08a", s_beyonder_secretwars: "#fbbf24", ss_oaa: "#fef08a", s_oaa_galaxy: "#c084fc",
+  // === T100 NEW SKINS (60) ===
+  ss_chavez: "#60a5fa", s_chavez_strike: "#f87171", ss_kate: "#c084fc", s_kate_hawk: "#a855f7", ss_yelena: "#e0f2fe", s_yelena_shadow: "#22d3ee",
+  ss_rescue: "#fde047", s_rescue_mk2: "#60a5fa", ss_sif: "#f87171", s_sif_bronze: "#fb923c", ss_agatha: "#a855f7", s_agatha_dark: "#4ade80",
+  ss_ancient: "#fde047", s_ancient_astral: "#60a5fa", ss_sw_t: "#fb7185", s_sw_t_chaos: "#ef4444", ss_ph_t: "#fef08a", s_ph_t_dark: "#f97316",
+  ss_bw_t: "#f87171", s_bw_t_gold: "#fde047", ss_psy_t: "#e879f9", s_psy_t_astral: "#c084fc", ss_storm_t: "#fef08a", s_storm_t_thunder: "#facc15",
+  ss_cm_t: "#fb923c", s_cm_t_solar: "#f59e0b", ss_rogue_t: "#4ade80", s_rogue_t_absorb: "#34d399", ss_hela_t: "#34d399", s_hela_t_abyss: "#a855f7",
+  ss_gwen_t: "#f0abfc", s_gwen_t_punk: "#2dd4bf", ss_magik_t: "#fbbf24", s_magik_t_ember: "#ef4444", ss_emma_t: "#bae6fd", s_emma_t_white: "#e0f2fe",
+  ss_x23_t: "#fde047", s_x23_t_savage: "#facc15", ss_shuri_t: "#c084fc", s_shuri_t_kinetic: "#a855f7", ss_thanos: "#fbbf24", s_thanos_war: "#f59e0b",
+  ss_loki_t: "#34d399", s_loki_t_mischief: "#4ade80", ss_thor_t: "#93c5fd", s_thor_t_storm: "#38bdf8", ss_im_t: "#fef08a", s_im_t_stealth: "#fde047",
+  ss_gr_t: "#60a5fa", s_gr_t_gold: "#fbbf24", ss_ds_t: "#fbbf24", s_ds_t_astral: "#a855f7", ss_venom_t: "#ef4444", s_venom_t_chaos: "#f43f5e",
+  ss_galactus: "#a855f7", s_galactus_herald: "#818cf8", ss_goddoom: "#4ade80", s_goddoom_iron: "#86efac", ss_surfer_t: "#e2e8f0", s_surfer_t_gold: "#fde047",
 };
 
 function getHeroFxColor(tier) {
@@ -1760,7 +1889,7 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
-// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 127 SKINS + 40 ATLAS HEROES T31~T70 IN ATLAS FILES!) =====
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 187 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
 const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -1818,10 +1947,10 @@ function initAtlases() {
     if (!groups[file]) groups[file] = [];
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
-  // PRIORITY 1: Load ONLY villains + T31~T70 atlas heroes immediately!
-  // Skin atlases (atlas_skins_1~7) wait until after boot so h1.png~T30 + T31~T70 load 4x faster without choking!
+  // PRIORITY 1: Load ONLY villains + T31~T100 atlas heroes immediately!
+  // Skin atlases (atlas_skins_1~11) wait until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2")) {
+    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2")) {
       _loadAtlasNow(file, items, 0);
     } else {
       _atlasQueue.push([file, items]);
@@ -1849,6 +1978,7 @@ function getSkinBonus(tier) {
 }
 
 let currentSkinTab = "shop";
+let skinShopQuery = "";
 let lastGachaResults = [];
 let lastGachaSummary = null;
 const GACHA_COSTS = { 1: 10, 10: 80, 50: 340, 100: 600 };
@@ -1887,28 +2017,20 @@ function openSkinShop(tab) {
   document.getElementById("skTabGacha").classList.toggle("active", currentSkinTab === "gacha");
   const body = document.getElementById("skinShopBody");
   if (currentSkinTab === "shop") {
-    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(1%)로 나옵니다.</div>
-    <div class="skin-grid">${SKINS.map(s => {
-      const h = HEROES[s.tier - 1];
-      const rm = RARITY_META[s.rarity] || RARITY_META.rare;
-      const owned = !!state.ownedSkins[s.id];
-      const eq = state.equippedSkins[s.tier] === s.id;
-      return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
-        <span class="rarity-pill ${rm.cls}">${rm.label}</span>
-        <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
-        <img src="${resolveAsset(s.img)}" alt="${s.name}">
-        <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
-        <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
-        ${owned
-          ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
-          : s.boxOnly
-            ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (1%)</button>`
-            : `<div class="skin-buy-row">
-                 <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
-                 <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
-               </div>`}
-      </div>`;
-    }).join("")}</div>`;
+    if (document.getElementById("skinGridWrap") && document.getElementById("skinSearchInput")) {
+      // Already rendered: keep the search box focused and scroll position untouched — just refresh the grid.
+      renderSkinShopGrid();
+    } else {
+      body.innerHTML = `<div style="padding:2px 0 8px;margin-bottom:2px;">
+      <div style="position:relative;">
+        <input id="skinSearchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="검색: 히어로·스킨 이름 / T70 / 시크릿" value="${skinShopQuery.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" oninput="onSkinShopSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';onSkinShopSearch('');}" style="width:100%;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;" />
+        <button type="button" id="skinSearchClear" aria-label="검색어 지우기" onclick="clearSkinShopSearch()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:none;background:#e2e8f0;color:#475569;font-size:14px;font-weight:900;cursor:pointer;display:${skinShopQuery ? "block" : "none"};padding:0;line-height:1;">✕</button>
+      </div>
+      <div id="skinSearchMeta" style="font-size:11px;color:#475569;margin-top:7px;font-weight:600"></div>
+    </div>
+    <div id="skinGridWrap"></div>`;
+      renderSkinShopGrid();
+    }
   } else {
     const pool = getGachaPool();
     const poolSecret = pool.filter(s => s.rarity === "secret").length;
@@ -1962,6 +2084,70 @@ function openSkinShop(tab) {
     </div>`;
   }
   modal.classList.remove("hidden");
+}
+
+function onSkinShopSearch(v) {
+  skinShopQuery = String(v || "");
+  const c = document.getElementById("skinSearchClear");
+  if (c) c.style.display = skinShopQuery ? "block" : "none";
+  renderSkinShopGrid();
+}
+function clearSkinShopSearch() {
+  skinShopQuery = "";
+  const inp = document.getElementById("skinSearchInput");
+  if (inp) { inp.value = ""; inp.focus(); }
+  const c = document.getElementById("skinSearchClear");
+  if (c) c.style.display = "none";
+  renderSkinShopGrid();
+}
+function skinShopMatches(s, q) {
+  const h = HEROES[s.tier - 1] || { name: "" };
+  const rm = RARITY_META[s.rarity] || RARITY_META.rare;
+  const hay = `t${s.tier} ${h.name} ${s.name} ${rm.label} ${s.rarity} ${s.id} ${s.desc || ""}`.toLowerCase();
+  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const ko = { "시크릿": "secret", "신화": "myth", "전설": "leg", "희귀": "rare" };
+  return tokens.every(tk => {
+    const mt = tk.match(/^t(\d+)$/);
+    if (mt) return s.tier === Number(mt[1]);
+    if (/^\d+$/.test(tk)) return s.tier === Number(tk) || hay.includes(tk);
+    if (ko[tk]) return s.rarity === ko[tk];
+    return hay.includes(tk);
+  });
+}
+function renderSkinShopGrid() {
+  const wrap = document.getElementById("skinGridWrap");
+  if (!wrap) return;
+  const q = skinShopQuery.trim();
+  const list = q ? SKINS.filter(s => skinShopMatches(s, q)) : SKINS;
+  const meta = document.getElementById("skinSearchMeta");
+  if (meta) {
+    const escQ = q.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    meta.innerHTML = q
+      ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
+      : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(1%)로 나옵니다.`;
+  }
+  wrap.innerHTML = list.length ? `<div class="skin-grid">${list.map(s => {
+    const h = HEROES[s.tier - 1];
+    const rm = RARITY_META[s.rarity] || RARITY_META.rare;
+    const owned = !!state.ownedSkins[s.id];
+    const eq = state.equippedSkins[s.tier] === s.id;
+    return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
+      <span class="rarity-pill ${rm.cls}">${rm.label}</span>
+      <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
+      <img src="${resolveAsset(s.img)}" alt="${s.name}">
+      <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
+      <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
+      ${owned
+        ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
+        : s.boxOnly
+          ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (1%)</button>`
+          : `<div class="skin-buy-row">
+               <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
+               <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
+             </div>`}
+    </div>`;
+  }).join("")}</div>` : `<div style="text-align:center;color:#64748b;font-size:12.5px;font-weight:700;padding:30px 12px;">검색 결과가 없어요.</div>`;
 }
 
 function rollOneSkin() {
@@ -2808,7 +2994,7 @@ function defaultState(nick) {
 }
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
-const VIP_SQUAD = [70, 69, 68, 67, 66, 65, 64, 63, 62, 61];
+const VIP_SQUAD = [100, 99, 98, 97, 96, 95, 94, 93, 92, 91];
 const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
@@ -2952,7 +3138,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T70 히어로 + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T100 히어로 + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
 
@@ -3065,7 +3251,7 @@ const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
 // Hidden internal thresholds:
 // - T1~T15: brisk 5-hero starter bands (100%, 300%, 1K%)
-// - T16~T70: UNLOCK 1 HERO AT A TIME! (55 solo steps: 1.45x/hero up to T30, then 1.75x/hero past T30!)
+// - T16~T100: UNLOCK 1 HERO AT A TIME! (85 solo steps: 1.45x/hero up to T30, then 1.48x/hero past T30!)
 const HIDDEN_LUCK_TIERS = (() => {
   const arr = [
     { minPct: 100,  maxHeroTier: 5 },
@@ -3073,7 +3259,7 @@ const HIDDEN_LUCK_TIERS = (() => {
     { minPct: 1000, maxHeroTier: 15 },
   ];
   let p = 1000;
-  for (let t = 16; t <= 70; t++) {
+  for (let t = 16; t <= 100; t++) {
     p *= (t <= 30 ? 1.45 : 1.48);
     const exp = Math.floor(Math.log10(p));
     const scale = Math.pow(10, Math.max(0, exp - 1));
@@ -3229,8 +3415,8 @@ function getSummonTierWeights(luckLv) {
       if (t <= HIDDEN_LUCK_TIERS[i].maxHeroTier) { bIdx = i; break; }
     }
     const bandsBelow = Math.max(0, hIdx - bIdx);
-    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T70) decay smoothly (0.46^dist)
-    // so every single hero from T16 to T70 gets a real spotlight turn!
+    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T100) decay smoothly (0.46^dist)
+    // so every single hero from T16 to T100 gets a real spotlight turn!
     const decayBase = maxTier <= 15 ? 0.14 : (t <= 15 ? 0.14 : 0.46);
     const bandMul = Math.pow(decayBase, bandsBelow);
     const bandStart = bIdx === 0 ? 1 : HIDDEN_LUCK_TIERS[bIdx - 1].maxHeroTier + 1;
