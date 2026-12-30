@@ -1650,8 +1650,13 @@ function getHeroFxColor(tier) {
 // ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 76 SKINS + 15 NEW HEROES IN ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
+const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 function resolveAsset(path) {
-  return ATLAS_URLS[path] || path;
+  if (!path) return "";
+  if (ATLAS_URLS[path]) return ATLAS_URLS[path];
+  // Never return a non-existent raw path while its atlas sprite sheet is still loading!
+  if (window.ATLAS_MAP && window.ATLAS_MAP[path]) return TRANSPARENT_PX;
+  return path;
 }
 function initAtlases() {
   if (!window.ATLAS_MAP) return;
@@ -1661,28 +1666,38 @@ function initAtlases() {
     if (!groups[file]) groups[file] = [];
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
-  for (const [file, items] of Object.entries(groups)) {
-    if (_atlasLoaded[file]) continue;
-    _atlasLoaded[file] = true;
+  const loadAtlas = (file, items, attempt) => {
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement("canvas");
-      const ctx = c.getContext("2d");
-      for (const [k, x, y, w, h] of items) {
-        c.width = w; c.height = h;
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
-        try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
-      }
+      try {
+        const c = document.createElement("canvas");
+        const ctx = c.getContext("2d");
+        for (const [k, x, y, w, h] of items) {
+          c.width = w; c.height = h;
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+          try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
+        }
+      } catch (e) {}
       if (state) {
         renderArena();
         renderSummon();
+        renderUpgrades();
+        renderCodex();
         const sm = document.getElementById("skinShopModal");
         if (sm && !sm.classList.contains("hidden")) openSkinShop();
         refreshHeroModals();
       }
     };
+    img.onerror = () => {
+      if (attempt < 2) setTimeout(() => loadAtlas(file, items, attempt + 1), 650);
+    };
     img.src = file;
+  };
+  for (const [file, items] of Object.entries(groups)) {
+    if (_atlasLoaded[file]) continue;
+    _atlasLoaded[file] = true;
+    loadAtlas(file, items, 0);
   }
 }
 initAtlases();
@@ -3043,18 +3058,29 @@ function getMaxTierForLuck(luckLv) {
 }
 function getLuckDecay(luckLv) {
   const lv = Math.max(1, Number(luckLv) || 1);
-  // Strictly increasing toward 0.94 (or 0.97 burning), guaranteeing P(T1) > P(T2) > ... > P(T45) always!
-  const d = 0.60 + 0.34 * (1 - Math.exp(-(lv - 1) / 55));
-  return isBurning() ? Math.min(0.97, d + 0.03) : d;
+  // Smoothly rises inside each band so higher Luck % shifts odds upward even inside the same hidden tier!
+  const d = 0.62 + 0.30 * (1 - Math.exp(-(lv - 1) / 65));
+  return isBurning() ? Math.min(0.96, d + 0.04) : d;
 }
 function getSummonTierWeights(luckLv) {
-  const maxTier = getMaxTierForLuck(luckLv);
+  const upg = Math.max(0, (Number(luckLv) || 1) - 1);
+  const pct = Math.round(100 * Math.pow(1.12, upg));
+  const hIdx = getHiddenLuckTier(pct) - 1;
+  const maxTier = Math.min(HEROES.length, HIDDEN_LUCK_TIERS[hIdx].maxHeroTier);
   const decay = getLuckDecay(luckLv);
   const weights = [];
   let total = 0;
   for (let t = 1; t <= maxTier; t++) {
-    // NO plateau cap — every higher tier is STRICTLY rarer than the tier below it!
-    const w = Math.pow(decay, t - 1);
+    let bIdx = 0;
+    for (let i = 0; i < HIDDEN_LUCK_TIERS.length; i++) {
+      if (t <= HIDDEN_LUCK_TIERS[i].maxHeroTier) { bIdx = i; break; }
+    }
+    const bandsBelow = Math.max(0, hIdx - bIdx);
+    // Crush lower hidden-tier bands exponentially (0.14^bandsBelow): old low tiers practically vanish as you climb!
+    const bandMul = Math.pow(0.14, bandsBelow);
+    const bandStart = bIdx === 0 ? 1 : HIDDEN_LUCK_TIERS[bIdx - 1].maxHeroTier + 1;
+    // Inside each band, higher tiers remain strictly rarer than lower tiers!
+    const w = bandMul * Math.pow(decay, t - bandStart);
     weights.push(w); total += w;
   }
   return { maxTier, decay, weights, total };
