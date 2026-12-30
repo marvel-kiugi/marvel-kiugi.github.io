@@ -2881,18 +2881,18 @@ function getHeroDmg(tier) {
 const LUCK_MAX_LV = Infinity;
 const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
-// Hidden internal thresholds: players ONLY see Luck % (100% → 만/천만/억/조%), never the internal cap!
+// Hidden internal thresholds: WIDE milestones up to Qi%, never shown to players!
 const HIDDEN_LUCK_TIERS = [
-  { minPct: 100,        maxHeroTier: 5 },   // 히든 1단계: 최대 T5
-  { minPct: 200,        maxHeroTier: 10 },  // 히든 2단계: 최대 T10
-  { minPct: 500,        maxHeroTier: 15 },  // 히든 3단계: 최대 T15
-  { minPct: 1200,       maxHeroTier: 20 },  // 히든 4단계: 최대 T20
-  { minPct: 3000,       maxHeroTier: 25 },  // 히든 5단계: 최대 T25
-  { minPct: 10000,      maxHeroTier: 30 },  // 히든 6단계 (1만%+): 최대 T30
-  { minPct: 50000,      maxHeroTier: 35 },  // 히든 7단계 (5만%+): 최대 T35
-  { minPct: 300000,     maxHeroTier: 40 },  // 히든 8단계 (30만%+): 최대 T40
-  { minPct: 3000000,    maxHeroTier: 43 },  // 히든 9단계 (300만%+): 최대 T43
-  { minPct: 100000000,  maxHeroTier: 45 },  // 히든 10단계 (1억%+): 전 히어로 T45!
+  { minPct: 100,    maxHeroTier: 5 },   // 히든 1단계: T1~T5
+  { minPct: 1e3,    maxHeroTier: 10 },  // 히든 2단계 (1K%+): T1~T10
+  { minPct: 1e4,    maxHeroTier: 15 },  // 히든 3단계 (10K%+): T1~T15
+  { minPct: 1e6,    maxHeroTier: 20 },  // 히든 4단계 (1M%+): T1~T20
+  { minPct: 1e8,    maxHeroTier: 25 },  // 히든 5단계 (100M%+): T1~T25
+  { minPct: 1e10,   maxHeroTier: 30 },  // 히든 6단계 (10B%+): T1~T30
+  { minPct: 1e12,   maxHeroTier: 35 },  // 히든 7단계 (1T%+): T1~T35
+  { minPct: 1e14,   maxHeroTier: 40 },  // 히든 8단계 (100T%+): T1~T40
+  { minPct: 1e15,   maxHeroTier: 43 },  // 히든 9단계 (1Qa%+): T1~T43
+  { minPct: 1e18,   maxHeroTier: 45 },  // 히든 10단계 (1Qi%+): T1~T45
 ];
 function isVipUser(st) {
   st = st || state;
@@ -3044,10 +3044,11 @@ function getSummonProbPct(luckLv) {
 }
 function rollSummonTier() {
   const info = getSummonTierWeights(getLuckLevel());
-  // Ultra-rare Miracle Jackpot: bypass hidden Luck tier cap! (0.08%, Burning 0.15%)
+  const hIdx = getHiddenLuckTier(getLuckPct()) - 1;
+  const hasNextTier = hIdx + 1 < HIDDEN_LUCK_TIERS.length;
+  // 1) Ultra-rare Miracle Jackpot (0.08%, Burning 0.15%): leap anywhere above current cap!
   const miracleChance = isBurning() ? 0.0015 : 0.0008;
   if (info.maxTier < HEROES.length && Math.random() < miracleChance) {
-    // Strictly decreasing weights above cap too — higher over-tier heroes are exponentially rarer!
     const overDecay = 0.68;
     const overWeights = [];
     let overTotal = 0;
@@ -3066,6 +3067,29 @@ function rollSummonTier() {
     }, 60);
     return overTier;
   }
+  // 2) 1.0% chance (Burning 1.5%) to peek ONE hidden Luck tier ahead!
+  const nextChance = isBurning() ? 0.015 : 0.01;
+  if (hasNextTier && info.maxTier < HEROES.length && Math.random() < nextChance) {
+    const nextMax = Math.min(HEROES.length, HIDDEN_LUCK_TIERS[hIdx + 1].maxHeroTier);
+    const pDecay = 0.62;
+    const pWeights = [];
+    let pTotal = 0;
+    for (let t = info.maxTier + 1; t <= nextMax; t++) {
+      const w = Math.pow(pDecay, t - (info.maxTier + 1));
+      pWeights.push(w); pTotal += w;
+    }
+    let rp = Math.random() * pTotal;
+    let peekTier = nextMax;
+    for (let i = 0; i < pWeights.length; i++) {
+      rp -= pWeights[i];
+      if (rp <= 0) { peekTier = info.maxTier + 1 + i; break; }
+    }
+    setTimeout(() => {
+      try { toast(`✨ 대박! 상위 등급 T${peekTier} ${HEROES[peekTier - 1].name} 획득!`); } catch (e) {}
+    }, 60);
+    return peekTier;
+  }
+  // 3) Normal roll within current hidden Luck tier (strictly P(T1) > P(T2) > ... > P(maxTier))
   let r = Math.random() * info.total;
   for (let i = 0; i < info.maxTier; i++) { r -= info.weights[i]; if (r <= 0) return i + 1; }
   return info.maxTier;
