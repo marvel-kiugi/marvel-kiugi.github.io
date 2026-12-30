@@ -3697,10 +3697,10 @@ function buySkill(key) {
   state[res] -= cost; state.skills[key] = lv + 1;
   playTone(720, 0.1, "triangle", 0.08); saveState(); renderAll();
 }
-// ===== HERO SHOP: DIRECT GOLD PURCHASE (OWNED HEROES ONLY — LEVEL-SCALED COST!) =====
+// ===== HERO SHOP: DIRECT GOLD PURCHASE (PREMIUM LUXURY SHORTCUT — MUCH HARDER!) =====
 function getHeroBuyCost(tier) {
   const hLv = Math.max(1, Math.floor(Number(state && state.heroLevels && state.heroLevels[tier]) || 1));
-  return Math.floor(200 * Math.pow(1.95, tier - 1) * Math.pow(1.42, hLv - 1));
+  return Math.floor(1200 * Math.pow(2.35, tier - 1) * Math.pow(1.75, hLv - 1));
 }
 function getHeroShopMaxTier() {
   let maxDiscovered = 0;
