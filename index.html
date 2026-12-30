@@ -2803,6 +2803,7 @@ function logout() {
 }
 function enterGame(nick, data, isNew) {
   currentUser = nick; state = data;
+  lastSummonResults = []; lastSummonSummary = null; // never show another account's in-memory summon results after switching
   // ---- normalize older saves: deep-merge new upgrade/skill/squad/bg fields ----
   const def = defaultState(nick);
   state.upgrades = Object.assign({}, def.upgrades, state.upgrades || {});
