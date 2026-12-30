@@ -1848,7 +1848,7 @@ function getSkinBonus(tier) {
 let currentSkinTab = "shop";
 let lastGachaResults = [];
 let lastGachaSummary = null;
-const GACHA_COSTS = { 1: 60, 10: 500, 50: 2400, 100: 4500 };
+const GACHA_COSTS = { 1: 30, 10: 250, 50: 1200, 100: 2200 };
 const GACHA_FALLBACK = {
   secret: ["secret", "myth", "leg", "rare"],
   myth: ["myth", "leg", "rare", "secret"],
@@ -1944,10 +1944,10 @@ function openSkinShop(tab) {
       <div style="font-size:11px;color:#475569;margin-top:3px">보유 루비: <b>${fmt(state.gems)}</b> · 중복 획득 시 등급별 루비 즉시 환급!</div>
       <div class="gacha-note">보유·발견한 히어로의 스킨만 나옵니다! (뽑기 가능 ${pool.length}종)</div>
       <div class="gacha-btn-row">
-        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 (60 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (500 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" onclick="openSkinBox(50)">50연차 (2,400 루비)</button>
-        <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (4,500 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 (30 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (250 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" onclick="openSkinBox(50)">50연차 (1,200 루비)</button>
+        <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (2,200 루비)</button>
       </div>
       <div class="gacha-rates">
         <span style="color:#2563eb">희귀 67.5%</span>
@@ -1978,7 +1978,7 @@ function rollOneSkin() {
 }
 
 function openSkinBox(count) {
-  const cost = GACHA_COSTS[count] || 60;
+  const cost = GACHA_COSTS[count] || 30;
   if (!getGachaPool().length) {
     toast("보유한 히어로 중 뽑을 수 있는 스킨이 아직 없어요! 소환으로 더 높은 단계 히어로를 먼저 만나 보세요.");
     return;
