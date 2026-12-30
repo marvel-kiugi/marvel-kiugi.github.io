@@ -822,6 +822,22 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   transition: transform 0.12s;
 }
 
+/* Subtle summon pop & sparkle burst effect */
+@keyframes summonFlash {
+  0% { box-shadow: 0 0 0 0 rgba(255,215,90,0.65), inset 0 0 0 0 rgba(255,255,255,0.4); transform: scale(1); }
+  35% { box-shadow: 0 0 28px 6px rgba(255,204,51,0.55), inset 0 0 24px rgba(255,255,255,0.22); transform: scale(1.015); }
+  100% { box-shadow: 0 0 0 0 rgba(255,215,90,0), inset 0 0 0 0 rgba(255,255,255,0); transform: scale(1); }
+}
+.summon-panel.pop-fx { animation: summonFlash 0.42s ease-out; position: relative; overflow: visible; }
+@keyframes sumSparkFly {
+  0% { transform: translate(-50%,-50%) scale(0.4); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15); opacity: 0; }
+}
+.sum-spark {
+  position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 20;
+  font-size: 16px; color: #ffe066; text-shadow: 0 0 8px #ffcc33;
+  animation: sumSparkFly 0.52s cubic-bezier(.16,.84,.44,1) forwards;
+}
 /* ===== HERO SUMMON HALL (LUCK GACHA) ===== */
 .luck-banner {
   background: linear-gradient(135deg, rgba(255,204,51,0.16), rgba(179,123,255,0.14) 55%, rgba(24,33,53,0.96));
@@ -1192,12 +1208,11 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
           <div class="luck-sub" id="luckRangeTxt">운이 높을수록 더 강력한 히어로가 소환됩니다!</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button type="button" class="luck-buy" id="luckAdjBtn" onclick="openLuckAdjustModal()" style="min-width:64px;background:linear-gradient(135deg,#334155,#1e293b);color:#fde68a;border:1px solid rgba(255,204,51,0.5);box-shadow:none;"><span>운 조절</span><span style="font-size:10px;opacity:0.9;">% 설정</span></button>
+          <button type="button" class="luck-buy" id="luckAdjBtn" onclick="openLuckAdjustModal()" style="min-width:68px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border:1.5px solid #bae6fd;box-shadow:0 3px 0 #1e3a8a;"><span>운 조절</span><span style="font-size:10px;opacity:0.95;">% 설정</span></button>
           <button type="button" class="luck-buy" id="luckBuyBtn" onclick="buyUpgrade('combat', 'luck')"><span>운 강화</span><span>150 G</span></button>
         </div>
       </div>
       <div class="luck-bar"><div class="luck-bar-fill" id="luckBarFill" style="width:5%"></div></div>
-      <div class="prob-strip" id="probStrip"></div>
     </div>
 
     <div class="summon-panel">
@@ -3187,6 +3202,29 @@ function summonHeroes(count) {
   results.sort((a, b) => b.tier - a.tier || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
   lastSummonResults = results;
   lastSummonSummary = { count: results.length, cost, newCount, dupCount, rubySum, bestTier };
+  // Trigger subtle sparkle burst effect on summon panel
+  try {
+    const panel = document.querySelector(".summon-panel");
+    if (panel) {
+      panel.classList.remove("pop-fx");
+      void panel.offsetWidth;
+      panel.classList.add("pop-fx");
+      const sparks = ["✦", "✧", "✨", "★"];
+      const nSparks = Math.min(14, 6 + Math.floor(results.length / 5));
+      for (let i = 0; i < nSparks; i++) {
+        const sp = document.createElement("span");
+        sp.className = "sum-spark";
+        sp.textContent = sparks[i % sparks.length];
+        const ang = (Math.PI * 2 * i) / nSparks + (Math.random() - 0.5) * 0.4;
+        const dist = 55 + Math.random() * 75;
+        sp.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+        sp.style.setProperty("--dy", Math.round(Math.sin(ang) * dist) + "px");
+        sp.style.color = bestTier >= 30 ? "#ffe066" : bestTier >= 16 ? "#c084fc" : "#7dd3fc";
+        panel.appendChild(sp);
+        setTimeout(() => sp.remove(), 550);
+      }
+    }
+  } catch (e) {}
   if (bestTier >= 30) { playTone(880, 0.32, "triangle", 0.12); playTone(1180, 0.35, "triangle", 0.1); }
   else if (bestTier >= 19) playTone(760, 0.24, "triangle", 0.1);
   else if (bestTier >= 13) playTone(660, 0.18, "triangle", 0.09);
@@ -3782,8 +3820,22 @@ function switchTab(tab, btn) {
   renderAll();
 }
 function syncShopAfford() {
-  // Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
-  if (!state || upgSub !== "craft") return;
+  if (!state) return;
+  // 1) Live-sync Summon buttons, Gold readout, and Luck upgrade button every time hits earn gold!
+  const sgEl = document.getElementById("summonGoldTxt");
+  if (sgEl) sgEl.textContent = `보유 ${fmt(state.gold)} G`;
+  [1, 10, 50].forEach(n => {
+    const bEl = document.getElementById("summonBtn" + n);
+    if (bEl) bEl.classList.toggle("locked", state.gold < getSummonCost(n));
+  });
+  const luckBtn = document.getElementById("luckBuyBtn");
+  if (luckBtn) {
+    const luckDef = COMBAT_UPGS.find(d => d.key === "luck");
+    const upgLv = Math.max(0, Math.floor(Number(state.upgrades.luck) || 0));
+    if (luckDef) luckBtn.disabled = state.gold < getCost(luckDef, upgLv);
+  }
+  // 2) Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
+  if (upgSub !== "craft") return;
   const cards = document.querySelectorAll("#upgradeList .hero-shop-card");
   if (!cards.length) return;
   const gEl = document.getElementById("heroShopGold"); if (gEl) gEl.textContent = `${fmt(state.gold)} G`;
@@ -3899,15 +3951,7 @@ function renderSummon() {
     const boost = isBurning() ? ` · <b style="color:var(--orange)">버닝 확률 UP!</b>` : "";
     rangeEl.innerHTML = `다음 강화 <b style="color:var(--cyan)">${fmtLuckPct(nextPct)}</b> · 운이 높을수록 고티어 등장!${boost}`;
   }
-  // ---- spoiler-free rarity probability strip (never reveals hidden max tier!) ----
-  const pills = [
-    { cls: "low", lbl: "일반", rng: "T1~T5", val: odds.sumRange(1, 5) },
-    { cls: "mid", lbl: "희귀", rng: "T6~T15", val: odds.sumRange(6, 15) },
-    { cls: "hi", lbl: "전설", rng: "T16~T30", val: odds.sumRange(16, 30) },
-    { cls: "top", lbl: "신화", rng: "T31~T45", val: odds.sumRange(31, 45) },
-  ];
-  const strip = document.getElementById("probStrip");
-  if (strip) strip.innerHTML = pills.map(p => `<div class="prob-pill ${p.cls}"><div class="pp-lbl">${p.lbl}</div><div class="pp-val">${p.val > 0 ? fmtPct(p.val) : "???"}</div><div class="pp-rng">${p.rng}</div></div>`).join("");
+  // (Probability strip removed by user request — keeps hidden Luck tiers completely secret!)
 
   // ---- summon buttons ----
   const costs = { 1: getSummonCost(1), 10: getSummonCost(10), 50: getSummonCost(50) };
