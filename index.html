@@ -1658,16 +1658,13 @@ function resolveAsset(path) {
   if (window.ATLAS_MAP && window.ATLAS_MAP[path]) return TRANSPARENT_PX;
   return path;
 }
-function initAtlases() {
-  if (!window.ATLAS_MAP) return;
-  const groups = {};
-  for (const [k, v] of Object.entries(window.ATLAS_MAP)) {
-    const file = v[0];
-    if (!groups[file]) groups[file] = [];
-    groups[file].push([k, v[1], v[2], v[3], v[4]]);
-  }
-  const loadAtlas = (file, items, attempt) => {
+const _atlasQueue = [];
+function _loadAtlasNow(file, items, attempt) {
+  if (_atlasLoaded[file]) return;
+  _atlasLoaded[file] = true;
+  const doLoad = (att) => {
     const img = new Image();
+    img.decoding = "async";
     img.onload = () => {
       try {
         const c = document.createElement("canvas");
@@ -1690,15 +1687,35 @@ function initAtlases() {
       }
     };
     img.onerror = () => {
-      if (attempt < 2) setTimeout(() => loadAtlas(file, items, attempt + 1), 650);
+      if (att < 2) setTimeout(() => doLoad(att + 1), 650);
+      else _atlasLoaded[file] = false;
     };
     img.src = file;
   };
-  for (const [file, items] of Object.entries(groups)) {
-    if (_atlasLoaded[file]) continue;
-    _atlasLoaded[file] = true;
-    loadAtlas(file, items, 0);
+  doLoad(attempt || 0);
+}
+function ensureSkinAtlases() {
+  for (const [file, items] of _atlasQueue) _loadAtlasNow(file, items, 0);
+}
+function initAtlases() {
+  if (!window.ATLAS_MAP) return;
+  const groups = {};
+  for (const [k, v] of Object.entries(window.ATLAS_MAP)) {
+    const file = v[0];
+    if (!groups[file]) groups[file] = [];
+    groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
+  // PRIORITY 1: Load ONLY villains + T31~T45 heroes immediately!
+  // Skin atlases (10.9MB!) wait until after boot so h1.png~T30 + T31~T45 load 4x faster without choking!
+  for (const [file, items] of Object.entries(groups)) {
+    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new")) {
+      _loadAtlasNow(file, items, 0);
+    } else {
+      _atlasQueue.push([file, items]);
+    }
+  }
+  // Gently warm up skin atlases after initial heroes finish (or immediately when opening Skin Shop)
+  setTimeout(ensureSkinAtlases, 4500);
 }
 initAtlases();
 
@@ -1733,6 +1750,7 @@ function getGachaPool() {
   return SKINS.filter(sk => !!(state.discovered && state.discovered[sk.tier]));
 }
 function openSkinShop(tab) {
+  if (typeof ensureSkinAtlases === "function") ensureSkinAtlases();
   if (tab) currentSkinTab = tab;
   if (!state.ownedSkins) state.ownedSkins = {};
   if (!state.equippedSkins) state.equippedSkins = {};
