@@ -3112,7 +3112,7 @@ function rollSummonTier() {
 function getSummonBaseCost() {
   const s = Math.max(0, Math.floor(Number(state && state.stats && state.stats.summons) || 0));
   const luckUpg = Math.max(0, Math.floor(Number(state && state.upgrades && state.upgrades.luck) || 0));
-  return Math.floor(100 * Math.pow(1.015, s) * Math.pow(1.12, luckUpg));
+  return Math.floor(80 * Math.pow(1.011, s) * Math.pow(1.09, luckUpg));
 }
 function getSummonCost(count) {
   count = Math.max(1, Number(count) || 1);
