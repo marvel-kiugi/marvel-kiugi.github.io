@@ -3382,10 +3382,27 @@ function switchTab(tab, btn) {
   btn.classList.add("active");
   renderAll();
 }
+function syncShopAfford() {
+  // Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
+  if (!state || upgSub !== "craft") return;
+  const cards = document.querySelectorAll("#upgradeList .hero-shop-card");
+  if (!cards.length) return;
+  const emptyCount = state.board.slice(0, state.maxSlots).filter(v => v === 0).length;
+  const eEl = document.getElementById("heroShopEmpty"); if (eEl) eEl.textContent = `${emptyCount}/${state.maxSlots}`;
+  const gEl = document.getElementById("heroShopGold"); if (gEl) gEl.textContent = `${fmt(state.gold)} G`;
+  const hasEmpty = emptyCount > 0;
+  cards.forEach(card => {
+    const btn = card.querySelector("button[data-shopbuy]");
+    if (!btn) return;
+    const t = Number(card.dataset.shoptier);
+    btn.disabled = !(hasEmpty && state.gold >= getHeroBuyCost(t));
+  });
+}
 function renderTop() {
   document.getElementById("uiGold").textContent = fmt(state.gold);
   document.getElementById("uiGems").textContent = fmt(state.gems);
   document.getElementById("checkinDot").classList.toggle("hidden", !canClaimCheckin());
+  syncShopAfford();
 }
 function renderArena() {
   const isBoss = state.stage % 5 === 0, v = getVillainForStage(state.stage);
@@ -3513,7 +3530,7 @@ function renderUpgrades() {
   const emptyCount = state.board.slice(0, state.maxSlots).filter(v => v === 0).length;
   let shopHtml = `<div class="hero-shop-head">
       <div class="hero-shop-title">히어로 바로 구매 (골드)</div>
-      <div class="hero-shop-sub">빈 칸 ${emptyCount}/${state.maxSlots}개 · 누르면 바로 보드에 배치 · 보유 <b style="color:var(--gold)">${fmt(state.gold)} G</b></div>
+      <div class="hero-shop-sub" id="heroShopSub">빈 칸 <span id="heroShopEmpty">${emptyCount}/${state.maxSlots}</span>개 · 누르면 바로 보드에 배치 · 보유 <b style="color:var(--gold)" id="heroShopGold">${fmt(state.gold)} G</b></div>
     </div>`;
   for (let t = 1; t <= shopMax; t++) {
     const h = HEROES[t - 1], cost = getHeroBuyCost(t);
@@ -3522,7 +3539,7 @@ function renderUpgrades() {
     shopHtml += `<div class="item-card hero-shop-card" data-shoptier="${t}">
       ${heroSvg(t, 42)}
       <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="hero-shop-tag ${owned ? 'owned' : ''}">${owned ? '보유' : '신규'}</span></div><div class="item-desc">${h.fx} · 공격력 ${fmt(getHeroDmg(t))}</div></div>
-      <button type="button" class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>구매</span><span>${fmt(cost)} G</span></button>
+      <button type="button" class="buy-btn" data-shopbuy="1" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>구매</span><span>${fmt(cost)} G</span></button>
     </div>`;
   }
   el.innerHTML = shopHtml + `<div class="shop-divider">제작·합성 강화</div>` + upgHtml;
