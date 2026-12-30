@@ -3292,11 +3292,11 @@ const CRAFT_UPGS = [
   { key: "magnetLv", name: "자석 가속", desc: "자동 합치기 속도 향상", base: 15, mult: 1.75, max: 10, res: "gems" },
 ];
 const SKILLS = [
-  { key: "powerShot", name: "파워샷", desc: "최고 단계 히어로 피해 +15%/Lv", base: 120, mult: 1.5, max: 30, res: "gold" },
-  { key: "shadowClone", name: "분신술", desc: "확률적으로 2배 분신 공격!", base: 300, mult: 1.6, max: 15, res: "gold" },
-  { key: "bombShot", name: "폭탄샷", desc: "8회마다 강력한 폭발 피해", base: 450, mult: 1.65, max: 15, res: "gold" },
-  { key: "lightning", name: "번개샷 (토르)", desc: "12회마다 천둥 번개 대피해", base: 600, mult: 1.7, max: 15, res: "gold" },
-  { key: "hellfire", name: "지옥불 참회 (고스트라이더)", desc: "12단계 이상 히어로 피해 +18%/Lv", base: 800, mult: 1.75, max: 15, res: "gold" },
+  { key: "powerShot", name: "파워샷", desc: "최고 단계 히어로 피해 +15%/Lv", base: 10, mult: 1.32, max: 30, res: "gems" },
+  { key: "shadowClone", name: "분신술", desc: "확률적으로 2배 분신 공격!", base: 20, mult: 1.36, max: 15, res: "gems" },
+  { key: "bombShot", name: "폭탄샷", desc: "8회마다 강력한 폭발 피해", base: 30, mult: 1.38, max: 15, res: "gems" },
+  { key: "lightning", name: "번개샷 (토르)", desc: "12회마다 천둥 번개 대피해", base: 40, mult: 1.40, max: 15, res: "gems" },
+  { key: "hellfire", name: "지옥불 참회 (고스트라이더)", desc: "12단계 이상 히어로 피해 +18%/Lv", base: 55, mult: 1.42, max: 15, res: "gems" },
 ];
 const QUESTS = [
   { key: "merges", name: "히어로 합치기", step: 15, gemReward: 6, unit: "회" },
@@ -3340,7 +3340,7 @@ function buySkill(key) {
   playTone(720, 0.1, "triangle", 0.08); saveState(); renderAll();
 }
 // ===== HERO SHOP: DIRECT GOLD PURCHASE =====
-function getHeroBuyCost(tier) { return Math.floor(50 * Math.pow(1.5, tier - 1)); }
+function getHeroBuyCost(tier) { return Math.floor(150 * Math.pow(2.05, tier - 1)); }
 function getHeroShopMaxTier() {
   let maxDiscovered = 0;
   for (const k of Object.keys(state.discovered || {})) {
