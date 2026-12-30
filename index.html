@@ -2881,18 +2881,18 @@ function getHeroDmg(tier) {
 const LUCK_MAX_LV = Infinity;
 const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
-// Hidden internal thresholds: WIDE milestones up to Qi%, never shown to players!
+// Hidden internal thresholds: MASSIVE 1,000x+ leaps up to No% (10^30), never shown to players!
 const HIDDEN_LUCK_TIERS = [
   { minPct: 100,    maxHeroTier: 5 },   // 히든 1단계: T1~T5
   { minPct: 1e3,    maxHeroTier: 10 },  // 히든 2단계 (1K%+): T1~T10
-  { minPct: 1e4,    maxHeroTier: 15 },  // 히든 3단계 (10K%+): T1~T15
-  { minPct: 1e6,    maxHeroTier: 20 },  // 히든 4단계 (1M%+): T1~T20
-  { minPct: 1e8,    maxHeroTier: 25 },  // 히든 5단계 (100M%+): T1~T25
-  { minPct: 1e10,   maxHeroTier: 30 },  // 히든 6단계 (10B%+): T1~T30
-  { minPct: 1e12,   maxHeroTier: 35 },  // 히든 7단계 (1T%+): T1~T35
-  { minPct: 1e14,   maxHeroTier: 40 },  // 히든 8단계 (100T%+): T1~T40
-  { minPct: 1e15,   maxHeroTier: 43 },  // 히든 9단계 (1Qa%+): T1~T43
-  { minPct: 1e18,   maxHeroTier: 45 },  // 히든 10단계 (1Qi%+): T1~T45
+  { minPct: 1e5,    maxHeroTier: 15 },  // 히든 3단계 (100K%+): T1~T15
+  { minPct: 1e7,    maxHeroTier: 20 },  // 히든 4단계 (10M%+): T1~T20
+  { minPct: 1e9,    maxHeroTier: 25 },  // 히든 5단계 (1B%+): T1~T25
+  { minPct: 1e12,   maxHeroTier: 30 },  // 히든 6단계 (1T%+): T1~T30
+  { minPct: 1e15,   maxHeroTier: 35 },  // 히든 7단계 (1Qa%+): T1~T35
+  { minPct: 1e18,   maxHeroTier: 40 },  // 히든 8단계 (1Qi%+): T1~T40
+  { minPct: 1e24,   maxHeroTier: 43 },  // 히든 9단계 (1Sp%+): T1~T43
+  { minPct: 1e30,   maxHeroTier: 45 },  // 히든 10단계 (1No%+): T1~T45
 ];
 function isVipUser(st) {
   st = st || state;
@@ -2946,12 +2946,12 @@ function openLuckAdjustModal() {
     { label: "100%", val: 100 },
     { label: "1K%", val: 1e3 },
     { label: "100K%", val: 1e5 },
-    { label: "1M%", val: 1e6 },
+    { label: "10M%", val: 1e7 },
     { label: "1B%", val: 1e9 },
     { label: "1T%", val: 1e12 },
     { label: "1Qa%", val: 1e15 },
     { label: "1Qi%", val: 1e18 },
-    { label: "1Sx%", val: 1e21 },
+    { label: "1No%", val: 1e30 },
   ];
   const modal = document.createElement("div");
   modal.id = "luckAdjModal";
