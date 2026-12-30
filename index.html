@@ -1252,9 +1252,12 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
       <div class="summon-result-grid" id="summonResultGrid"></div>
     </div>
 
-    <div class="collection-head">
+    <div class="collection-head" style="gap:8px;flex-wrap:wrap;">
       <div class="collection-title">🦸 보유 히어로 컬렉션</div>
-      <div class="collection-count" id="collectionCount">0 / 70명</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+        <button type="button" onclick="autoEquipBestSquad(false)" style="border:1.5px solid #fde047;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;color:#111827;background:linear-gradient(135deg,#fde047,#fb923c);cursor:pointer;box-shadow:0 2px 0 #92400e;">⚡ 최강 자동 장착</button>
+        <div class="collection-count" id="collectionCount">0 / 70명</div>
+      </div>
     </div>
     <div class="collection-grid" id="collectionGrid"></div>
   </main>
@@ -3469,6 +3472,29 @@ function setSquadLeader(tier) {
   toast(`리더 교체: T${tier} ${h.name} (필살기 주역)`);
   saveState(); renderAll(); refreshHeroModals(tier);
 }
+function autoEquipBestSquad(silent) {
+  if (!state) return;
+  const owned = Object.keys(state.discovered || {}).map(Number).filter(t => t > 0 && state.discovered[t] && HEROES[t - 1]);
+  if (!owned.length) { if (!silent) toast("아직 보유한 히어로가 없어요!"); return; }
+  owned.sort((a, b) => {
+    const d = getHeroDmg(b) - getHeroDmg(a);
+    return d !== 0 ? d : b - a;
+  });
+  const slots = Math.max(1, Math.min(MAX_SQUAD_SLOTS, state.squadSlots || 1));
+  const best = owned.slice(0, slots);
+  state.squad = best;
+  state.activeHeroTier = best[0];
+  if (!silent) {
+    const lead = HEROES[best[0] - 1];
+    playTone(980, 0.12, "triangle", 0.08);
+    toast(best.length > 1
+      ? `최강 자동 장착! ★T${best[0]} ${lead.name} 외 ${best.length - 1}명`
+      : `최강 자동 장착! ★T${best[0]} ${lead.name}`);
+  }
+  saveState(); renderAll();
+  const rm = document.getElementById("rosterModal");
+  if (rm && !rm.classList.contains("hidden")) openRosterModal();
+}
 function setActiveHero(tier) { setSquadLeader(tier); closeModal("heroSelectModal"); }
 function openHeroSelectModal() { openRosterModal(); }
 function getVillainForStage(st) { return VILLAINS[Math.floor((st - 1) / 5) % VILLAINS.length]; }
@@ -3797,7 +3823,7 @@ function openRosterModal() {
     document.body.appendChild(modal);
   }
   const discovered = Object.keys(state.discovered || {}).map(Number).filter(t => t > 0 && HEROES[t - 1]).sort((a, b) => b - a);
-  const chips = squad.map((t, i) => {
+  const chips = `<button type="button" onclick="autoEquipBestSquad(false)" style="width:100%;margin-bottom:8px;padding:8px;border:1.5px solid #fde047;border-radius:10px;background:linear-gradient(135deg,#fde047,#fb923c);color:#111827;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #92400e;">⚡ 데미지 순 최강 스쿼드 자동 장착</button>` + squad.map((t, i) => {
     const h = HEROES[t - 1];
     return `<div class="squad-chip ${i === 0 ? 'leader' : ''}" onclick="openHeroModal(${t})">
       ${heroSvg(t, 38)}
