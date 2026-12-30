@@ -3046,8 +3046,8 @@ function rollSummonTier() {
   const info = getSummonTierWeights(getLuckLevel());
   const hIdx = getHiddenLuckTier(getLuckPct()) - 1;
   const hasNextTier = hIdx + 1 < HIDDEN_LUCK_TIERS.length;
-  // 1) Ultra-rare Miracle Jackpot (0.08%, Burning 0.15%): leap anywhere above current cap!
-  const miracleChance = isBurning() ? 0.0015 : 0.0008;
+  // 1) Truly mythic Miracle Jackpot (0.005% = 1/20,000, Burning 0.01%): leap anywhere above current cap!
+  const miracleChance = isBurning() ? 0.0001 : 0.00005;
   if (info.maxTier < HEROES.length && Math.random() < miracleChance) {
     const overDecay = 0.68;
     const overWeights = [];
