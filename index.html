@@ -1423,13 +1423,14 @@ function playTone(freq, dur = 0.08, type = "sine", vol = 0.07) {
 }
 
 // ===== FORMAT =====
+const BIG_UNITS = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "Qad", "Qid"];
 function fmt(n) {
+  if (!isFinite(n)) return "∞";
   n = Math.floor(n);
   if (n < 1000) return String(n);
-  const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"];
   let u = 0, v = n;
-  while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
-  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + units[u];
+  while (v >= 1000 && u < BIG_UNITS.length - 1) { v /= 1000; u++; }
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.00$/, "") + BIG_UNITS[u];
 }
 function todayStr() {
   const d = new Date();
@@ -2943,14 +2944,14 @@ function openLuckAdjustModal() {
   const vip = isVipUser(state);
   const presets = [
     { label: "100%", val: 100 },
-    { label: "500%", val: 500 },
-    { label: "1,500%", val: 1500 },
-    { label: "1만%", val: 10000 },
-    { label: "10만%", val: 100000 },
-    { label: "100만%", val: 1000000 },
-    { label: "1천만%", val: 10000000 },
-    { label: "1억%", val: 100000000 },
-    { label: "1조%", val: 1000000000000 },
+    { label: "1K%", val: 1e3 },
+    { label: "100K%", val: 1e5 },
+    { label: "1M%", val: 1e6 },
+    { label: "1B%", val: 1e9 },
+    { label: "1T%", val: 1e12 },
+    { label: "1Qa%", val: 1e15 },
+    { label: "1Qi%", val: 1e18 },
+    { label: "1Sx%", val: 1e21 },
   ];
   const modal = document.createElement("div");
   modal.id = "luckAdjModal";
@@ -2983,33 +2984,10 @@ function openLuckAdjustModal() {
   document.body.appendChild(modal);
 }
 function fmtLuckPct(pct) {
+  if (!isFinite(pct)) return "∞%";
   pct = Math.max(100, Math.floor(Number(pct) || 100));
-  if (pct < 10000) return pct.toLocaleString("ko-KR") + "%";
-  const units = [
-    { v: 1e16, s: "경" },
-    { v: 1e12, s: "조" },
-    { v: 1e8,  s: "억" },
-    { v: 1e4,  s: "만" },
-  ];
-  for (const u of units) {
-    if (pct >= u.v) {
-      const major = Math.floor(pct / u.v);
-      const rem = pct % u.v;
-      const minorUnit = u.v / 10; // 천 / 천만 / 천억 / 천조
-      const minor = Math.floor(rem / minorUnit);
-      if (minor > 0 && major < 100) {
-        const minorLabel = u.v === 1e4 ? `${minor}천` : u.v === 1e8 ? `${minor}천만` : u.v === 1e12 ? `${minor}천억` : `${minor}천조`;
-        return `${major.toLocaleString("ko-KR")}${u.s} ${minorLabel}%`;
-      }
-      if (major >= 1000) {
-        const cheon = Math.floor(major / 1000);
-        const rest = major % 1000;
-        return rest > 0 ? `${cheon}천${rest}${u.s}%` : `${cheon}천${u.s}%`;
-      }
-      return `${major.toLocaleString("ko-KR")}${u.s}%`;
-    }
-  }
-  return pct.toLocaleString("ko-KR") + "%";
+  if (pct < 1000) return pct + "%";
+  return fmt(pct) + "%";
 }
 function getHiddenLuckTier(luckLvOrPct) {
   // Accept either luckLv (legacy internal call) or raw pct
@@ -3066,6 +3044,15 @@ function getSummonProbPct(luckLv) {
 }
 function rollSummonTier() {
   const info = getSummonTierWeights(getLuckLevel());
+  // Ultra-rare Miracle Jackpot: bypass hidden Luck tier cap! (0.08%, Burning 0.15%)
+  const miracleChance = isBurning() ? 0.0015 : 0.0008;
+  if (info.maxTier < HEROES.length && Math.random() < miracleChance) {
+    const overTier = info.maxTier + 1 + Math.floor(Math.random() * (HEROES.length - info.maxTier));
+    setTimeout(() => {
+      try { toast(`🌈 기적의 운 돌파! T${overTier} ${HEROES[overTier - 1].name} 출현!!`); } catch (e) {}
+    }, 60);
+    return overTier;
+  }
   let r = Math.random() * info.total;
   for (let i = 0; i < info.maxTier; i++) { r -= info.weights[i]; if (r <= 0) return i + 1; }
   return info.maxTier;
@@ -3614,7 +3601,7 @@ function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(
 function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
 
 const COMBAT_UPGS = [
-  { key: "luck", name: "운(LUCK) 강화 (%)", desc: "운 %가 올라갈수록 더 강한 히어로가 소환됩니다! (만·억·조 무제한 상승)", base: 150, mult: 1.52, max: Infinity, res: "gold" },
+  { key: "luck", name: "운(LUCK) 강화 (%)", desc: "운 %가 올라갈수록 더 강한 히어로가 소환됩니다! (K/M/B/T/Qa/Qi... 무제한)", base: 800, mult: 2.35, max: Infinity, res: "gold" },
   { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 20, mult: 1.55, max: 9, res: "gems" },
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
