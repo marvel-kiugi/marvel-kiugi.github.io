@@ -52,8 +52,11 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 body {
@@ -77,7 +80,8 @@ button, input {
   margin: 0 auto;
   position: relative;
   background: rgba(13, 17, 26, 0.88);
-  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  overflow: visible;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 760px) {
@@ -86,6 +90,7 @@ button, input {
     border-left: 1px solid var(--line);
     border-right: 1px solid var(--line);
   }
+  .bottom-nav { max-width: 960px; }
 }
 
 /* Forced Portrait (Phone-style vertical view on iPad / desktop!) */
@@ -95,6 +100,7 @@ body.force-portrait .app-shell {
   border-right: 1px solid rgba(168, 85, 247, 0.35);
   box-shadow: 0 0 44px rgba(0, 0, 0, 0.55);
 }
+body.force-portrait .bottom-nav { max-width: 430px !important; }
 body.force-portrait .squad-formation.crowded .squad-row {
   justify-content: flex-start;
   padding-left: 4px;
@@ -607,11 +613,10 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 }
 @keyframes pulseBurn { from{box-shadow:0 0 0 rgba(255,123,41,0.1)} to{box-shadow:0 0 16px rgba(255,123,41,0.65)} }
 
-/* ===== SCROLLABLE TAB VIEWS (SMOOTH iOS TOUCH SCROLL!) ===== */
+/* ===== SCROLLABLE TAB VIEWS (NATURAL FULL-PAGE iOS TOUCH SCROLL!) ===== */
 .tab-view {
-  flex: 1; min-height: 340px; overflow-y: auto; overflow-x: hidden;
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
-  padding: 10px 10px calc(110px + env(safe-area-inset-bottom, 0px)); display: none;
+  flex: none; min-height: 0; overflow: visible;
+  padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)); display: none;
 }
 .tab-view.active { display: block; }
 
@@ -961,9 +966,11 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 
 /* ===== BOTTOM NAV ===== */
 .bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; z-index: 45;
   display: grid; grid-template-columns: repeat(5, 1fr); background: #121929;
   border-top: 1.5px solid var(--line); padding: 6px 4px;
   padding-bottom: max(6px, env(safe-area-inset-bottom)); flex-shrink: 0;
+  box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
 }
 .nav-btn {
   min-height: 48px; border: none; background: transparent; color: var(--muted);
@@ -1181,8 +1188,8 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
     <div class="luck-banner" id="luckBanner">
       <div class="luck-head">
         <div style="min-width:0;flex:1">
-          <div class="luck-title">🍀 운(LUCK) 레벨 <span class="luck-lv" id="luckLvTxt">Lv.1 / ∞</span></div>
-          <div class="luck-sub" id="luckRangeTxt">소환 가능 범위 T1 ~ T8</div>
+          <div class="luck-title">🍀 운 <span class="luck-lv" id="luckLvTxt">100%</span></div>
+          <div class="luck-sub" id="luckRangeTxt">운이 높을수록 더 강력한 히어로가 소환됩니다!</div>
         </div>
         <button type="button" class="luck-buy" id="luckBuyBtn" onclick="buyUpgrade('combat', 'luck')"><span>운 강화</span><span>150 G</span></button>
       </div>
@@ -2627,7 +2634,7 @@ function defaultState(nick) {
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
 const VIP_SQUAD = [45, 44, 38, 31, 29, 26, 25, 23, 22, 19];
-const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 19 };
+const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 38 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
   let best = 0;
@@ -2761,7 +2768,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T45 히어로 + 스킨 ${SKINS.length}종 + 운(LUCK) Lv.${getLuckLevel(loaded)}/∞ + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T45 히어로 + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
 
@@ -2866,10 +2873,66 @@ function getHeroDmg(tier) {
   return h.dmg * Math.pow(1.48, hLv - 1) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28) * (1 + getSkinBonus(tier)) * (1 + getCopyBonus(tier));
 }
 
-// ===== HERO COPIES (돌파) + LUCK SUMMON =====
+// ===== HERO COPIES (돌파) + LUCK % & HIDDEN TIER SYSTEM =====
 const LUCK_MAX_LV = Infinity;
 const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
+// Hidden internal thresholds: players ONLY see Luck % (100% → 만/천만/억/조%), never the internal cap!
+const HIDDEN_LUCK_TIERS = [
+  { minPct: 100,        maxHeroTier: 5 },   // 히든 1단계: 최대 T5
+  { minPct: 200,        maxHeroTier: 10 },  // 히든 2단계: 최대 T10
+  { minPct: 500,        maxHeroTier: 15 },  // 히든 3단계: 최대 T15
+  { minPct: 1200,       maxHeroTier: 20 },  // 히든 4단계: 최대 T20
+  { minPct: 3000,       maxHeroTier: 25 },  // 히든 5단계: 최대 T25
+  { minPct: 10000,      maxHeroTier: 30 },  // 히든 6단계 (1만%+): 최대 T30
+  { minPct: 50000,      maxHeroTier: 35 },  // 히든 7단계 (5만%+): 최대 T35
+  { minPct: 300000,     maxHeroTier: 40 },  // 히든 8단계 (30만%+): 최대 T40
+  { minPct: 3000000,    maxHeroTier: 43 },  // 히든 9단계 (300만%+): 최대 T43
+  { minPct: 100000000,  maxHeroTier: 45 },  // 히든 10단계 (1억%+): 전 히어로 T45!
+];
+function getLuckPct(st) {
+  st = st || state;
+  const upg = Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
+  return Math.round(100 * Math.pow(1.45, upg));
+}
+function fmtLuckPct(pct) {
+  pct = Math.max(100, Math.floor(Number(pct) || 100));
+  if (pct < 10000) return pct.toLocaleString("ko-KR") + "%";
+  const units = [
+    { v: 1e16, s: "경" },
+    { v: 1e12, s: "조" },
+    { v: 1e8,  s: "억" },
+    { v: 1e4,  s: "만" },
+  ];
+  for (const u of units) {
+    if (pct >= u.v) {
+      const major = Math.floor(pct / u.v);
+      const rem = pct % u.v;
+      const minorUnit = u.v / 10; // 천 / 천만 / 천억 / 천조
+      const minor = Math.floor(rem / minorUnit);
+      if (minor > 0 && major < 100) {
+        const minorLabel = u.v === 1e4 ? `${minor}천` : u.v === 1e8 ? `${minor}천만` : u.v === 1e12 ? `${minor}천억` : `${minor}천조`;
+        return `${major.toLocaleString("ko-KR")}${u.s} ${minorLabel}%`;
+      }
+      if (major >= 1000) {
+        const cheon = Math.floor(major / 1000);
+        const rest = major % 1000;
+        return rest > 0 ? `${cheon}천${rest}${u.s}%` : `${cheon}천${u.s}%`;
+      }
+      return `${major.toLocaleString("ko-KR")}${u.s}%`;
+    }
+  }
+  return pct.toLocaleString("ko-KR") + "%";
+}
+function getHiddenLuckTier(luckLvOrPct) {
+  // Accept either luckLv (legacy internal call) or raw pct
+  const pct = (typeof luckLvOrPct === "number" && luckLvOrPct >= 100) ? luckLvOrPct : getLuckPct();
+  let tier = 1;
+  for (let i = 0; i < HIDDEN_LUCK_TIERS.length; i++) {
+    if (pct >= HIDDEN_LUCK_TIERS[i].minPct) tier = i + 1;
+  }
+  return tier;
+}
 function getHeroCopies(tier) {
   return state && state.heroCopies ? Math.max(1, Math.floor(Number(state.heroCopies[tier]) || 1)) : 1;
 }
@@ -2882,16 +2945,16 @@ function getLuckLevel(st) {
   return 1 + Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
 }
 function getMaxTierForLuck(luckLv) {
-  luckLv = Math.max(1, Math.floor(Number(luckLv) || 1));
-  if (luckLv <= 1) return 8;
-  if (luckLv >= 19) return HEROES.length; // Luck Lv.19~20 → T45 unlocked!
-  return Math.min(HEROES.length, 6 + luckLv * 2);
+  const upg = Math.max(0, (Math.floor(Number(luckLv) || 1) - 1));
+  const pct = Math.round(100 * Math.pow(1.45, upg));
+  const hIdx = getHiddenLuckTier(pct) - 1;
+  return Math.min(HEROES.length, HIDDEN_LUCK_TIERS[hIdx].maxHeroTier);
 }
 function getLuckDecay(luckLv) {
   const lv = Math.max(1, Number(luckLv) || 1);
   let d = lv <= 20
-    ? 0.52 + ((lv - 1) / 19) * 0.28 // 0.52 (Lv.1) → 0.80 (Lv.20)
-    : 0.80 + 0.195 * (1 - Math.exp(-(lv - 20) / 30)); // Lv.20+ 계속 상승 → 0.995
+    ? 0.52 + ((lv - 1) / 19) * 0.28 // 0.52 → 0.80
+    : 0.80 + 0.195 * (1 - Math.exp(-(lv - 20) / 30)); // 계속 상승 → 0.995
   return isBurning() ? Math.min(0.999, d + 0.08) : d;
 }
 function getSummonTierWeights(luckLv) {
@@ -3455,7 +3518,7 @@ function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(
 function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
 
 const COMBAT_UPGS = [
-  { key: "luck", name: "운(LUCK) 레벨 (무제한 ∞)", desc: "소환 가능 최고 티어 확장 + 고단계 확률 무한 상승!", base: 150, mult: 1.52, max: Infinity, res: "gold" },
+  { key: "luck", name: "운(LUCK) 강화 (%)", desc: "운 %가 올라갈수록 더 강한 히어로가 소환됩니다! (만·억·조 무제한 상승)", base: 150, mult: 1.52, max: Infinity, res: "gold" },
   { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 20, mult: 1.55, max: 9, res: "gems" },
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
@@ -3483,9 +3546,7 @@ function buyUpgrade(group, key) {
   const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
   state[def.res] -= cost; state.upgrades[key] = lv + 1;
   if (key === "luck") {
-    const newLv = getLuckLevel();
-    const oldMax = getMaxTierForLuck(lv + 1), newMax = getMaxTierForLuck(newLv);
-    toast(newMax > oldMax ? `운(LUCK) Lv.${newLv}! 소환 범위 확장 → T1~T${newMax} 개방!` : `운(LUCK) Lv.${newLv}! 고단계 소환 확률 UP!`);
+    toast(`운 상승! 현재 운 ${fmtLuckPct(getLuckPct())}!`);
   }
   if (key === "squadUp") {
     state.squadAuto = false;
@@ -3692,9 +3753,10 @@ function renderSummon() {
   const maxTier = getMaxTierForLuck(lv);
   const odds = getSummonProbPct(lv);
 
-  // ---- Luck banner ----
+  // ---- Luck banner (NO level/cap spoilers — only % in Korean units!) ----
+  const luckPct = getLuckPct();
   const lvEl = document.getElementById("luckLvTxt");
-  if (lvEl) lvEl.textContent = `Lv.${lv} / ∞`;
+  if (lvEl) lvEl.textContent = fmtLuckPct(luckPct);
   const luckDef = COMBAT_UPGS.find(d => d.key === "luck");
   const luckCost = getCost(luckDef, upgLv);
   const luckBtn = document.getElementById("luckBuyBtn");
@@ -3703,28 +3765,25 @@ function renderSummon() {
     luckBtn.innerHTML = `<span>운 강화</span><span>${fmt(luckCost)} G</span>`;
   }
   const bar = document.getElementById("luckBarFill");
-  if (bar) bar.style.width = (maxTier >= HEROES.length ? 100 : Math.min(100, (lv / 19) * 100)) + "%";
+  if (bar) {
+    const logProgress = Math.min(100, (Math.log10(luckPct / 100) / 6) * 100);
+    bar.style.width = Math.max(6, logProgress) + "%";
+  }
   const rangeEl = document.getElementById("luckRangeTxt");
   if (rangeEl) {
-    const nextLv = lv + 1;
-    const nextMax = getMaxTierForLuck(nextLv);
-    const boost = isBurning() ? ` · <b style="color:var(--orange)">버닝 고단계 확률 UP!</b>` : "";
-    const nextInfo = nextMax > maxTier ? ` · 다음 레벨 <b style="color:var(--cyan)">T${nextMax} 개방</b>` : ` · 계속 올릴수록 <b style="color:var(--gold)">고단계 확률 무한 UP!</b>`;
-    rangeEl.innerHTML = `소환 가능 범위 <b style="color:#fff">T1 ~ T${maxTier}</b>${nextInfo}${boost}`;
+    const nextPct = Math.round(100 * Math.pow(1.45, upgLv + 1));
+    const boost = isBurning() ? ` · <b style="color:var(--orange)">버닝 확률 UP!</b>` : "";
+    rangeEl.innerHTML = `다음 강화 <b style="color:var(--cyan)">${fmtLuckPct(nextPct)}</b> · 운이 높을수록 고티어 등장!${boost}`;
   }
-  // ---- live probability preview strip ----
-  const lo5 = Math.max(1, maxTier - 4);
-  const lowHi = Math.max(1, Math.ceil(maxTier / 2) - 1);
-  const midLo = lowHi + 1;
-  const midHi = (maxTier - 5) >= midLo ? (maxTier - 5) : Math.max(midLo, maxTier - 1);
+  // ---- spoiler-free rarity probability strip (never reveals hidden max tier!) ----
   const pills = [
-    { cls: "top", lbl: "최상위 티어", rng: `T${maxTier}`, val: odds.p[maxTier] },
-    { cls: "hi", lbl: "상위 5티어", rng: `T${lo5}~T${maxTier}`, val: odds.sumRange(lo5, maxTier) },
-    { cls: "mid", lbl: "중위 티어", rng: `T${midLo}~T${midHi}`, val: odds.sumRange(midLo, midHi) },
-    { cls: "low", lbl: "하위 티어", rng: `T1~T${lowHi}`, val: odds.sumRange(1, lowHi) },
+    { cls: "low", lbl: "일반", rng: "T1~T5", val: odds.sumRange(1, 5) },
+    { cls: "mid", lbl: "희귀", rng: "T6~T15", val: odds.sumRange(6, 15) },
+    { cls: "hi", lbl: "전설", rng: "T16~T30", val: odds.sumRange(16, 30) },
+    { cls: "top", lbl: "신화", rng: "T31~T45", val: odds.sumRange(31, 45) },
   ];
   const strip = document.getElementById("probStrip");
-  if (strip) strip.innerHTML = pills.map(p => `<div class="prob-pill ${p.cls}"><div class="pp-lbl">${p.lbl}</div><div class="pp-val">${fmtPct(p.val)}</div><div class="pp-rng">${p.rng}</div></div>`).join("");
+  if (strip) strip.innerHTML = pills.map(p => `<div class="prob-pill ${p.cls}"><div class="pp-lbl">${p.lbl}</div><div class="pp-val">${p.val > 0 ? fmtPct(p.val) : "???"}</div><div class="pp-rng">${p.rng}</div></div>`).join("");
 
   // ---- summon buttons ----
   const costs = { 1: getSummonCost(1), 10: getSummonCost(10), 50: getSummonCost(50) };
@@ -3807,9 +3866,9 @@ function renderUpgrades() {
     const btnCls = def.res === "gems" ? "buy-btn gem" : "buy-btn";
     const unit = def.res === "gems" ? "루비" : "G";
     const isLuck = def.key === "luck";
-    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 Lv.${1 + lv} · 소환 범위 T1~T${getMaxTierForLuck(1 + lv)} → 다음 Lv.${2 + lv}: ${getMaxTierForLuck(2 + lv) > getMaxTierForLuck(1 + lv) ? `T1~T${getMaxTierForLuck(2 + lv)} 개방 · ` : ""}고단계 확률 무한 UP!` : def.desc;
+    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 운 ${fmtLuckPct(getLuckPct())} → 다음 강화 ${fmtLuckPct(Math.round(100 * Math.pow(1.45, lv + 1)))} · 운이 높을수록 고티어 등장!` : def.desc;
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
-    const lvTxt = isLuck ? `Lv.${1 + lv} / ∞` : `Lv.${lv}/${def.max}`;
+    const lvTxt = isLuck ? fmtLuckPct(getLuckPct()) : `Lv.${lv}/${def.max}`;
     return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
       <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
