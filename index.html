@@ -753,6 +753,17 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   text-shadow: 0 1px 0 rgba(255,255,255,0.65);
 }
 @keyframes godShift { from{background-position:0% 50%} to{background-position:300% 50%} }
+.rar-master {
+  background: linear-gradient(135deg, #0b0b10, #991b1b, #f59e0b, #dc2626, #fde047, #111827);
+  background-size: 300% 100%;
+  animation: masterShift 1.8s linear infinite;
+  color: #fff7d6;
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 0 8px rgba(253,224,71,0.95), 0 0 16px rgba(220,38,38,0.65);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.75);
+}
+@keyframes masterShift { from{background-position:0% 50%} to{background-position:300% 50%} }
+
 .skin-card.secret-card {
   background: linear-gradient(135deg, #fff1f2, #fef9c3, #e0f2fe, #f3e8ff);
   border: 2.5px solid #ec4899;
@@ -765,6 +776,21 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   animation: godCardGlow 2.4s ease-in-out infinite alternate;
 }
 .skin-card.god-card.equipped { border-color: #ec4899; }
+.skin-card.master-card {
+  background: linear-gradient(135deg, #1a0508, #3b0a12, #1f1302, #2a0b0b, #0b0b10);
+  border: 3px solid #f59e0b;
+  box-shadow: 0 0 26px rgba(220,38,38,0.70), 0 0 14px rgba(245,158,11,0.62), 0 0 10px rgba(253,224,71,0.45), inset 0 0 16px rgba(120,20,20,0.85);
+  animation: masterCardGlow 2.2s ease-in-out infinite alternate;
+  color: #fef3c7;
+}
+.skin-card.master-card > div { color: #fef3c7 !important; }
+.skin-card.master-card .skin-bonus { color: #fde047 !important; }
+.skin-card.master-card.equipped { border-color: #fde047; }
+@keyframes masterCardGlow {
+  from { box-shadow: 0 0 18px rgba(220,38,38,0.62), 0 0 10px rgba(245,158,11,0.55), 0 0 8px rgba(253,224,71,0.40); }
+  to { box-shadow: 0 0 32px rgba(245,158,11,0.78), 0 0 20px rgba(220,38,38,0.68), 0 0 14px rgba(253,224,71,0.85), inset 0 0 18px rgba(180,30,30,0.9); }
+}
+
 @keyframes godCardGlow {
   from { box-shadow: 0 0 18px rgba(251,191,36,0.55), 0 0 10px rgba(168,85,247,0.40), 0 0 8px rgba(56,189,248,0.35); }
   to { box-shadow: 0 0 32px rgba(236,72,153,0.68), 0 0 20px rgba(56,189,248,0.58), 0 0 12px rgba(254,240,138,0.95); }
@@ -787,6 +813,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .gacha-summary .gs-pills { display: flex; gap: 5px; flex-wrap: nowrap; }
 .gs-pill { flex: 1; min-width: 0; font-size: 9px; font-weight: 900; padding: 5px 1px; border-radius: 9px; text-align: center; color: #fff; white-space: nowrap; }
 .gs-pill.god { background: linear-gradient(90deg,#fef08a,#f59e0b,#ec4899,#8b5cf6,#38bdf8); color: #1b0b3a; text-shadow: 0 1px 0 rgba(255,255,255,0.6); border: 1px solid #fff7cc; }
+.gs-pill.master { background: linear-gradient(90deg,#0b0b10,#991b1b,#dc2626,#f59e0b,#fde047); color: #fff7d6; text-shadow: 0 1px 0 rgba(0,0,0,0.75); border: 1px solid #fde68a; }
 .gs-pill.secret { background: linear-gradient(90deg,#ff2e88,#facc15,#22d3ee,#a855f7); color: #0f172a; }
 .gs-pill.myth { background: linear-gradient(135deg,#9333ea,#e11d48); }
 .gs-pill.leg { background: linear-gradient(135deg,#f59e0b,#ea580c); }
@@ -1659,10 +1686,11 @@ const RARITY_META = {
   rare: { label: "희귀", cls: "rar-rare", rate: 67.5, refund: 20 },
   leg: { label: "전설", cls: "rar-leg", rate: 24, refund: 45 },
   myth: { label: "신화", cls: "rar-myth", rate: 7.5, refund: 90 },
-  secret: { label: "시크릿", cls: "rar-secret", rate: 0.85, refund: 200 },
+  secret: { label: "시크릿", cls: "rar-secret", rate: 0.7, refund: 200 },
   god: { label: "갓", cls: "rar-god", rate: 0.15, refund: 300 },
+  master: { label: "마스터", cls: "rar-master", rate: 0.15, refund: 300 },
 };
-const RARITY_RANK = { god: 0, secret: 1, myth: 2, leg: 3, rare: 4 };
+const RARITY_RANK = { god: 0, master: 0, secret: 1, myth: 2, leg: 3, rare: 4 };
 
 const SKINS = [
 
@@ -1768,6 +1796,107 @@ const SKINS = [
   { id: "god2_hela_t", tier: 87, rarity: "god", boxOnly: true, name: "루나 아비소스 프리스트", img: "assets/god2_hela_t.png", bonus: 1.69, desc: "갓! 진주빛 월광 성의와 초승달 낫을 든 초월 달의 사제 헬라" },
   { id: "god2_sw_t", tier: 88, rarity: "god", boxOnly: true, name: "넥서스 네뷸라 소버린", img: "assets/god2_sw_t.png", bonus: 1.70, desc: "갓! 성운 별빛 망토와 현실 왜곡 별을 두른 초월 코스믹 여왕 스칼렛 위치" },
   { id: "god2_ph_t", tier: 89, rarity: "god", boxOnly: true, name: "스타라이트 화이트 피닉스 아이돌", img: "assets/god2_ph_t.png", bonus: 1.70, desc: "갓! 황금 스포트라이트와 불꽃 홀로그램 링으로 폭발하는 초월 아이돌 진 그레이" },
+  // === MASTER RARITY MALE SKINS (100: 2 per male hero, 50 heroes x 2) — skin-box exclusive 0.15%, duplicate refund 300 rubies ===
+  { id: "master_hawk", tier: 1, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 호크 로드", img: "assets/master_hawk.png", bonus: 1.34, desc: "마스터! 흑요석 화살과 홍금의 날개로 천지를 꿰뚫는 최강의 궁술 군주 호크아이" },
+  { id: "master2_hawk", tier: 1, rarity: "master", boxOnly: true, name: "네온 레일 애로우 오버로드", img: "assets/master2_hawk.png", bonus: 1.38, desc: "마스터! 강철 사이버 엑소슈트와 네온 레일 블레이드로 전장을 가르는 사이버 메카 궁수 호크아이" },
+  { id: "master_punisher", tier: 5, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 워로드", img: "assets/master_punisher.png", bonus: 1.35, desc: "마스터! 해골 문양의 흑요석 전투 갑주와 홍금 중화기로 폭풍을 퍼붓는 심판자 퍼니셔" },
+  { id: "master2_punisher", tier: 5, rarity: "master", boxOnly: true, name: "아비살 드래곤 건너", img: "assets/master2_punisher.png", bonus: 1.39, desc: "마스터! 용린 흑요석 갑주와 드래곤파이어 화포로 적을 압도하는 어비설 드래곤 퍼니셔" },
+  { id: "master_daredevil", tier: 6, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 데빌 로드", img: "assets/master_daredevil.png", bonus: 1.35, desc: "마스터! 뿔 달린 흑요석 가면과 홍금 봉으로 어둠을 베는 지옥주방의 지배자 데어데블" },
+  { id: "master2_daredevil", tier: 6, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 저지먼트", img: "assets/master2_daredevil.png", bonus: 1.39, desc: "마스터! 백금빛 천상 갑옷과 황금 후광으로 심판하는 천상의 수호자 데어데블" },
+  { id: "master_moonknight", tier: 10, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 문 리퍼", img: "assets/master_moonknight.png", bonus: 1.37, desc: "마스터! 흑요석 홍금 초승달 갑주로 달의 심판을 내리는 월광 기사 문나이트" },
+  { id: "master2_moonknight", tier: 10, rarity: "master", boxOnly: true, name: "크림슨 섀도우 문 로닌", img: "assets/master2_moonknight.png", bonus: 1.41, desc: "마스터! 홍금 사무라이 갑주와 영불 초승달 도로 달을 베는 그림자 로닌 문나이트" },
+  { id: "master_wintersoldier", tier: 11, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 바이오닉 아사신", img: "assets/master_wintersoldier.png", bonus: 1.37, desc: "마스터! 강철 왼팔과 흑요석 홍금 전술 갑주로 전장을 얼리는 최강의 암살자 윈터 솔저" },
+  { id: "master2_wintersoldier", tier: 11, rarity: "master", boxOnly: true, name: "코스믹 보이드 스타 암", img: "assets/master2_wintersoldier.png", bonus: 1.41, desc: "마스터! 별무리 망토와 보이드 크리스탈 팔로 은하를 가르는 코스믹 보이드 암 윈터 솔저" },
+  { id: "master_rocket", tier: 12, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 스타 거너", img: "assets/master_rocket.png", bonus: 1.38, desc: "마스터! 흑요석 홍금 중화기와 황금 날개로 우주를 폭격하는 천재 너구리 거너 로켓" },
+  { id: "master2_rocket", tier: 12, rarity: "master", boxOnly: true, name: "사이버 레일 캐논 오버로드", img: "assets/master2_rocket.png", bonus: 1.42, desc: "마스터! 강철 사이버 메카 슈트와 네온 레일 캐논을 쏘아대는 사이버 메카 거너 로켓" },
+  { id: "master_cap", tier: 18, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 스타 캡틴", img: "assets/master_cap.png", bonus: 1.40, desc: "마스터! 흑요석과 홍금의 비브라늄 방패를 든 불굴의 전장 리더 캡틴 아메리카" },
+  { id: "master2_cap", tier: 18, rarity: "master", boxOnly: true, name: "아비살 드래곤 실드 로드", img: "assets/master2_cap.png", bonus: 1.44, desc: "마스터! 용린 갑주와 용의 비늘 방패로 진군하는 어비설 드래곤 캡틴 아메리카" },
+  { id: "master_panther", tier: 19, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 팬서 킹", img: "assets/master_panther.png", bonus: 1.41, desc: "마스터! 흑요석 홍금 흑표범 갑주와 보랏빛 발톱으로 와칸다를 지키는 팬서 킹 블랙 팬서" },
+  { id: "master2_panther", tier: 19, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 팬서 임페리얼", img: "assets/master2_panther.png", bonus: 1.45, desc: "마스터! 백금빛 천상 팬서 갑주와 황금 후광으로 군림하는 천상의 흑표범 왕 블랙 팬서" },
+  { id: "master_antman", tier: 21, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 퀀텀 타이탄", img: "assets/master_antman.png", bonus: 1.42, desc: "마스터! 흑요석 홍금 엑소슈트와 핌 입자로 거대화하는 퀀텀 타이탄 앤트맨" },
+  { id: "master2_antman", tier: 21, rarity: "master", boxOnly: true, name: "크림슨 섀도우 퀀텀 로닌", img: "assets/master2_antman.png", bonus: 1.46, desc: "마스터! 홍금 사무라이 엑소슈트와 영불 입자 도로 적을 베는 그림자 로닌 앤트맨" },
+  { id: "master_starlord", tier: 24, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 셀레스티얼 아웃로", img: "assets/master_starlord.png", bonus: 1.43, desc: "마스터! 흑요석 홍금 코트와 원소 쌍권총으로 우주를 누비는 최강의 무법자 스타로드" },
+  { id: "master2_starlord", tier: 24, rarity: "master", boxOnly: true, name: "코스믹 보이드 건 블레이저", img: "assets/master2_starlord.png", bonus: 1.47, desc: "마스터! 별무리 망토와 보이드 에너지 쌍권총으로 은하를 지배하는 코스믹 보이드 스타로드" },
+  { id: "master_blade", tier: 29, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 블러드 헌터", img: "assets/master_blade.png", bonus: 1.45, desc: "마스터! 흑요석 홍금 롱코트와 홍금 카타나로 어둠을 베는 최강의 뱀파이어 헌터 블레이드" },
+  { id: "master2_blade", tier: 29, rarity: "master", boxOnly: true, name: "사이버 블러드 레일 헌터", img: "assets/master2_blade.png", bonus: 1.49, desc: "마스터! 사이버 메카 아머와 네온 레일 카타나로 흡혈귀를 베는 사이버 블레이드 헌터" },
+  { id: "master_deadpool", tier: 30, rarity: "master", boxOnly: true, name: "크림슨 로닌 아포칼립스 킬러", img: "assets/master_deadpool.png", bonus: 1.45, desc: "마스터! 흑요석 홍금 사무라이 전술 갑주와 플라즈마 쌍카타나로 아포칼립스를 베는 로닌 데드풀" },
+  { id: "master2_deadpool", tier: 30, rarity: "master", boxOnly: true, name: "드래곤파이어 아포칼립스 로드", img: "assets/master2_deadpool.png", bonus: 1.49, desc: "마스터! 흑요석 홍금 용린 갑주와 용아 플라즈마 쌍카타나를 휘두르는 어비설 드래곤 로드 데드풀" },
+  { id: "master_gambit", tier: 31, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 로얄 플러시", img: "assets/master_gambit.png", bonus: 1.46, desc: "마스터! 흑요석 홍금 트렌치코트와 홍금 폭발 카드로 운명을 뒤집는 도박의 제왕 갬빗" },
+  { id: "master2_gambit", tier: 31, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 카드 임페리얼", img: "assets/master2_gambit.png", bonus: 1.50, desc: "마스터! 황금 후광과 성스러운 별빛 카드로 전장을 물들이는 천상의 갬블러 갬빗" },
+  { id: "master_nightcrawler", tier: 32, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 뱀프 블레이드", img: "assets/master_nightcrawler.png", bonus: 1.46, desc: "마스터! 흑요석 홍금 악마 갑주와 쌍검으로 순간이동하는 심연의 검객 나이트크롤러" },
+  { id: "master2_nightcrawler", tier: 32, rarity: "master", boxOnly: true, name: "크림슨 섀도우 텔레포트 로닌", img: "assets/master2_nightcrawler.png", bonus: 1.50, desc: "마스터! 홍금 사무라이 갑주와 영불 쌍도를 휘두르며 차원을 넘나드는 그림자 로닌 나이트크롤러" },
+  { id: "master_cyclops", tier: 33, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 옵틱 워로드", img: "assets/master_cyclops.png", bonus: 1.47, desc: "마스터! 흑요석 홍금 바이저에서 홍금 옵틱 빔을 발사하는 최강의 사령관 사이클롭스" },
+  { id: "master2_cyclops", tier: 33, rarity: "master", boxOnly: true, name: "코스믹 보이드 옵틱 소버린", img: "assets/master2_cyclops.png", bonus: 1.51, desc: "마스터! 별무리 갑옷과 보이드 옵틱 빔으로 은하를 가르는 코스믹 보이드 사령관 사이클롭스" },
+  { id: "master_wolverine", tier: 35, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 버서커 클로", img: "assets/master_wolverine.png", bonus: 1.47, desc: "마스터! 흑요석 홍금 야성 갑주와 전설의 금속 발톱으로 모든 것을 찢는 불멸의 전사 울버린" },
+  { id: "master2_wolverine", tier: 35, rarity: "master", boxOnly: true, name: "사이버 크림슨 레일 클로", img: "assets/master2_wolverine.png", bonus: 1.51, desc: "마스터! 강철 사이버 엑소슈트와 네온 레일 발톱으로 폭주하는 사이버 메카 버서커 울버린" },
+  { id: "master_colossus", tier: 37, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 스틸 타이탄", img: "assets/master_colossus.png", bonus: 1.48, desc: "마스터! 흑요석 홍금 강철 갑주와 거대한 강철 주먹으로 대지를 부수는 강철 거인 콜로서스" },
+  { id: "master2_colossus", tier: 37, rarity: "master", boxOnly: true, name: "아비살 드래곤 스틸 드레이크", img: "assets/master2_colossus.png", bonus: 1.52, desc: "마스터! 용린 강철 갑주와 용의 날개를 두른 어비설 드래곤 타이탄 콜로서스" },
+  { id: "master_spidey", tier: 38, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 스파이더 로드", img: "assets/master_spidey.png", bonus: 1.49, desc: "마스터! 흑요석 홍금 거미줄 갑주와 황금 거미 다리로 도시를 지키는 최강의 스파이더 히어로 스파이더맨" },
+  { id: "master2_spidey", tier: 38, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 스파이더 임페리얼", img: "assets/master2_spidey.png", bonus: 1.53, desc: "마스터! 백금빛 천상 거미 갑주와 황금 후광·별빛 거미줄로 군림하는 천상의 스파이더맨" },
+  { id: "master_iceman", tier: 44, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 앱솔루트 제로", img: "assets/master_iceman.png", bonus: 1.51, desc: "마스터! 흑요석 홍금 빙결 갑주와 절대영도의 냉기로 시간을 얼리는 빙결 군주 아이스맨" },
+  { id: "master2_iceman", tier: 44, rarity: "master", boxOnly: true, name: "크림슨 섀도우 프로스트 로닌", img: "assets/master2_iceman.png", bonus: 1.55, desc: "마스터! 홍금 사무라이 빙갑과 영불 서리 도로 적을 얼려 베는 그림자 로닌 아이스맨" },
+  { id: "master_venom", tier: 45, rarity: "master", boxOnly: true, name: "어비설 킹 인 블랙", img: "assets/master_venom.png", bonus: 1.52, desc: "마스터! 흑요석 심비오트 용제 갑주와 거대한 발톱·홍보랏빛 날개로 군림하는 심비오트 황제 베놈" },
+  { id: "master2_venom", tier: 45, rarity: "master", boxOnly: true, name: "코스믹 보이드 심비오트 소버린", img: "assets/master2_venom.png", bonus: 1.56, desc: "마스터! 별무리 심비오트 갑주와 보이드 촉수로 은하를 삼키는 코스믹 보이드 군주 베놈" },
+  { id: "master_thing", tier: 47, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 메테오 타이탄", img: "assets/master_thing.png", bonus: 1.52, desc: "마스터! 흑요석 홍금 암석 갑주와 운석 주먹으로 천지를 부수는 바위 거인 씽" },
+  { id: "master2_thing", tier: 47, rarity: "master", boxOnly: true, name: "사이버 메테오 메카 타이탄", img: "assets/master2_thing.png", bonus: 1.56, desc: "마스터! 강철 사이버 메카 갑주와 네온 레일 주먹을 장착한 사이버 메카 타이탄 씽" },
+  { id: "master_reed", tier: 48, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 일라스틱 로드", img: "assets/master_reed.png", bonus: 1.53, desc: "마스터! 흑요석 홍금 탄성 갑주와 무한히 뻗는 팔로 차원을 엮는 천재 과학자 미스터 판타스틱" },
+  { id: "master2_reed", tier: 48, rarity: "master", boxOnly: true, name: "아비살 드래곤 리드", img: "assets/master2_reed.png", bonus: 1.57, desc: "마스터! 용린 탄성 갑주와 용의 촉수 팔로 전장을 휘젓는 어비설 드래곤 미스터 판타스틱" },
+  { id: "master_torch", tier: 50, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 슈퍼노바", img: "assets/master_torch.png", bonus: 1.54, desc: "마스터! 흑요석 홍금 불꽃 갑주와 홍금 초신성 불길로 하늘을 태우는 불의 군주 휴먼 토치" },
+  { id: "master2_torch", tier: 50, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 솔라 피닉스", img: "assets/master2_torch.png", bonus: 1.58, desc: "마스터! 백금빛 천상 화염 갑주와 황금 후광으로 타오르는 천상의 불새 휴먼 토치" },
+  { id: "master_ironman", tier: 51, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 마크 마스터", img: "assets/master_ironman.png", bonus: 1.54, desc: "마스터! 흑요석 홍금 나노 아머와 홍금 유니빔으로 전장을 관통하는 최강의 아이언맨" },
+  { id: "master2_ironman", tier: 51, rarity: "master", boxOnly: true, name: "크림슨 섀도우 사무라이 아머", img: "assets/master2_ironman.png", bonus: 1.58, desc: "마스터! 홍금 사무라이 갑주와 플라즈마 쌍카타나를 장착한 그림자 로닌 아이언맨" },
+  { id: "master_vision", tier: 53, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 마인드 젬 로드", img: "assets/master_vision.png", bonus: 1.55, desc: "마스터! 흑요석 홍금 합성 인체 갑주와 황금 마인드 젬 레이저를 쏘는 안드로이드 군주 비전" },
+  { id: "master2_vision", tier: 53, rarity: "master", boxOnly: true, name: "코스믹 보이드 마인드 소버린", img: "assets/master2_vision.png", bonus: 1.59, desc: "마스터! 별무리 망토와 보이드 마인드 젬으로 은하를 내려다보는 코스믹 안드로이드 비전" },
+  { id: "master_hulk", tier: 54, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 감마 타이탄", img: "assets/master_hulk.png", bonus: 1.55, desc: "마스터! 흑요석 홍금 감마 갑주와 분노할수록 커지는 괴력으로 대륙을 부수는 헐크" },
+  { id: "master2_hulk", tier: 54, rarity: "master", boxOnly: true, name: "사이버 감마 메카 브루저", img: "assets/master2_hulk.png", bonus: 1.59, desc: "마스터! 강철 사이버 메카 엑소슈트와 네온 감마 레일 건틀릿을 낀 사이버 헐크" },
+  { id: "master_magneto", tier: 55, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 마그네틱 로드", img: "assets/master_magneto.png", bonus: 1.56, desc: "마스터! 흑요석 홍금 자기장 갑주와 쇠붙이 폭풍으로 세상을 지배하는 뮤턴트 군주 마그네토" },
+  { id: "master2_magneto", tier: 55, rarity: "master", boxOnly: true, name: "아비살 드래곤 메탈 소버린", img: "assets/master2_magneto.png", bonus: 1.60, desc: "마스터! 용린 자성 갑주와 강철 용의 날개로 폭풍을 부르는 어비설 드래곤 마그네토" },
+  { id: "master_doom", tier: 58, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 아케인 제왕", img: "assets/master_doom.png", bonus: 1.57, desc: "마스터! 흑요석 홍금 후드와 강철 가면·에메랄드 룬 마법으로 세계를 지배하는 라트베리아의 군주 닥터 둠" },
+  { id: "master2_doom", tier: 58, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 임페리얼 둠", img: "assets/master2_doom.png", bonus: 1.61, desc: "마스터! 백금빛 천상 가면과 황금 룬 후광으로 군림하는 천상의 제왕 닥터 둠" },
+  { id: "master_ancient", tier: 60, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 만다라 마스터", img: "assets/master_ancient.png", bonus: 1.58, desc: "마스터! 흑요석 홍금 성의와 황금 만다라 방패로 시간과 차원을 다스리는 미스틱 마스터 에이션트 원" },
+  { id: "master2_ancient", tier: 60, rarity: "master", boxOnly: true, name: "크림슨 섀도우 룬 로닌", img: "assets/master2_ancient.png", bonus: 1.62, desc: "마스터! 홍금 사무라이 성의와 영불 룬 도로 차원을 베는 그림자 로닌 에이션트 원" },
+  { id: "master_ghostrider", tier: 61, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 헬파이어 로드", img: "assets/master_ghostrider.png", bonus: 1.58, desc: "마스터! 타오르는 홍금 해골과 흑요석 가죽 갑주·홍금 지옥불 사슬로 영혼을 태우는 복수의 군주 고스트 라이더" },
+  { id: "master2_ghostrider", tier: 61, rarity: "master", boxOnly: true, name: "코스믹 보이드 라이더", img: "assets/master2_ghostrider.png", bonus: 1.62, desc: "마스터! 별무리 불꽃 해골과 보이드 체인·은하 바이크로 우주를 달리는 코스믹 고스트 라이더" },
+  { id: "master_drstrange", tier: 62, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 슈프림 소서러", img: "assets/master_drstrange.png", bonus: 1.59, desc: "마스터! 흑요석 홍금 성의와 홍금 만다라 마법진으로 차원을 지키는 최고 마법사 닥터 스트레인지" },
+  { id: "master2_drstrange", tier: 62, rarity: "master", boxOnly: true, name: "사이버 만다라 오버로드", img: "assets/master2_drstrange.png", bonus: 1.63, desc: "마스터! 강철 사이버 망토와 네온 홀로그램 만다라로 주문을 새기는 사이버 메카 소서러 닥터 스트레인지" },
+  { id: "master_nova", tier: 65, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 노바 센추리온", img: "assets/master_nova.png", bonus: 1.60, desc: "마스터! 흑요석 홍금 우주 갑주와 홍금 별의 힘으로 은하를 가르는 노바 군단의 최강 센추리온 노바" },
+  { id: "master2_nova", tier: 65, rarity: "master", boxOnly: true, name: "아비살 드래곤 노바 스타", img: "assets/master2_nova.png", bonus: 1.64, desc: "마스터! 용린 우주 갑주와 용의 별빛 날개로 폭주하는 어비설 드래곤 노바" },
+  { id: "master_warlock", tier: 67, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 솔라 워록", img: "assets/master_warlock.png", bonus: 1.61, desc: "마스터! 흑요석 홍금 코스믹 갑주와 태양처럼 타오르는 홍금 주먹으로 악을 심판하는 아담 워록" },
+  { id: "master2_warlock", tier: 67, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 솔라 임페리얼", img: "assets/master2_warlock.png", bonus: 1.65, desc: "마스터! 백금빛 천상 갑주와 황금 후광으로 은하를 비추는 천상의 전사 아담 워록" },
+  { id: "master_thor", tier: 69, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 썬더 로드", img: "assets/master_thor.png", bonus: 1.62, desc: "마스터! 흑요석 홍금 룬 갑주와 홍금 번개 망치로 천지를 울리는 천둥의 신 토르" },
+  { id: "master2_thor", tier: 69, rarity: "master", boxOnly: true, name: "크림슨 섀도우 뇌전 로닌", img: "assets/master2_thor.png", bonus: 1.66, desc: "마스터! 홍금 사무라이 갑주와 영불 번개 도를 휘두르는 그림자 로닌 천둥신 토르" },
+  { id: "master_odin", tier: 70, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 올파더 로드", img: "assets/master_odin.png", bonus: 1.62, desc: "마스터! 흑요석 홍금 왕갑주와 황금 창으로 아스가르드를 통솔하는 주신 오딘" },
+  { id: "master2_odin", tier: 70, rarity: "master", boxOnly: true, name: "코스믹 보이드 올파더", img: "assets/master2_odin.png", bonus: 1.66, desc: "마스터! 별무리 왕갑주와 보이드 창으로 은하를 내려다보는 코스믹 올파더 오딘" },
+  { id: "master_sentry", tier: 71, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 골든 저지", img: "assets/master_sentry.png", bonus: 1.63, desc: "마스터! 흑요석 홍금 갑주와 태양의 홍금 주먹으로 우주를 정화하는 황금의 신 센트리" },
+  { id: "master2_sentry", tier: 71, rarity: "master", boxOnly: true, name: "사이버 솔라 메카 오버로드", img: "assets/master2_sentry.png", bonus: 1.67, desc: "마스터! 강철 사이버 갑주와 네온 솔라 레일 건틀릿으로 폭주하는 사이버 메카 센트리" },
+  { id: "master_surfer", tier: 74, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 코스믹 허럴드", img: "assets/master_surfer.png", bonus: 1.64, desc: "마스터! 흑요석 홍금 은빛 갑주와 홍금 별빛 보드로 우주의 끝을 누비는 전령 실버 서퍼" },
+  { id: "master2_surfer", tier: 74, rarity: "master", boxOnly: true, name: "아비살 드래곤 서퍼", img: "assets/master2_surfer.png", bonus: 1.68, desc: "마스터! 용린 크롬 갑주와 용의 별빛 보드로 은하를 달리는 어비설 드래곤 실버 서퍼" },
+  { id: "master_thanos", tier: 75, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 인피니티 임페리얼", img: "assets/master_thanos.png", bonus: 1.64, desc: "마스터! 흑요석 홍금 전투 갑주와 여섯 보석의 황금 건틀릿으로 우주를 지배하는 인피니티 제왕 타노스" },
+  { id: "master2_thanos", tier: 75, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 인피니티 엠페러", img: "assets/master2_thanos.png", bonus: 1.68, desc: "마스터! 백금빛 천상 갑주와 황금 후광·인피니티 건틀릿으로 군림하는 천상의 제왕 타노스" },
+  { id: "master_galactus", tier: 76, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 플래닛 디바우러", img: "assets/master_galactus.png", bonus: 1.65, desc: "마스터! 흑요석 홍금 뿔 투구와 홍금 은하 갑주로 행성을 삼키는 세계의 포식자 갤럭투스" },
+  { id: "master2_galactus", tier: 76, rarity: "master", boxOnly: true, name: "크림슨 섀도우 갤럭시 로닌", img: "assets/master2_galactus.png", bonus: 1.69, desc: "마스터! 거대한 홍금 사무라이 뿔투구와 은하 도로 세계를 베어 삼키는 그림자 로닌 갤럭투스" },
+  { id: "master_venom_t", tier: 90, rarity: "master", boxOnly: true, name: "코스믹 보이드 소버린", img: "assets/master_venom_t.png", bonus: 1.70, desc: "마스터! 백금-흑요석-황금 천상 심비오트 갑주와 거대한 은하 날개·코스믹 네크로소드로 충격파를 내뿜는 심비오트 신 베놈" },
+  { id: "master2_venom_t", tier: 90, rarity: "master", boxOnly: true, name: "보이드 스타데몬 이클립스", img: "assets/master2_venom_t.png", bonus: 1.74, desc: "마스터! 칠흑-청록-보랏빛 성운 심비오트 갑주와 블랙홀 후광·보이드 촉수로 은하를 삼키는 코스믹 보이드 군주 베놈" },
+  { id: "master_gr_t", tier: 91, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 코스믹 라이더", img: "assets/master_gr_t.png", bonus: 1.70, desc: "마스터! 홍금 우주 불꽃 해골과 흑요석 홍금 바이크·홍금 지옥불 사슬로 별을 태우는 코스믹 고스트 라이더" },
+  { id: "master2_gr_t", tier: 91, rarity: "master", boxOnly: true, name: "사이버 네온 헬파이어 라이더", img: "assets/master2_gr_t.png", bonus: 1.74, desc: "마스터! 네온 사이버 불꽃 해골과 강철 메카 바이크·레일 사슬로 폭주하는 사이버 고스트 라이더" },
+  { id: "master_ironman_t", tier: 92, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 갓버스터 마스터", img: "assets/master_ironman_t.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 천상 갑주와 홍금 셀레스티얼 캐논으로 태양을 쏘아내는 아이언맨" },
+  { id: "master2_ironman_t", tier: 92, rarity: "master", boxOnly: true, name: "아비살 드래곤 건슬레이어 아머", img: "assets/master2_ironman_t.png", bonus: 1.74, desc: "마스터! 용린 흑요석 갑주와 용두 캐논·드래곤 제트 날개를 장착한 어비설 드래곤 아이언맨" },
+  { id: "master_thor_t", tier: 93, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 룬 킹 토르", img: "assets/master_thor_t.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 룬 갑주와 홍금 우주 번개 도끼로 은하를 가르는 룬 왕 토르" },
+  { id: "master2_thor_t", tier: 93, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 썬더 임페리얼", img: "assets/master2_thor_t.png", bonus: 1.74, desc: "마스터! 백금빛 천상 룬 갑주와 황금 후광·천상 도끼로 군림하는 천상의 천둥신 토르" },
+  { id: "master_drstrange_t", tier: 94, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 슈프림 아바타", img: "assets/master_drstrange_t.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 성의와 천 개의 홍금 만다라로 모든 차원을 지키는 최고 마법사 닥터 스트레인지" },
+  { id: "master2_drstrange_t", tier: 94, rarity: "master", boxOnly: true, name: "크림슨 섀도우 만다라 로닌", img: "assets/master2_drstrange_t.png", bonus: 1.74, desc: "마스터! 홍금 사무라이 성의와 영불 만다라 도로 차원을 베는 그림자 로닌 닥터 스트레인지" },
+  { id: "master_loki_t", tier: 95, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 스토리텔러 로드", img: "assets/master_loki_t.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 뿔 왕관과 홍금 이야기 마법으로 시간을 뒤집는 이야기의 신 로키" },
+  { id: "master2_loki_t", tier: 95, rarity: "master", boxOnly: true, name: "코스믹 보이드 타임 소버린", img: "assets/master2_loki_t.png", bonus: 1.74, desc: "마스터! 별무리 망토와 보이드 뿔 왕관·시간 마법으로 은하를 엮는 코스믹 보이드 로키" },
+  { id: "master_surfer_t", tier: 96, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 플래티넘 허럴드", img: "assets/master_surfer_t.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 별빛 갑주와 홍금 은하 보드로 우주의 끝을 누비는 초월 전령 실버 서퍼" },
+  { id: "master2_surfer_t", tier: 96, rarity: "master", boxOnly: true, name: "사이버 스타보드 오버로드", img: "assets/master2_surfer_t.png", bonus: 1.74, desc: "마스터! 강철 사이버 갑주와 네온 레일 보드를 타고 은하를 달리는 사이버 실버 서퍼" },
+  { id: "master_goddoom", tier: 97, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 배틀월드 제왕", img: "assets/master_goddoom.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 두건과 백금 가면·황금 룬 마법으로 모든 세계를 지배하는 갓 엠퍼러 둠" },
+  { id: "master2_goddoom", tier: 97, rarity: "master", boxOnly: true, name: "아비살 드래곤 룬 엠페러", img: "assets/master2_goddoom.png", bonus: 1.74, desc: "마스터! 용린 두건 갑주와 용의 룬 후광으로 세계를 삼키는 어비설 드래곤 둠" },
+  { id: "master_beyonder", tier: 98, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 비욘드 크리에이션", img: "assets/master_beyonder.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 초월 갑주와 홍금 은하 창조 에너지로 모든 법칙을 초월한 비욘더" },
+  { id: "master2_beyonder", tier: 98, rarity: "master", boxOnly: true, name: "셀레스티얼 골드 크리에이션 임페리얼", img: "assets/master2_beyonder.png", bonus: 1.74, desc: "마스터! 백금빛 천상 갑주와 황금 후광으로 은하를 창조하는 천상의 비욘더" },
+  { id: "master_tribunal", tier: 99, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 트리뷰널", img: "assets/master_tribunal.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 성의와 세 얼굴·황금 저울로 다중우주를 심판하는 리빙 트리뷰널" },
+  { id: "master2_tribunal", tier: 99, rarity: "master", boxOnly: true, name: "크림슨 섀도우 트리뷰널 로닌", img: "assets/master2_tribunal.png", bonus: 1.74, desc: "마스터! 홍금 사무라이 성의와 세 얼굴·영불 저울로 다중우주를 베어 심판하는 그림자 로닌 트리뷰널" },
+  { id: "master_oaa", tier: 100, rarity: "master", boxOnly: true, name: "옵시디언 크림슨 크리에이션 임페리얼", img: "assets/master_oaa.png", bonus: 1.70, desc: "마스터! 흑요석 홍금 성스러운 빛과 황금 은하 날개로 모든 우주를 창조한 절대자 원 어보브 올" },
+  { id: "master2_oaa", tier: 100, rarity: "master", boxOnly: true, name: "코스믹 보이드 제네시스 소버린", img: "assets/master2_oaa.png", bonus: 1.74, desc: "마스터! 별무리 성운 갑주와 보이드 창세의 빛·은하 왕관으로 군림하는 코스믹 창조신 원 어보브 올" },
   // === T1~T100 REMAPPED (LORE ORDER) + 60 NEW T100 SKINS ===
   { id: "ss_bw", tier: 3, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
   { id: "ss_bw_summer", tier: 3, rarity: "secret", boxOnly: true, name: "썸머 스파이 퀸", img: "assets/ss_bw_summer.png", bonus: 0.70, desc: "시크릿! 한여름 태양과 파도 홀로그램 오라를 두른 스포티 썸머 룩 블랙 위도우" },
@@ -2031,6 +2160,28 @@ const SKIN_FX = {
   god2_sw: "#fb7185", god2_phoenix: "#f97316", god2_bw_t: "#e0e7ff", god2_x23_t: "#fde047", god2_shuri_t: "#e879f9",
   god2_psy_t: "#e879f9", god2_gwen_t: "#f472b6", god2_magik_t: "#e0e7ff", god2_emma_t: "#bae6fd", god2_rogue_t: "#4ade80",
   god2_storm_t: "#38bdf8", god2_cm_t: "#f97316", god2_hela_t: "#c7d2fe", god2_sw_t: "#fb7185", god2_ph_t: "#fef08a",
+
+  // === MASTER RARITY MALE SKINS (100) ===
+  master_hawk: "#f59e0b", master2_hawk: "#22d3ee", master_punisher: "#ef4444", master2_punisher: "#dc2626", master_daredevil: "#dc2626",
+  master2_daredevil: "#fde047", master_moonknight: "#e2e8f0", master2_moonknight: "#f43f5e", master_wintersoldier: "#fb7185", master2_wintersoldier: "#8b5cf6",
+  master_rocket: "#fbbf24", master2_rocket: "#22d3ee", master_cap: "#f59e0b", master2_cap: "#dc2626", master_panther: "#a855f7",
+  master2_panther: "#fde047", master_antman: "#ef4444", master2_antman: "#f43f5e", master_starlord: "#f59e0b", master2_starlord: "#8b5cf6",
+  master_blade: "#dc2626", master2_blade: "#22d3ee", master_deadpool: "#f43f5e", master2_deadpool: "#dc2626", master_gambit: "#e879f9",
+  master2_gambit: "#fde047", master_nightcrawler: "#8b5cf6", master2_nightcrawler: "#f43f5e", master_cyclops: "#f43f5e", master2_cyclops: "#8b5cf6",
+  master_wolverine: "#f59e0b", master2_wolverine: "#22d3ee", master_colossus: "#fb923c", master2_colossus: "#dc2626", master_spidey: "#f59e0b",
+  master2_spidey: "#fde047", master_iceman: "#7dd3fc", master2_iceman: "#f43f5e", master_venom: "#ef4444", master2_venom: "#8b5cf6",
+  master_thing: "#fb923c", master2_thing: "#22d3ee", master_reed: "#f59e0b", master2_reed: "#dc2626", master_torch: "#f97316",
+  master2_torch: "#fde047", master_ironman: "#f59e0b", master2_ironman: "#f43f5e", master_vision: "#fde047", master2_vision: "#8b5cf6",
+  master_hulk: "#4ade80", master2_hulk: "#22d3ee", master_magneto: "#c084fc", master2_magneto: "#dc2626", master_doom: "#4ade80",
+  master2_doom: "#fde047", master_ancient: "#f59e0b", master2_ancient: "#f43f5e", master_ghostrider: "#f97316", master2_ghostrider: "#8b5cf6",
+  master_drstrange: "#f59e0b", master2_drstrange: "#22d3ee", master_nova: "#fde047", master2_nova: "#dc2626", master_warlock: "#fbbf24",
+  master2_warlock: "#fde047", master_thor: "#fbbf24", master2_thor: "#f43f5e", master_odin: "#f59e0b", master2_odin: "#8b5cf6",
+  master_sentry: "#fde047", master2_sentry: "#22d3ee", master_surfer: "#e2e8f0", master2_surfer: "#dc2626", master_thanos: "#f59e0b",
+  master2_thanos: "#fde047", master_galactus: "#f43f5e", master2_galactus: "#f43f5e", master_venom_t: "#fde047", master2_venom_t: "#8b5cf6",
+  master_gr_t: "#f59e0b", master2_gr_t: "#22d3ee", master_ironman_t: "#fef08a", master2_ironman_t: "#dc2626", master_thor_t: "#fde047",
+  master2_thor_t: "#fde047", master_drstrange_t: "#fbbf24", master2_drstrange_t: "#f43f5e", master_loki_t: "#34d399", master2_loki_t: "#8b5cf6",
+  master_surfer_t: "#f8fafc", master2_surfer_t: "#22d3ee", master_goddoom: "#4ade80", master2_goddoom: "#dc2626", master_beyonder: "#fef08a",
+  master2_beyonder: "#fde047", master_tribunal: "#fde047", master2_tribunal: "#f43f5e", master_oaa: "#fde047", master2_oaa: "#8b5cf6",
 };
 
 function getHeroFxColor(tier) {
@@ -2042,7 +2193,7 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
-// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 287 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 387 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
 const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -2101,12 +2252,12 @@ function initAtlases() {
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
   // PRIORITY 1: Load ONLY villains + T31~T100 atlas heroes immediately!
-  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3) wait in _atlasQueue until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
+  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) wait in _atlasQueue until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
     if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2")) {
       _loadAtlasNow(file, items, 0);
     } else {
-      // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3 + atlas_skins_god2_1~3) → _atlasQueue
+      // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) → _atlasQueue
       _atlasQueue.push([file, items]);
     }
   }
@@ -2137,11 +2288,12 @@ let lastGachaResults = [];
 let lastGachaSummary = null;
 const GACHA_COSTS = { 1: 10, 10: 80, 50: 340, 100: 600 };
 const GACHA_FALLBACK = {
-  god: ["god", "secret", "myth", "leg", "rare"],
-  secret: ["secret", "god", "myth", "leg", "rare"],
-  myth: ["myth", "secret", "god", "leg", "rare"],
-  leg: ["leg", "rare", "myth", "secret", "god"],
-  rare: ["rare", "leg", "myth", "secret", "god"],
+  god: ["god", "master", "secret", "myth", "leg", "rare"],
+  master: ["master", "god", "secret", "myth", "leg", "rare"],
+  secret: ["secret", "master", "god", "myth", "leg", "rare"],
+  myth: ["myth", "master", "god", "secret", "leg", "rare"],
+  leg: ["leg", "rare", "myth", "secret", "master", "god"],
+  rare: ["rare", "leg", "myth", "secret", "master", "god"],
 };
 function getGachaPool() {
   if (!state) return [];
@@ -2178,7 +2330,7 @@ function openSkinShop(tab) {
     } else {
       body.innerHTML = `<div style="padding:2px 0 8px;margin-bottom:2px;">
       <div style="position:relative;">
-        <input id="skinSearchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="검색: 히어로·스킨 이름 / T70 / 갓·시크릿" value="${skinShopQuery.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" oninput="onSkinShopSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';onSkinShopSearch('');}" style="width:100%;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;" />
+        <input id="skinSearchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="검색: 히어로·스킨 이름 / T70 / 갓·마스터·시크릿" value="${skinShopQuery.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" oninput="onSkinShopSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';onSkinShopSearch('');}" style="width:100%;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;" />
         <button type="button" id="skinSearchClear" aria-label="검색어 지우기" onclick="clearSkinShopSearch()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:none;background:#e2e8f0;color:#475569;font-size:14px;font-weight:900;cursor:pointer;display:${skinShopQuery ? "block" : "none"};padding:0;line-height:1;">✕</button>
       </div>
       <div id="skinSearchMeta" style="font-size:11px;color:#475569;margin-top:7px;font-weight:600"></div>
@@ -2189,8 +2341,9 @@ function openSkinShop(tab) {
   } else {
     const pool = getGachaPool();
     const poolGod = pool.filter(s => s.rarity === "god").length;
+    const poolMaster = pool.filter(s => s.rarity === "master").length;
     const poolSecret = pool.filter(s => s.rarity === "secret").length;
-    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b style="color:#b45309">👑 갓 ${poolGod}종(0.15%)</b> · <b>시크릿 ${poolSecret}종(0.85%)</b>에 도전해 보세요!</div>`;
+    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b style="color:#b45309">👑 갓 ${poolGod}종(0.15%)</b> · <b style="color:#b91c1c">⚔️ 마스터 ${poolMaster}종(0.15%)</b> · <b>시크릿 ${poolSecret}종(0.70%)</b>에 도전해 보세요!</div>`;
     if (lastGachaResults.length) {
       const total = lastGachaResults.length;
       const rankOf = (r) => (RARITY_RANK[r.skin.rarity] === undefined ? 9 : RARITY_RANK[r.skin.rarity]);
@@ -2203,16 +2356,17 @@ function openSkinShop(tab) {
         <div class="gs-title"><span>🎉 ${gs.count}연차 결과</span><span>NEW ${gs.newCount}종</span></div>
         <div class="gs-pills">
           <span class="gs-pill god">갓 ${gs.counts.god || 0}</span>
+          <span class="gs-pill master">마스터 ${gs.counts.master || 0}</span>
           <span class="gs-pill secret">시크릿 ${gs.counts.secret || 0}</span>
           <span class="gs-pill myth">신화 ${gs.counts.myth || 0}</span>
           <span class="gs-pill leg">전설 ${gs.counts.leg || 0}</span>
           <span class="gs-pill rare">희귀 ${gs.counts.rare || 0}</span>
         </div>
-        <div class="gs-sub">사용 ${fmt(gs.cost)} 루비 · 중복 환급 <b style="color:#dc2626">+${fmt(gs.refund)} 루비</b>${gs.gotGod ? ' · 👑 갓(GOD) 당첨!!' : gs.gotSecret ? ' · 시크릿 당첨!!' : ''}</div>
+        <div class="gs-sub">사용 ${fmt(gs.cost)} 루비 · 중복 환급 <b style="color:#dc2626">+${fmt(gs.refund)} 루비</b>${gs.gotGod ? ' · 👑 갓(GOD) 당첨!!' : gs.gotMaster ? ' · ⚔️ 마스터(MASTER) 당첨!!' : gs.gotSecret ? ' · 시크릿 당첨!!' : ''}</div>
       </div>` : "";
       resultsHtml = `${summaryHtml}<div class="gacha-results">${shown.map(r => {
         const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
-        return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='secret'?'secret-card':''}" style="padding:6px">
+        return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='master'?'master-card':s.rarity==='secret'?'secret-card':''}" style="padding:6px">
           <span class="rarity-pill ${rm.cls}">${rm.label}</span>
           <img src="${resolveAsset(s.img)}" style="height:104px">
           <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
@@ -2232,7 +2386,8 @@ function openSkinShop(tab) {
       </div>
       <div class="gacha-rates">
         <span style="color:#b45309;font-weight:900">👑 갓 0.15%</span>
-        <span style="color:#db2777">시크릿 0.85%</span>
+        <span style="color:#b91c1c;font-weight:900">⚔️ 마스터 0.15%</span>
+        <span style="color:#db2777">시크릿 0.70%</span>
         <span style="color:#9333ea">신화 7.5%</span>
         <span style="color:#d97706">전설 24%</span>
         <span style="color:#2563eb">희귀 67.5%</span>
@@ -2263,7 +2418,7 @@ function skinShopMatches(s, q) {
   const hay = `t${s.tier} ${h.name} ${s.name} ${rm.label} ${s.rarity} ${s.id} ${s.desc || ""}`.toLowerCase();
   const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length) return true;
-  const ko = { "갓": "god", "god": "god", "시크릿": "secret", "신화": "myth", "전설": "leg", "희귀": "rare" };
+  const ko = { "갓": "god", "god": "god", "마스터": "master", "master": "master", "시크릿": "secret", "신화": "myth", "전설": "leg", "희귀": "rare" };
   return tokens.every(tk => {
     const mt = tk.match(/^t(\d+)$/);
     if (mt) return s.tier === Number(mt[1]);
@@ -2283,15 +2438,15 @@ function renderSkinShopGrid() {
   if (meta) {
     const escQ = q.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     meta.innerHTML = q
-      ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(갓/시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
-      : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#b45309">👑 갓(GOD) ${SKINS.filter(s => s.rarity === "god").length}종</b>(상자 0.15%) · <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>(상자 0.85%)은 스킨 상자에서만 나옵니다.`;
+      ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(갓/마스터/시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
+      : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#b45309">👑 갓(GOD) ${SKINS.filter(s => s.rarity === "god").length}종</b>(상자 0.15%) · <b style="color:#b91c1c">⚔️ 마스터(MASTER) ${SKINS.filter(s => s.rarity === "master").length}종</b>(상자 0.15%) · <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>(상자 0.70%)은 스킨 상자에서만 나옵니다.`;
   }
   wrap.innerHTML = list.length ? `<div class="skin-grid">${list.map(s => {
     const h = HEROES[s.tier - 1];
     const rm = RARITY_META[s.rarity] || RARITY_META.rare;
     const owned = !!state.ownedSkins[s.id];
     const eq = state.equippedSkins[s.tier] === s.id;
-    return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
+    return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='master'?'master-card':s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
       <span class="rarity-pill ${rm.cls}">${rm.label}</span>
       <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
       <img src="${resolveAsset(s.img)}" alt="${s.name}">
@@ -2300,7 +2455,7 @@ function renderSkinShopGrid() {
       ${owned
         ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
         : s.boxOnly
-          ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:${s.rarity==='god'?'linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6)':'linear-gradient(90deg,#ec4899,#a855f7)'};color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (${rm.rate}%)</button>`
+          ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:${s.rarity==='god'?'linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6)':s.rarity==='master'?'linear-gradient(90deg,#7f1d1d,#dc2626,#f59e0b)':'linear-gradient(90deg,#ec4899,#a855f7)'};color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (${rm.rate}%)</button>`
           : `<div class="skin-buy-row">
                <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
                <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
@@ -2315,11 +2470,12 @@ function rollOneSkin() {
   const r = Math.random() * 100;
   let rarity = "rare";
   if (r < 0.15) rarity = "god";
+  else if (r < 0.30) rarity = "master";
   else if (r < 1.0) rarity = "secret";
   else if (r < 8.5) rarity = "myth";
   else if (r < 32.5) rarity = "leg";
   // 보유 히어로 풀에 해당 등급 스킨이 없으면 보유 풀 안에서 다음 등급으로 자동 폴백!
-  for (const rar of (GACHA_FALLBACK[rarity] || ["rare", "leg", "myth", "secret", "god"])) {
+  for (const rar of (GACHA_FALLBACK[rarity] || ["rare", "leg", "myth", "secret", "master", "god"])) {
     const tierPool = pool.filter(x => x.rarity === rar);
     if (tierPool.length) return tierPool[Math.floor(Math.random() * tierPool.length)];
   }
@@ -2337,8 +2493,8 @@ function openSkinBox(count) {
   if (!state.equippedSkins) state.equippedSkins = {};
   state.gems -= cost;
   lastGachaResults = [];
-  const counts = { god: 0, secret: 0, myth: 0, leg: 0, rare: 0 };
-  let gotSecret = false, gotGod = false, refundSum = 0, newCount = 0;
+  const counts = { god: 0, master: 0, secret: 0, myth: 0, leg: 0, rare: 0 };
+  let gotSecret = false, gotGod = false, gotMaster = false, refundSum = 0, newCount = 0;
   for (let i = 0; i < count; i++) {
     const sk = rollOneSkin();
     if (!sk) break;
@@ -2354,15 +2510,21 @@ function openSkinBox(count) {
       refundSum += rm.refund;
     }
     if (sk.rarity === "god") gotGod = true;
+    if (sk.rarity === "master") gotMaster = true;
     if (sk.rarity === "secret") gotSecret = true;
     lastGachaResults.push({ skin: sk, isNew, refund: isNew ? 0 : rm.refund });
   }
-  lastGachaSummary = { count: lastGachaResults.length, cost, counts, refund: refundSum, newCount, gotSecret, gotGod };
+  lastGachaSummary = { count: lastGachaResults.length, cost, counts, refund: refundSum, newCount, gotSecret, gotGod, gotMaster };
   if (gotGod) {
     playTone(1180, 0.55, "triangle", 0.14);
     toast("👑✨ 갓(GOD) 스킨 당첨!! ✨👑");
     flashArena("#f59e0b", 0.85);
     setTimeout(() => flashArena("#ec4899", 0.55), 260);
+  } else if (gotMaster) {
+    playTone(1180, 0.55, "triangle", 0.14);
+    toast("⚔️👑 마스터(MASTER) 스킨 당첨!! 👑⚔️");
+    flashArena("#dc2626", 0.85);
+    setTimeout(() => flashArena("#f59e0b", 0.55), 260);
   } else if (gotSecret) {
     playTone(880, 0.4, "triangle", 0.12);
     toast("🎉 대박! 시크릿 스킨 당첨!!");
@@ -4110,7 +4272,7 @@ function openHeroModal(tier) {
       if (owned) {
         btn = `<button type="button" class="hs-state ${eq ? 'eq' : ''}" style="border:none;cursor:pointer" onclick="toggleEquipSkin('${s.id}', ${tier})">${eq ? '장착 해제' : '장착하기'}</button>`;
       } else if (s.boxOnly) {
-        btn = `<button type="button" class="hs-state" style="border:none;cursor:pointer;background:${s.rarity==='god'?'linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)':'linear-gradient(135deg,#ec4899,#a855f7)'};color:#fff" onclick="closeModal('profileModal'); openSkinShop('gacha')">상자에서 뽑기 (${rm.rate}%)</button>`;
+        btn = `<button type="button" class="hs-state" style="border:none;cursor:pointer;background:${s.rarity==='god'?'linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)':s.rarity==='master'?'linear-gradient(135deg,#7f1d1d,#dc2626,#f59e0b)':'linear-gradient(135deg,#ec4899,#a855f7)'};color:#fff" onclick="closeModal('profileModal'); openSkinShop('gacha')">상자에서 뽑기 (${rm.rate}%)</button>`;
       } else {
         btn = `<div class="hs-buy">
           <button type="button" style="background:#dc2626" onclick="buySkin('${s.id}','gems',${tier})">루비 ${s.gemCost}</button>
