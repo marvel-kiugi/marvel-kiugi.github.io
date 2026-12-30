@@ -891,6 +891,16 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .summon-btn.ten { background: linear-gradient(135deg, #7c3aed, #ec4899); box-shadow: 0 4px 0 #4c1d95; }
 .summon-btn.fifty { background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7); box-shadow: 0 4px 0 #7c2d12; }
 .summon-btn.locked { background: #28334a; box-shadow: none; color: #8fa3c7; }
+/* Live glowing pulse when affordable! */
+@keyframes affordGlow {
+  0%, 100% { filter: brightness(1.0); box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 0 8px rgba(255,220,90,0.45); }
+  50% { filter: brightness(1.16); box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 0 18px rgba(255,220,90,0.92); }
+}
+.summon-btn:not(.locked),
+.luck-buy:not(:disabled),
+.buy-btn:not(:disabled) {
+  animation: affordGlow 1.35s ease-in-out infinite;
+}
 .summon-btn.fifty::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%); background-size: 220% 100%; animation: fiftyShine 2.4s linear infinite; pointer-events: none; }
 @keyframes fiftyShine { from { background-position: 200% 0; } to { background-position: -60% 0; } }
 .summon-note { font-size: 10.5px; color: var(--muted); margin-top: 7px; text-align: center; }
@@ -3836,7 +3846,19 @@ function syncShopAfford() {
     const upgLv = Math.max(0, Math.floor(Number(state.upgrades.luck) || 0));
     if (luckDef) luckBtn.disabled = state.gold < getCost(luckDef, upgLv);
   }
-  // 2) Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
+  // 2) Live-sync ALL regular upgrade cards ([data-upg]) in the Upgrades tab!
+  document.querySelectorAll("#upgradeList .item-card[data-upg]").forEach(card => {
+    const key = card.dataset.upg;
+    const def = COMBAT_UPGS.find(u => u.key === key);
+    if (!def) return;
+    const btn = card.querySelector("button.buy-btn");
+    if (!btn) return;
+    const lv = Math.max(0, Math.floor(Number(state.upgrades[key]) || 0));
+    const isMax = Number.isFinite(def.max) && lv >= def.max;
+    const cost = getCost(def, lv);
+    btn.disabled = isMax || state[def.res] < cost;
+  });
+  // 3) Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
   if (upgSub !== "craft") return;
   const cards = document.querySelectorAll("#upgradeList .hero-shop-card");
   if (!cards.length) return;
