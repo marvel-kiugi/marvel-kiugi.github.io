@@ -2638,7 +2638,7 @@ function defaultState(nick) {
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
 const VIP_SQUAD = [45, 44, 38, 31, 29, 26, 25, 23, 22, 19];
-const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 38 };
+const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
   let best = 0;
@@ -2901,7 +2901,7 @@ function isVipUser(st) {
 function getLuckBasePct(st) {
   st = st || state;
   const upg = Math.max(0, Math.floor(Number(st && st.upgrades && st.upgrades.luck) || 0));
-  return Math.round(100 * Math.pow(1.45, upg));
+  return Math.round(100 * Math.pow(1.12, upg));
 }
 function getLuckPct(st) {
   st = st || state;
@@ -3008,18 +3008,18 @@ function getCopyBonus(tier) {
 function getLuckLevel(st) {
   st = st || state;
   const pct = getLuckPct(st);
-  return 1 + Math.max(0, Math.log(Math.max(100, pct) / 100) / Math.log(1.45));
+  return 1 + Math.max(0, Math.log(Math.max(100, pct) / 100) / Math.log(1.12));
 }
 function getMaxTierForLuck(luckLv) {
   const upg = Math.max(0, (Number(luckLv) || 1) - 1);
-  const pct = Math.round(100 * Math.pow(1.45, upg));
+  const pct = Math.round(100 * Math.pow(1.12, upg));
   const hIdx = getHiddenLuckTier(pct) - 1;
   return Math.min(HEROES.length, HIDDEN_LUCK_TIERS[hIdx].maxHeroTier);
 }
 function getLuckDecay(luckLv) {
   const lv = Math.max(1, Number(luckLv) || 1);
   // Strictly increasing toward 0.94 (or 0.97 burning), guaranteeing P(T1) > P(T2) > ... > P(T45) always!
-  const d = 0.60 + 0.34 * (1 - Math.exp(-(lv - 1) / 18));
+  const d = 0.60 + 0.34 * (1 - Math.exp(-(lv - 1) / 55));
   return isBurning() ? Math.min(0.97, d + 0.03) : d;
 }
 function getSummonTierWeights(luckLv) {
@@ -3614,7 +3614,7 @@ function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(
 function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
 
 const COMBAT_UPGS = [
-  { key: "luck", name: "운(LUCK) 강화 (%)", desc: "운 %가 올라갈수록 더 강한 히어로가 소환됩니다! (K/M/B/T/Qa/Qi... 무제한)", base: 800, mult: 2.35, max: Infinity, res: "gold" },
+  { key: "luck", name: "운(LUCK) 강화 (%)", desc: "자주 올릴수록 운 %가 찔끔씩 꾸준히 상승! (K/M/B/T/Qa/Qi... 무제한)", base: 150, mult: 1.18, max: Infinity, res: "gold" },
   { key: "squadUp", name: "동시 출격 인원 (1 → 10명)", desc: "전장에서 동시에 싸우는 히어로 +1명!", base: 20, mult: 1.55, max: 9, res: "gems" },
   { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
   { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
@@ -3871,7 +3871,7 @@ function renderSummon() {
   }
   const rangeEl = document.getElementById("luckRangeTxt");
   if (rangeEl) {
-    const nextPct = Math.round(100 * Math.pow(1.45, upgLv + 1));
+    const nextPct = Math.round(100 * Math.pow(1.12, upgLv + 1));
     const boost = isBurning() ? ` · <b style="color:var(--orange)">버닝 확률 UP!</b>` : "";
     rangeEl.innerHTML = `다음 강화 <b style="color:var(--cyan)">${fmtLuckPct(nextPct)}</b> · 운이 높을수록 고티어 등장!${boost}`;
   }
@@ -3966,7 +3966,7 @@ function renderUpgrades() {
     const btnCls = def.res === "gems" ? "buy-btn gem" : "buy-btn";
     const unit = def.res === "gems" ? "루비" : "G";
     const isLuck = def.key === "luck";
-    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 운 ${fmtLuckPct(getLuckPct())} → 다음 강화 ${fmtLuckPct(Math.round(100 * Math.pow(1.45, lv + 1)))} · 운이 높을수록 고티어 등장!` : def.desc;
+    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 운 ${fmtLuckPct(getLuckPct())} → 다음 강화 ${fmtLuckPct(Math.round(100 * Math.pow(1.12, lv + 1)))} · 운이 높을수록 고티어 등장!` : def.desc;
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
     const lvTxt = isLuck ? fmtLuckPct(getLuckPct()) : `Lv.${lv}/${def.max}`;
     return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
