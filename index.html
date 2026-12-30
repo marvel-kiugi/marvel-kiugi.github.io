@@ -87,6 +87,29 @@ button, input {
   }
 }
 
+/* Forced Portrait (Phone-style vertical view on iPad / desktop!) */
+body.force-portrait .app-shell {
+  max-width: 430px !important;
+  border-left: 1px solid rgba(168, 85, 247, 0.35);
+  border-right: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 44px rgba(0, 0, 0, 0.55);
+}
+body.force-portrait .squad-formation.crowded .squad-row {
+  justify-content: flex-start;
+  padding-left: 4px;
+}
+body.force-portrait .squad-formation.crowded .squad-hero {
+  margin-left: calc(var(--sqh, 138px) * -0.44);
+}
+body.force-portrait .squad-formation.crowded .squad-hero:first-child {
+  margin-left: 0;
+}
+#viewBtn.on {
+  background: linear-gradient(135deg, rgba(168,85,247,0.45), rgba(56,189,248,0.45));
+  border-color: #7dd3fc;
+  color: #fff;
+}
+
 /* ===== LOGIN OVERLAY ===== */
 .login-screen {
   position: fixed;
@@ -1101,6 +1124,7 @@ button, input {
       <button type="button" class="mini-toggle" id="burnBtn" onclick="activateBurning()">버닝 (루비 15)</button>
       <button type="button" class="mini-toggle" id="repeatBtn" onclick="toggleRepeat()">구간반복 OFF</button>
       <button type="button" class="mini-toggle bg-btn" id="bgBtn" onclick="cycleBgMode()">배경: 자동</button>
+      <button type="button" class="mini-toggle" id="viewBtn" onclick="toggleViewMode()">세로 뷰</button>
     </div>
   </section>
 
@@ -2065,6 +2089,25 @@ function applyArenaBg() {
   const modeDef = BG_MODES.find(m => m.key === modeKey) || BG_MODES[0];
   const bgBtn = document.getElementById("bgBtn");
   if (bgBtn) bgBtn.textContent = `배경: ${modeDef.label}`;
+  applyViewMode();
+}
+function applyViewMode() {
+  const isPortrait = !!(state && state.viewMode === "portrait");
+  document.body.classList.toggle("force-portrait", isPortrait);
+  const vb = document.getElementById("viewBtn");
+  if (vb) {
+    vb.classList.toggle("on", isPortrait);
+    vb.textContent = isPortrait ? "가로 뷰" : "세로 뷰";
+  }
+}
+function toggleViewMode() {
+  if (!state) return;
+  state.viewMode = (state.viewMode === "portrait") ? "wide" : "portrait";
+  playTone(580, 0.06, "triangle", 0.05);
+  applyViewMode();
+  toast(state.viewMode === "portrait" ? "세로 모바일 뷰로 전환했어요! 📱" : "가로 와이드 뷰로 전환했어요! 💻");
+  saveState();
+  setTimeout(() => { if (typeof resizeFxCanvas === "function") resizeFxCanvas(); }, 80);
 }
 function cycleBgMode() {
   if (!state) return;
