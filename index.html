@@ -3071,7 +3071,9 @@ function rollSummonTier() {
   return info.maxTier;
 }
 function getSummonBaseCost() {
-  return Math.floor(100 * Math.pow(1.16, Math.min(getLuckLevel() - 1, 100)));
+  const s = Math.max(0, Math.floor(Number(state && state.stats && state.stats.summons) || 0));
+  const luckUpg = Math.max(0, Math.floor(Number(state && state.upgrades && state.upgrades.luck) || 0));
+  return Math.floor(100 * Math.pow(1.015, s) * Math.pow(1.12, luckUpg));
 }
 function getSummonCost(count) {
   count = Math.max(1, Number(count) || 1);
@@ -3096,23 +3098,29 @@ function autoAddDiscoveredToSquad(tier) {
   if (state.squad.length < slots) { state.squad.push(tier); state.activeHeroTier = state.squad[0]; return true; }
   return false;
 }
-// Central hero grant: NEW → unlock + discovery rubies + auto squad, DUPLICATE → +1 copy (돌파 +8%)
+// Central hero grant: NEW → unlock + discovery rubies + auto squad, DUPLICATE → Hero Level +1!
 function grantHero(tier, source) {
   tier = Number(tier);
   if (!state || !tier || !HEROES[tier - 1]) return null;
   if (!state.heroCopies) state.heroCopies = {};
+  if (!state.heroLevels) state.heroLevels = {};
   const isNew = !state.discovered[tier];
   let ruby = 0;
+  let newLv = Math.max(1, Math.floor(Number(state.heroLevels[tier]) || 1));
   if (isNew) {
     state.discovered[tier] = true;
     state.heroCopies[tier] = 1;
+    state.heroLevels[tier] = 1;
+    newLv = 1;
     ruby = 8 + 2 * tier;
     state.gems += ruby;
     autoAddDiscoveredToSquad(tier);
   } else {
     state.heroCopies[tier] = Math.max(1, Math.floor(Number(state.heroCopies[tier]) || 1)) + 1;
+    newLv = Math.max(1, Math.floor(Number(state.heroLevels[tier]) || 1)) + 1;
+    state.heroLevels[tier] = newLv;
   }
-  return { tier, isNew, ruby, copies: state.heroCopies[tier], source: source || "summon" };
+  return { tier, isNew, ruby, copies: state.heroCopies[tier], lv: newLv, source: source || "summon" };
 }
 let lastSummonResults = [];
 let lastSummonSummary = null;
@@ -3687,7 +3695,7 @@ function buyHeroWithGold(tier) {
     toast(`신규 히어로 영입! T${tier} ${h.name} (+${r.ruby} 루비)`);
     playTone(880, 0.16, "triangle", 0.1);
   } else if (r) {
-    toast(`T${tier} ${h.name} 중복 돌파 +1 (×${r.copies}) · 공격력 +8%`);
+    toast(`T${tier} ${h.name} 중복 레벨업! → Lv.${r.lv}`);
     playTone(640, 0.1, "triangle", 0.08);
   }
   saveState(); renderAll();
@@ -3725,7 +3733,7 @@ function claimCheckin() {
   if (r.bonusHero) {
     const bt = Math.min(HEROES.length, Math.max(4, getBestHeroTier()));
     const gr = grantHero(bt, "checkin");
-    if (gr) toast(`Day ${day} 보너스 히어로! T${bt} ${HEROES[bt - 1].name} ${gr.isNew ? "NEW" : "돌파 +1"}`);
+    if (gr) toast(`Day ${day} 보너스 히어로! T${bt} ${HEROES[bt - 1].name} ${gr.isNew ? "NEW" : `Lv.${gr.lv} UP!`}`);
   }
   playTone(880, 0.2, "triangle", 0.1); saveState();
   toast(`Day ${day} 보상! 골드+${fmt(r.gold)}, 루비+${r.gems}`);
@@ -3895,12 +3903,12 @@ function renderSummon() {
       const titleEl = document.getElementById("summonResultTitle");
       if (titleEl) titleEl.textContent = `🎉 ${sum.count}연차 소환 결과`;
       const subEl = document.getElementById("summonResultSub");
-      if (subEl) subEl.textContent = `NEW ${sum.newCount}종${sum.rubySum ? ` (+${sum.rubySum} 루비)` : ""} · 중복 돌파 ${sum.dupCount}회 · 최고 T${sum.bestTier || lastSummonResults[0].tier}`;
+      if (subEl) subEl.textContent = `NEW ${sum.newCount}종${sum.rubySum ? ` (+${sum.rubySum} 루비)` : ""} · 중복 레벨업 ${sum.dupCount}회 · 최고 T${sum.bestTier || lastSummonResults[0].tier}`;
       grid.innerHTML = lastSummonResults.map((r, i) => {
         const h = HEROES[r.tier - 1];
         const glow = tierGlowClass(r.tier);
-        const badge = r.isNew ? `<span class="sum-badge new">NEW!</span>` : `<span class="sum-badge dup">돌파 +1</span>`;
-        const sub = r.isNew ? `+${r.ruby} 루비` : `×${r.copies} · +${(r.copies - 1) * 8}%`;
+        const badge = r.isNew ? `<span class="sum-badge new">NEW!</span>` : `<span class="sum-badge dup">Lv +1</span>`;
+        const sub = r.isNew ? `+${r.ruby} 루비` : `Lv.${r.lv || (state.heroLevels[r.tier] || 1)}`;
         return `<div class="sum-card ${glow} ${r.isNew ? "is-new" : ""}" style="animation-delay:${Math.min(300, i * 14)}ms">
           <span class="sum-tier">T${r.tier}</span>
           <div class="sum-art">${heroArtMini(r.tier, 44, false)}</div>
