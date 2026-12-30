@@ -3018,10 +3018,9 @@ function getMaxTierForLuck(luckLv) {
 }
 function getLuckDecay(luckLv) {
   const lv = Math.max(1, Number(luckLv) || 1);
-  let d = lv <= 20
-    ? 0.52 + ((lv - 1) / 19) * 0.28 // 0.52 → 0.80
-    : 0.80 + 0.195 * (1 - Math.exp(-(lv - 20) / 30)); // 계속 상승 → 0.995
-  return isBurning() ? Math.min(0.999, d + 0.08) : d;
+  // Strictly increasing toward 0.94 (or 0.97 burning), guaranteeing P(T1) > P(T2) > ... > P(T45) always!
+  const d = 0.60 + 0.34 * (1 - Math.exp(-(lv - 1) / 18));
+  return isBurning() ? Math.min(0.97, d + 0.03) : d;
 }
 function getSummonTierWeights(luckLv) {
   const maxTier = getMaxTierForLuck(luckLv);
@@ -3029,7 +3028,8 @@ function getSummonTierWeights(luckLv) {
   const weights = [];
   let total = 0;
   for (let t = 1; t <= maxTier; t++) {
-    const w = Math.pow(decay, Math.min(t - 1, LUCK_WEIGHT_CAP));
+    // NO plateau cap — every higher tier is STRICTLY rarer than the tier below it!
+    const w = Math.pow(decay, t - 1);
     weights.push(w); total += w;
   }
   return { maxTier, decay, weights, total };
@@ -3047,7 +3047,20 @@ function rollSummonTier() {
   // Ultra-rare Miracle Jackpot: bypass hidden Luck tier cap! (0.08%, Burning 0.15%)
   const miracleChance = isBurning() ? 0.0015 : 0.0008;
   if (info.maxTier < HEROES.length && Math.random() < miracleChance) {
-    const overTier = info.maxTier + 1 + Math.floor(Math.random() * (HEROES.length - info.maxTier));
+    // Strictly decreasing weights above cap too — higher over-tier heroes are exponentially rarer!
+    const overDecay = 0.68;
+    const overWeights = [];
+    let overTotal = 0;
+    for (let t = info.maxTier + 1; t <= HEROES.length; t++) {
+      const w = Math.pow(overDecay, t - (info.maxTier + 1));
+      overWeights.push(w); overTotal += w;
+    }
+    let rr = Math.random() * overTotal;
+    let overTier = HEROES.length;
+    for (let i = 0; i < overWeights.length; i++) {
+      rr -= overWeights[i];
+      if (rr <= 0) { overTier = info.maxTier + 1 + i; break; }
+    }
     setTimeout(() => {
       try { toast(`🌈 기적의 운 돌파! T${overTier} ${HEROES[overTier - 1].name} 출현!!`); } catch (e) {}
     }, 60);
