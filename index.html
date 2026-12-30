@@ -3673,8 +3673,11 @@ function buySkill(key) {
   state[res] -= cost; state.skills[key] = lv + 1;
   playTone(720, 0.1, "triangle", 0.08); saveState(); renderAll();
 }
-// ===== HERO SHOP: DIRECT GOLD PURCHASE =====
-function getHeroBuyCost(tier) { return Math.floor(150 * Math.pow(2.05, tier - 1)); }
+// ===== HERO SHOP: DIRECT GOLD PURCHASE (OWNED HEROES ONLY — LEVEL-SCALED COST!) =====
+function getHeroBuyCost(tier) {
+  const hLv = Math.max(1, Math.floor(Number(state && state.heroLevels && state.heroLevels[tier]) || 1));
+  return Math.floor(200 * Math.pow(1.95, tier - 1) * Math.pow(1.42, hLv - 1));
+}
 function getHeroShopMaxTier() {
   let maxDiscovered = 0;
   for (const k of Object.keys(state.discovered || {})) {
@@ -3970,21 +3973,20 @@ function renderUpgrades() {
       <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
   if (upgSub !== "craft") { el.innerHTML = upgHtml; return; }
-  // ===== 상점: 히어로 바로 구매 (골드) =====
-  const shopMax = getHeroShopMaxTier();
+  // ===== 상점: 보유 히어로 골드 레벨업 =====
+  const ownedTiers = Object.keys(state.discovered || {}).map(Number).filter(t => t > 0 && state.discovered[t] && HEROES[t - 1]).sort((a, b) => a - b);
   let shopHtml = `<div class="hero-shop-head">
-      <div class="hero-shop-title">히어로 바로 구매 (골드)</div>
-      <div class="hero-shop-sub" id="heroShopSub">NEW 히어로는 루비 보너스 · 보유 히어로는 돌파 +8% · 보유 <b style="color:var(--gold)" id="heroShopGold">${fmt(state.gold)} G</b></div>
+      <div class="hero-shop-title">보유 히어로 구매 · 레벨업 (골드)</div>
+      <div class="hero-shop-sub" id="heroShopSub">소환으로 뽑은 히어로는 골드로 바로 <b>Lv +1</b> 가능! (티어·현재 레벨 비례) · 보유 <b style="color:var(--gold)" id="heroShopGold">${fmt(state.gold)} G</b></div>
     </div>`;
-  for (let t = 1; t <= shopMax; t++) {
+  for (const t of ownedTiers) {
     const h = HEROES[t - 1], cost = getHeroBuyCost(t);
-    const owned = !!state.discovered[t];
-    const copies = owned ? getHeroCopies(t) : 0;
+    const hLv = Math.max(1, Math.floor(Number(state.heroLevels[t]) || 1));
     const canBuy = state.gold >= cost;
     shopHtml += `<div class="item-card hero-shop-card" data-shoptier="${t}">
       ${heroSvg(t, 42)}
-      <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="hero-shop-tag ${owned ? 'owned' : ''}">${owned ? `보유 ×${copies}` : '신규'}</span></div><div class="item-desc">${h.fx} · 공격력 ${fmt(getHeroDmg(t))}</div></div>
-      <button type="button" class="buy-btn" data-shopbuy="1" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>${owned ? '돌파' : '영입'}</span><span>${fmt(cost)} G</span></button>
+      <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="hero-shop-tag owned">Lv.${hLv}</span></div><div class="item-desc">${h.fx} · 공격력 ${fmt(getHeroDmg(t))} · 누적 소환 ${getHeroCopies(t)}회</div></div>
+      <button type="button" class="buy-btn" data-shopbuy="1" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>Lv +1</span><span>${fmt(cost)} G</span></button>
     </div>`;
   }
   el.innerHTML = shopHtml + (upgHtml ? `<div class="shop-divider">운 강화</div>` + upgHtml : "");
