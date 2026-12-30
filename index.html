@@ -241,7 +241,7 @@ button, input {
 .arena {
   position: relative;
   padding: 8px 12px 8px;
-  min-height: 266px;
+  min-height: 302px;
   background:
     linear-gradient(180deg, rgba(10,16,32,0.08) 0%, rgba(10,14,28,0.0) 42%, rgba(8,12,24,0.22) 100%),
     url("assets/bg5_daycity.png") center/cover no-repeat;
@@ -297,7 +297,7 @@ button, input {
 
 .battle-row {
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 0; min-height: 260px; position: relative; z-index: 5; padding-top: 4px;
+  gap: 0; min-height: 294px; position: relative; z-index: 5; padding-top: 6px;
 }
 
 .hero-attacker {
@@ -329,24 +329,24 @@ button, input {
   width: 100%; position: relative; --sqh: 78px;
 }
 .squad-row { display: flex; align-items: flex-end; justify-content: center; width: 100%; }
-.squad-row.back { z-index: 1; transform: translateY(4px); }
-.squad-row.front { z-index: 2; margin-top: calc(var(--sqh, 78px) * -0.30); }
+.squad-row.back { z-index: 1; transform: translateY(-20px); }
+.squad-row.front { z-index: 2; margin-top: calc(var(--sqh, 84px) * -0.14); }
 .squad-hero {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 78px) * -0.19); padding: 0 1px;
+  flex-shrink: 0; cursor: pointer; margin-left: calc(var(--sqh, 84px) * -0.18); padding: 0 1px;
 }
 .squad-hero:first-child { margin-left: 0; }
-.squad-hero:nth-child(even) { transform: translateY(calc(var(--sqh, 78px) * -0.07)); }
-.squad-row.back .squad-hero { opacity: 0.97; }
+.squad-hero:nth-child(even) { transform: translateY(calc(var(--sqh, 84px) * -0.05)); }
+.squad-row.back .squad-hero { opacity: 0.99; }
 .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 78px) * 0.76); height: var(--sqh, 78px);
+  width: calc(var(--sqh, 84px) * 0.78); height: var(--sqh, 84px);
   display: flex; align-items: flex-end; justify-content: center;
   animation: heroBreath 2.8s ease-in-out infinite; transform-origin: bottom center; position: relative;
 }
 .squad-row.back .squad-hero .hero-full-wrap {
-  width: calc(var(--sqh, 78px) * 0.68); height: max(64px, calc(var(--sqh, 78px) * 0.82)); animation-duration: 3.2s;
+  width: calc(var(--sqh, 84px) * 0.74); height: max(74px, calc(var(--sqh, 84px) * 0.94)); animation-duration: 3.2s;
 }
-.squad-hero .hero-full-wrap { min-height: 64px; }
+.squad-hero .hero-full-wrap { min-height: 72px; }
 .squad-hero .hero-full-wrap img {
   max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px var(--atk-col, #38bdf8));
@@ -2277,33 +2277,38 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, for
   const hero = Object.assign({}, HEROES[tier - 1] || HEROES[0], { acc: getHeroFxColor(tier) });
   const hasSkin = !!(state && state.equippedSkins && state.equippedSkins[tier]);
   const now = performance.now();
+  // Automatically scale FX intensity down as more heroes fight together so characters stay crisp & visible!
+  const sqN = (state && Array.isArray(state.squad)) ? state.squad.length : 1;
+  const fxScale = force ? 1.0 : sqN >= 8 ? 0.28 : sqN >= 5 ? 0.48 : sqN >= 3 ? 0.72 : 1.0;
+  const grandCooldown = sqN >= 8 ? 2200 : sqN >= 5 ? 1450 : sqN >= 3 ? 1050 : 750;
+
   // Extra grand shockwave ring when attacking with an equipped skin!
-  if (hasSkin) {
+  if (hasSkin && (force || Math.random() < fxScale)) {
     fxEffects.push({
-      kind: "ring", x: x1, y: y1, rMax: 54 + tier * 1.6,
-      color: hero.acc, lw: 3, life: 0, maxLife: 340
+      kind: "ring", x: x1, y: y1, rMax: (54 + tier * 1.6) * Math.max(0.55, fxScale),
+      color: hero.acc, lw: Math.max(1.5, 3 * fxScale), life: 0, maxLife: Math.round(280 + 80 * fxScale)
     });
   }
 
-  // Base hit sparks scale with tier + skin bonus!
-  const pCount = Math.min(54, 6 + tier * 2 + (isCrit ? 10 : 0) + (hasSkin ? 8 : 0));
+  // Base hit sparks scale smoothly down as squad size increases!
+  const rawCount = Math.min(54, 6 + tier * 2 + (isCrit ? 10 : 0) + (hasSkin ? 8 : 0));
+  const pCount = Math.max(force ? 10 : 3, Math.round(rawCount * fxScale));
   for (let i = 0; i < pCount; i++) {
     const ang = Math.random() * Math.PI * 2;
-    const spd = (1.5 + Math.random() * (2.5 + tier * 0.22));
+    const spd = (1.5 + Math.random() * (2.5 + tier * 0.20)) * (0.7 + 0.3 * fxScale);
     fxEffects.push({
       kind: "spark", x: x1, y: y1,
       vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-      r: 2 + Math.random() * (1.5 + tier * 0.14),
+      r: Math.max(1.4, (2 + Math.random() * (1.4 + tier * 0.12)) * (0.65 + 0.35 * fxScale)),
       color: i % 2 === 0 ? hero.acc : (tier >= 18 ? "#fde047" : "#ffffff"),
-      life: 0, maxLife: 320 + tier * 18
+      life: 0, maxLife: Math.round((240 + tier * 12) * (0.7 + 0.3 * fxScale))
     });
   }
 
-  // Squad lite hits / throttled grand FX: crisp sparks + small hit ring most of the time,
-  // so 10 heroes attacking together never bury the arena under giant beams!
-  if (!force && (lite || (now - lastGrandFxAt < 850))) {
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 24 + tier * 0.9, color: hero.acc, lw: 4, life: 0, maxLife: 210 });
-    if (tier <= 8) fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 2.5, life: 0, maxLife: 150 });
+  // Squad lite hits / scaled throttled grand FX so 10 heroes stay super clean!
+  if (!force && (lite || (now - lastGrandFxAt < grandCooldown))) {
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: (24 + tier * 0.8) * Math.max(0.55, fxScale), color: hero.acc, lw: Math.max(1.5, 3.5 * fxScale), life: 0, maxLife: 190 });
+    if (tier <= 8 && sqN <= 6) fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 2.2, life: 0, maxLife: 130 });
     return zone;
   }
   lastGrandFxAt = now;
@@ -3282,8 +3287,8 @@ function renderArena() {
   document.getElementById("prevStageBtn").disabled = state.stage <= 1;
   document.getElementById("nextStageBtn").disabled = state.stage >= state.maxStage;
   document.getElementById("uiDps").textContent = `DPS ${fmt(getDpsEstimate())}`;
-  // Bigger & more imposing villains as power tier increases!
-  const vSize = Math.min(220, 134 + Math.floor(v.id * 5.2) + (isBoss ? 24 : 0));
+  // Even bigger & more towering villains as power tier increases!
+  const vSize = Math.min(262, 160 + Math.floor(v.id * 6.2) + (isBoss ? 28 : 0));
   const vAvEl = document.getElementById("villainSvg");
   const vsig = `${v.id}|${vSize}|${isBoss}|${(resolveAsset(`assets/v${v.id}.png`) || "").slice(-22)}`;
   if (vAvEl.dataset.vsig !== vsig) {
@@ -3302,7 +3307,7 @@ function renderArena() {
   const formation = document.getElementById("squadFormation");
   if (formation) {
     const n = Math.max(1, squad.length);
-    const sqh = n <= 1 ? 122 : n <= 3 ? 94 : n <= 6 ? 78 : 68; // never tiny (min 64px+)
+    const sqh = n <= 1 ? 142 : n <= 3 ? 112 : n <= 6 ? 94 : 84; // bigger, crisp, full-body squad!
     const backCount = Math.floor(n / 2);
     const front = squad.slice(0, n - backCount);
     const back = squad.slice(n - backCount);
