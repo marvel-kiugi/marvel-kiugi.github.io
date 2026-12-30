@@ -3063,23 +3063,25 @@ function getHeroDmg(tier) {
 const LUCK_MAX_LV = Infinity;
 const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
-// Hidden internal thresholds: brisk climb to T30 (30K%), then real dramatic leaps past T30!
-const HIDDEN_LUCK_TIERS = [
-  { minPct: 100,   maxHeroTier: 5 },   // 히든 1단계 (100%+): T1~T5
-  { minPct: 300,   maxHeroTier: 10 },  // 히든 2단계 (300%+): T1~T10
-  { minPct: 1e3,   maxHeroTier: 15 },  // 히든 3단계 (1K%+): T1~T15
-  { minPct: 3e3,   maxHeroTier: 20 },  // 히든 4단계 (3K%+): T1~T20
-  { minPct: 1e4,   maxHeroTier: 25 },  // 히든 5단계 (10K%+): T1~T25
-  { minPct: 3e4,   maxHeroTier: 30 },  // 히든 6단계 (30K%+): T1~T30
-  { minPct: 1e6,   maxHeroTier: 35 },  // ★ T30 정체기 벽! (30K% -> 1M%, ~33배 급간!)
-  { minPct: 1e7,   maxHeroTier: 40 },  // 히든 8단계 (10M%+): T1~T40
-  { minPct: 1e8,   maxHeroTier: 45 },  // 히든 9단계 (100M%+): T1~T45
-  { minPct: 1e9,   maxHeroTier: 50 },  // 히든 10단계 (1B%+): T1~T50
-  { minPct: 1e10,  maxHeroTier: 55 },  // 히든 11단계 (10B%+): T1~T55
-  { minPct: 1e11,  maxHeroTier: 60 },  // 히든 12단계 (100B%+): T1~T60
-  { minPct: 1e12,  maxHeroTier: 65 },  // 히든 13단계 (1T%+): T1~T65
-  { minPct: 1e13,  maxHeroTier: 70 },  // 히든 14단계 (10T%+): T1~T70
-];
+// Hidden internal thresholds:
+// - T1~T15: brisk 5-hero starter bands (100%, 300%, 1K%)
+// - T16~T70: UNLOCK 1 HERO AT A TIME! (55 solo steps: 1.45x/hero up to T30, then 1.75x/hero past T30!)
+const HIDDEN_LUCK_TIERS = (() => {
+  const arr = [
+    { minPct: 100,  maxHeroTier: 5 },
+    { minPct: 300,  maxHeroTier: 10 },
+    { minPct: 1000, maxHeroTier: 15 },
+  ];
+  let p = 1000;
+  for (let t = 16; t <= 70; t++) {
+    p *= (t <= 30 ? 1.45 : 1.75);
+    const exp = Math.floor(Math.log10(p));
+    const scale = Math.pow(10, Math.max(0, exp - 1));
+    const rp = Math.round(p / scale) * scale;
+    arr.push({ minPct: rp, maxHeroTier: t });
+  }
+  return arr;
+})();
 function isVipUser(st) {
   st = st || state;
   return !!(st && typeof st.nick === "string" && st.nick.toLowerCase() === "jspeterr");
@@ -3227,10 +3229,11 @@ function getSummonTierWeights(luckLv) {
       if (t <= HIDDEN_LUCK_TIERS[i].maxHeroTier) { bIdx = i; break; }
     }
     const bandsBelow = Math.max(0, hIdx - bIdx);
-    // Crush lower hidden-tier bands exponentially (0.14^bandsBelow): old low tiers practically vanish as you climb!
-    const bandMul = Math.pow(0.14, bandsBelow);
+    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T70) decay smoothly (0.46^dist)
+    // so every single hero from T16 to T70 gets a real spotlight turn!
+    const decayBase = maxTier <= 15 ? 0.14 : (t <= 15 ? 0.14 : 0.46);
+    const bandMul = Math.pow(decayBase, bandsBelow);
     const bandStart = bIdx === 0 ? 1 : HIDDEN_LUCK_TIERS[bIdx - 1].maxHeroTier + 1;
-    // Inside each band, higher tiers remain strictly rarer than lower tiers!
     const w = bandMul * Math.pow(decay, t - bandStart);
     weights.push(w); total += w;
   }
