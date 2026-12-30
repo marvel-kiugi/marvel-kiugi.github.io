@@ -72,11 +72,12 @@ button, input {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  min-height: 100dvh;
   max-width: 540px;
   margin: 0 auto;
   position: relative;
   background: rgba(13, 17, 26, 0.88);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 760px) {
@@ -608,9 +609,9 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 
 /* ===== SCROLLABLE TAB VIEWS (SMOOTH iOS TOUCH SCROLL!) ===== */
 .tab-view {
-  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  flex: 1; min-height: 340px; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
-  padding: 10px 10px 36px; display: none;
+  padding: 10px 10px calc(110px + env(safe-area-inset-bottom, 0px)); display: none;
 }
 .tab-view.active { display: block; }
 
