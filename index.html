@@ -1190,7 +1190,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
     <h1 class="login-title">마블 히어로 키우기</h1>
-    <p class="login-sub">운(LUCK)을 올려 소환하고 T130 스페셜 멀티버스까지!</p>
+    <p class="login-sub">운(LUCK)을 올려 소환하고 T140 파이널 에디션까지!</p>
     <div class="login-tabs">
       <button type="button" class="login-tab active" id="tabLoginBtn" onclick="setAuthMode('login')">로그인</button>
       <button type="button" class="login-tab" id="tabSignupBtn" onclick="setAuthMode('signup')">새 계정 만들기</button>
@@ -1325,7 +1325,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
       <div class="collection-title">🦸 보유 히어로 컬렉션</div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
         <button type="button" onclick="autoEquipBestSquad(false)" style="border:1.5px solid #fde047;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;color:#111827;background:linear-gradient(135deg,#fde047,#fb923c);cursor:pointer;box-shadow:0 2px 0 #92400e;">⚡ 최강 자동 장착</button>
-        <div class="collection-count" id="collectionCount">0 / 130명</div>
+        <div class="collection-count" id="collectionCount">0 / 140명</div>
       </div>
     </div>
     <div class="collection-grid" id="collectionGrid"></div>
@@ -1354,7 +1354,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   <!-- TAB 5: CODEX -->
   <main class="tab-view" id="tab-codex">
     <div class="sub-tabs">
-      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (130)</button>
+      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (140)</button>
       <button type="button" class="sub-tab" onclick="setCodexSub('villains', this)">빌런 도감 (14)</button>
     </div>
     <div class="codex-grid" id="codexGrid"></div>
@@ -1552,6 +1552,17 @@ const HEROES = [
   { t: 128, name: "배트맨", grade: "흑요석 배트 나이트", fx: "배트 실루엣 썬더 스톰", color: "#0b0f17", acc: "#fbbf24", dmg: 1.78e+25, special: true, sp: "master", lore: "다크 카울과 거대 망토의 흑요석-골드 배트 아머. 붉은-금색 번개와 박쥐 실루엣 폭풍으로 밤을 지배합니다." },
   { t: 129, name: "고죠 사토루", grade: "무한의 최강 술사", fx: "무량공처 인피니티", color: "#1e1b4b", acc: "#60a5fa", dmg: 2.77e+25, special: true, sp: "master", lore: "백발과 검은 안대의 무한술사. 다크 하이칼라 코트와 푸른 천상 눈, 무량공처 무한 구체 에너지로 시공간을 다스립니다." },
   { t: 130, name: "료멘 스쿠나", grade: "복마어주자 주박왕", fx: "복마어주자 크림슨 참격", color: "#7f1d1d", acc: "#fde047", dmg: 4.29e+25, special: true, sp: "master", lore: "핑크-흑발 문신의 주박왕. 사방팔의 위엄과 다크 기모노 로브, 복마어주자 크림슨 참격 폭풍으로 옵시디언 골드 신전을 부릅니다." },
+  // === FINAL EDITION T131~T140 (10) — 전원 base GOD(갓), 기본 갓 + 선키스드 태닝 갓 2종 ===
+  { t: 131, name: "블랙 위도우 (파이널)", grade: "크림슨 섀도우 스파이", fx: "일렉트릭 위도우 바이트", color: "#7f1d1d", acc: "#fb7185", dmg: 6.65e+25, special: true, sp: "god", spGrade: "god", lore: "붉은 단발의 최강 첩보원. 블랙-크림슨 하이테크 택티컬 수트와 듀얼 일렉트릭 바톤, 와이어로 적진을 휘젓는 파이널 스파이." },
+  { t: 132, name: "할리 퀸 (파이널)", grade: "네온 카오스 아크로바트", fx: "네온 해머 카오스 스매시", color: "#be123c", acc: "#38bdf8", dmg: 1.03e+26, special: true, sp: "god", spGrade: "god", lore: "핑크-블루 트윈테일의 팝펑크 아크로바트. 레드-블랙-화이트 전투재킷과 거대 네온 해머로 카오스의 밤을 폭발시킵니다." },
+  { t: 133, name: "블랙 캣 (파이널)", grade: "미드나이트 필리스 퀸", fx: "다이아 클로 트레일", color: "#0f172a", acc: "#e2e8f0", dmg: 1.60e+26, special: true, sp: "god", spGrade: "god", lore: "은백발의 글로시 블랙 캣수트 괴도. 화이트 퍼 칼라와 도미노 마스크, 보석처럼 빛나는 클로로 밤의 보물을 쓸어담습니다." },
+  { t: 134, name: "요르 포저 (파이널)", grade: "가시공주 암살자", fx: "골든 스틸레토 블러디 로즈", color: "#7f1d1d", acc: "#fde047", dmg: 2.48e+26, special: true, sp: "god", spGrade: "god", lore: "검은 생머리와 금장 장미 헤어밴드의 우아한 암살자. 블랙-레드 전투 드레스와 한 쌍의 황금 스틸레토 단검으로 그림자처럼 표적을 베어냅니다." },
+  { t: 135, name: "캡틴 마블 (파이널)", grade: "코스믹 스타 커맨더", fx: "골든 코멧 노바", color: "#1d4ed8", acc: "#fde047", dmg: 3.84e+26, special: true, sp: "god", spGrade: "god", lore: "짧은 금발의 코스믹 전사. 네이비-레드-골드 아머드 플라이트 수트와 황금 에너지 건틀릿으로 은하를 가르는 코멧 펀치를 날립니다." },
+  { t: 136, name: "세이버 (파이널)", grade: "로열 블루 기사왕", fx: "인비저블 윈드 성검", color: "#1e3a8a", acc: "#fde047", dmg: 5.95e+26, special: true, sp: "god", spGrade: "god", lore: "금발 올림머리의 기사왕. 로열 블루-실버 기사 아머와 화이트-골드 전술 코트, 보이지 않는 바람과 황금빛 성검으로 전장을 베어냅니다." },
+  { t: 137, name: "마키마 (파이널)", grade: "냉혈 지배자", fx: "크림슨 체인 도미네이션", color: "#78350f", acc: "#fbbf24", dmg: 9.22e+26, special: true, sp: "god", spGrade: "god", lore: "코랄 레드 땋은 머리와 노란 동심원 눈의 절대 지배자. 블랙-화이트 테일러드 수트와 다크 롱코트, 붉은 사슬로 모든 것을 길들입니다." },
+  { t: 138, name: "도미나 (파이널)", grade: "썸머 리조트 커맨더", fx: "골든 하드라이트 이클립스", color: "#0e7490", acc: "#fde047", dmg: 1.43e+27, special: true, sp: "god", spGrade: "god", lore: "화이트-틸-골드 썸머 리조트 룩의 당당한 지휘관. 선글라스와 가벼운 하드라이트 에너지로 해변 보드워크를 빛내는 썸머 퀸." },
+  { t: 139, name: "스칼렛 위치 (파이널)", grade: "카오스 크림슨 퀸", fx: "카오스 룬 리얼리티 스톰", color: "#7f1d1d", acc: "#fb7185", dmg: 2.22e+27, special: true, sp: "god", spGrade: "god", lore: "오번 웨이브 장발의 진홍 마녀. 흑금 크림슨 마법 전투 코트와 크라운 티아라, 카오스 룬 폭발로 현실의 법칙을 뒤틉니다." },
+  { t: 140, name: "고죠 사토루 (여자 버전 · 파이널)", grade: "무한 여제 술사", fx: "무량공처 인피니티 노바", color: "#1e1b4b", acc: "#60a5fa", dmg: 3.43e+27, special: true, sp: "god", spGrade: "god", lore: "은백발 레이어드 장발과 푸른 보석 눈동자의 여성 최강 술사. 블랙 하이칼라 코트와 반내림한 선글라스, 보라-파랑 무한 구체로 공간을 왜곡합니다." },
 ];
 
 const VILLAINS = [
@@ -1627,7 +1638,7 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.add("hidden"), 1900);
 }
 
-// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 130/130! incl. T101~T130 SPECIAL) =====
+// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 140/140! incl. T101~T130 SPECIAL + T131~T140 FINAL) =====
 const HERO_ART = {
   1: "assets/n_hawkeye.png",
   2: "assets/n_kate.png",
@@ -1760,6 +1771,17 @@ const HERO_ART = {
   128: "assets/sp_batman.png",
   129: "assets/sp_gojo.png",
   130: "assets/sp_sukuna.png",
+  // === FINAL EDITION T131~T140 ===
+  131: "assets/final_blackwidow.png",
+  132: "assets/final_harley.png",
+  133: "assets/final_blackcat.png",
+  134: "assets/final_yor.png",
+  135: "assets/final_captainmarvel.png",
+  136: "assets/final_saber.png",
+  137: "assets/final_makima.png",
+  138: "assets/final_domina.png",
+  139: "assets/final_scarletwitch.png",
+  140: "assets/final_gojo_f.png",
 };
 
 const RARITY_META = {
@@ -2171,6 +2193,17 @@ const SKINS = [
   { id: "s_goddoom_iron", tier: 97, rarity: "myth", name: "골든 둠 임페리얼", img: "assets/s_goddoom_iron.png", gemCost: 773, goldCost: 270000000, bonus: 0.59, desc: "백금-황금 두건 갑주와 에메랄드 룬을 두른 갓 엠퍼러 둠!" },
   { id: "ss_surfer_t", tier: 96, rarity: "secret", boxOnly: true, name: "플래티넘 스타라이트 허럴드", img: "assets/ss_surfer_t.png", bonus: 1.14, desc: "시크릿! 백금빛 별빛 날개를 펼치고 은빛 보드를 타는 우주의 전령" },
   { id: "s_surfer_t_gold", tier: 96, rarity: "myth", name: "골든 허럴드", img: "assets/s_surfer_t_gold.png", gemCost: 768, goldCost: 257000000, bonus: 0.59, desc: "황금빛 보드와 별빛을 타는 실버 서퍼 (초월)!" },
+  // === FINAL EDITION T131~T140 — 선키스드 태닝 갓 스킨 (10) ===
+  { id: "final_tan_blackwidow", tier: 131, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 블랙 위도우", img: "assets/final_tan_blackwidow.png", bonus: 1.72, desc: "갓! 선키스드 태닝 피부로 리비에라의 황혼을 누비는 아이보리-골드 히즌 스파이 블랙 위도우" },
+  { id: "final_tan_harley", tier: 132, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 할리 퀸", img: "assets/final_tan_harley.png", bonus: 1.73, desc: "갓! 선키스드 태닝 피부와 노란 바시티 재킷, 롤러스케이트로 보드워크를 가르는 썸머 스트리트 할리 퀸" },
+  { id: "final_tan_blackcat", tier: 133, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 블랙 캣", img: "assets/final_tan_blackcat.png", bonus: 1.74, desc: "갓! 선키스드 태닝 피부와 에메랄드-샴페인 요트 히즌 룩으로 일몰의 바다를 훔치는 블랙 캣" },
+  { id: "final_tan_yor", tier: 134, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 요르 포저", img: "assets/final_tan_yor.png", bonus: 1.75, desc: "갓! 선키스드 태닝 피부와 크림슨-골드 변형 전투복으로 황혼의 옥상을 도약하는 가시공주 요르 포저" },
+  { id: "final_tan_captainmarvel", tier: 135, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 캡틴 마블", img: "assets/final_tan_captainmarvel.png", bonus: 1.76, desc: "갓! 선키스드 태닝 피부와 화이트-오렌지 코스믹 레이서 수트로 금빛 혜성을 타는 캡틴 마블" },
+  { id: "final_tan_saber", tier: 136, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 세이버", img: "assets/final_tan_saber.png", bonus: 1.77, desc: "갓! 선키스드 태닝 피부와 화이트-로열블루 썸머 듀얼리스트 룩의 기사왕 세이버" },
+  { id: "final_tan_makima", tier: 137, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 마키마", img: "assets/final_tan_makima.png", bonus: 1.78, desc: "갓! 선키스드 태닝 피부와 아이보리-크림슨 이브닝 수트로 황금 사슬을 부리는 지배자 마키마" },
+  { id: "final_tan_domina", tier: 138, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 도미나", img: "assets/final_tan_domina.png", bonus: 1.79, desc: "갓! 선키스드 태닝 피부와 코랄-화이트-골드 비치클럽 룩으로 일몰 무대를 빛내는 썸머 퀸 도미나" },
+  { id: "final_tan_scarletwitch", tier: 139, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 스칼렛 위치", img: "assets/final_tan_scarletwitch.png", bonus: 1.80, desc: "갓! 선키스드 태닝 피부와 아이보리-골드 사막 여왕 룩으로 태양 룬을 부리는 카오스 퀸 스칼렛 위치" },
+  { id: "final_tan_gojo_f", tier: 140, rarity: "god", boxOnly: true, name: "선키스드 태닝 파이널 고죠 사토루", img: "assets/final_tan_gojo_f.png", bonus: 1.82, desc: "갓! 선키스드 태닝 피부와 화이트-코발트 썸머 술사 룩으로 여름 축제 밤하늘에 무한 구체를 띄우는 고죠 사토루" },
 ];
 
 const SKIN_FX = {
@@ -2268,6 +2301,8 @@ const SKIN_FX = {
   master2_thor_t: "#fde047", master_drstrange_t: "#fbbf24", master2_drstrange_t: "#f43f5e", master_loki_t: "#34d399", master2_loki_t: "#8b5cf6",
   master_surfer_t: "#f8fafc", master2_surfer_t: "#22d3ee", master_goddoom: "#4ade80", master2_goddoom: "#dc2626", master_beyonder: "#fef08a",
   master2_beyonder: "#fde047", master_tribunal: "#fde047", master2_tribunal: "#f43f5e", master_oaa: "#fde047", master2_oaa: "#8b5cf6",
+  // === FINAL EDITION TAN GOD SKINS (10) ===
+  final_tan_blackwidow: "#fb7185", final_tan_harley: "#38bdf8", final_tan_blackcat: "#2dd4bf", final_tan_yor: "#f43f5e", final_tan_captainmarvel: "#fb923c", final_tan_saber: "#60a5fa", final_tan_makima: "#fbbf24", final_tan_domina: "#fb7185", final_tan_scarletwitch: "#fb7185", final_tan_gojo_f: "#60a5fa",
 };
 
 function getHeroFxColor(tier) {
@@ -2279,7 +2314,7 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
-// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 387 SKINS + 70 ATLAS HEROES T31~T100 + 30 SPECIAL HEROES T101~T130 IN WEBP ATLAS FILES!) =====
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 397 SKINS + 70 ATLAS HEROES T31~T100 + 30 SPECIAL HEROES T101~T130 + 20 FINAL ART T131~T140 IN WEBP ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
 const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -2337,10 +2372,10 @@ function initAtlases() {
     if (!groups[file]) groups[file] = [];
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
-  // PRIORITY 1: Load villains + T31~T100 atlas heroes + T101~T130 SPECIAL base art (atlas_special_1~2) immediately!
-  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) wait in _atlasQueue until after boot so T101~T130 SPECIAL + h1.png~T30 + T31~T100 load 4x faster without choking!
+  // PRIORITY 1: Load villains + T31~T100 atlas heroes + T101~T130 SPECIAL base art (atlas_special_1~2) + T131~T140 FINAL base & sun-kissed tan art (atlas_final_1~2) immediately!
+  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) wait in _atlasQueue until after boot so T101~T130 SPECIAL + T131~T140 FINAL + h1.png~T30 + T31~T100 load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2") || file.includes("atlas_special_1") || file.includes("atlas_special_2")) {
+    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2") || file.includes("atlas_special_1") || file.includes("atlas_special_2") || file.includes("atlas_final_1") || file.includes("atlas_final_2")) {
       _loadAtlasNow(file, items, 0);
     } else {
       // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) → _atlasQueue
@@ -3409,7 +3444,7 @@ function defaultState(nick) {
 }
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
-const VIP_SQUAD = [130, 129, 128, 127, 126, 125, 124, 123, 122, 121];
+const VIP_SQUAD = [140, 139, 138, 137, 136, 135, 134, 133, 132, 131];
 const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
@@ -3553,7 +3588,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T130 히어로(스페셜 30명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T140 히어로(스페셜 30명 + 파이널 10명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
 
@@ -3666,7 +3701,7 @@ const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
 // Hidden internal thresholds:
 // - T1~T15: brisk 5-hero starter bands (100%, 300%, 1K%)
-// - T16~T130: UNLOCK 1 HERO AT A TIME! (115 solo steps: 1.45x/hero up to T30, then 1.48x/hero past T30 — incl. T101~T130 SPECIAL!)
+// - T16~T140: UNLOCK 1 HERO AT A TIME! (125 solo steps: 1.45x/hero up to T30, then 1.48x/hero past T30 — incl. T101~T130 SPECIAL + T131~T140 FINAL!)
 const HIDDEN_LUCK_TIERS = (() => {
   const arr = [
     { minPct: 100,  maxHeroTier: 5 },
@@ -3674,7 +3709,7 @@ const HIDDEN_LUCK_TIERS = (() => {
     { minPct: 1000, maxHeroTier: 15 },
   ];
   let p = 1000;
-  for (let t = 16; t <= 130; t++) {
+  for (let t = 16; t <= 140; t++) {
     p *= (t <= 30 ? 1.45 : 1.48);
     const exp = Math.floor(Math.log10(p));
     const scale = Math.pow(10, Math.max(0, exp - 1));
@@ -3752,6 +3787,8 @@ function openLuckAdjustModal() {
     { label: "1Sx%", val: 1e21 },
     { label: "100Sx%", val: 1e23 },
     { label: "1Sp%", val: 1e24 },
+    { label: "10Sp%", val: 1e25 },
+    { label: "100Sp%", val: 1e26 },
   ];
   const modal = document.createElement("div");
   modal.id = "luckAdjModal";
@@ -3836,8 +3873,8 @@ function getSummonTierWeights(luckLv) {
       if (t <= HIDDEN_LUCK_TIERS[i].maxHeroTier) { bIdx = i; break; }
     }
     const bandsBelow = Math.max(0, hIdx - bIdx);
-    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T130) decay smoothly (0.46^dist)
-    // so every single hero from T16 to T130 gets a real spotlight turn!
+    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T140) decay smoothly (0.46^dist)
+    // so every single hero from T16 to T140 gets a real spotlight turn!
     const decayBase = maxTier <= 15 ? 0.14 : (t <= 15 ? 0.14 : 0.46);
     const bandMul = Math.pow(decayBase, bandsBelow);
     const bandStart = bIdx === 0 ? 1 : HIDDEN_LUCK_TIERS[bIdx - 1].maxHeroTier + 1;
