@@ -3917,6 +3917,9 @@ function getCost(def, lv) { return Math.floor(def.base * Math.pow(def.mult, lv))
 function buyUpgrade(group, key) {
   const def = (group === "combat" ? COMBAT_UPGS : CRAFT_UPGS).find(x => x.key === key) || COMBAT_UPGS.find(x => x.key === key);
   if (!def) { toast("업그레이드 정보를 찾지 못했어요!"); return; }
+  if (key === "goldBonus" && (state.maxStage || 1) < 15) {
+    toast("🔒 골드 획득량 강화는 15층 도달 후 해금돼요!"); return;
+  }
   const lv = Math.max(0, Math.floor(Number(state.upgrades[key]) || 0));
   if (Number.isFinite(def.max) && lv >= def.max) return;
   const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
@@ -4062,7 +4065,8 @@ function syncShopAfford() {
     const lv = Math.max(0, Math.floor(Number(state.upgrades[key]) || 0));
     const isMax = Number.isFinite(def.max) && lv >= def.max;
     const cost = getCost(def, lv);
-    btn.disabled = isMax || state[def.res] < cost;
+    const goldLocked = key === "goldBonus" && (state.maxStage || 1) < 15;
+    btn.disabled = goldLocked || isMax || state[def.res] < cost;
   });
   // 3) Keep the hero shop's gold readout and [구매] buttons live while hits earn gold
   if (upgSub !== "craft") return;
@@ -4264,11 +4268,12 @@ function renderUpgrades() {
     const btnCls = def.res === "gems" ? "buy-btn gem" : "buy-btn";
     const unit = def.res === "gems" ? "루비" : "G";
     const isLuck = def.key === "luck";
-    const descTxt = def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 운 ${fmtLuckPct(getLuckPct())} → 다음 강화 ${fmtLuckPct(Math.round(100 * Math.pow(1.12, lv + 1)))} · 운이 높을수록 고티어 등장!` : def.desc;
+    const goldLocked = def.key === "goldBonus" && (state.maxStage || 1) < 15;
+    const descTxt = goldLocked ? `🔒 15층 도달 시 해금됩니다! (현재 최고 ${state.maxStage || 1}층)` : def.key === "squadUp" ? `전장에서 동시에 싸우는 히어로 +1명! (현재 ${state.squadSlots}명 → 최대 10명)` : isLuck ? `현재 운 ${fmtLuckPct(getLuckPct())} → 다음 강화 ${fmtLuckPct(Math.round(100 * Math.pow(1.12, lv + 1)))} · 운이 높을수록 고티어 등장!` : def.desc;
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
     const lvTxt = isLuck ? fmtLuckPct(getLuckPct()) : `Lv.${lv}/${def.max}`;
-    return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
-      <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${COMBAT_UPGS.some(u => u.key === def.key) ? "combat" : upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
+    return `<div class="item-card" data-upg="${def.key}" ${goldLocked ? 'style="opacity:0.65;"' : ''}><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${goldLocked ? '잠금' : lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
+      <button type="button" class="${btnCls}" ${goldLocked || isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${COMBAT_UPGS.some(u => u.key === def.key) ? "combat" : upgSub}', '${def.key}')"><span>${goldLocked ? '🔒 15층' : isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${goldLocked || isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
   if (upgSub !== "craft") { el.innerHTML = upgHtml; return; }
   // ===== 상점: 보유 히어로 골드 레벨업 =====
