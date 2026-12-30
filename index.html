@@ -3699,8 +3699,10 @@ const QUESTS = [
 ];
 function getCost(def, lv) { return Math.floor(def.base * Math.pow(def.mult, lv)); }
 function buyUpgrade(group, key) {
-  const def = (group === "combat" ? COMBAT_UPGS : CRAFT_UPGS).find(x => x.key === key);
-  const lv = state.upgrades[key] || 0; if (Number.isFinite(def.max) && lv >= def.max) return;
+  const def = (group === "combat" ? COMBAT_UPGS : CRAFT_UPGS).find(x => x.key === key) || COMBAT_UPGS.find(x => x.key === key);
+  if (!def) { toast("업그레이드 정보를 찾지 못했어요!"); return; }
+  const lv = Math.max(0, Math.floor(Number(state.upgrades[key]) || 0));
+  if (Number.isFinite(def.max) && lv >= def.max) return;
   const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
   state[def.res] -= cost; state.upgrades[key] = lv + 1;
   if (key === "luck") {
@@ -4038,7 +4040,7 @@ function renderUpgrades() {
     const titleTxt = def.key === "squadUp" ? `동시 출격 인원 (1 → 10명)` : def.name;
     const lvTxt = isLuck ? fmtLuckPct(getLuckPct()) : `Lv.${lv}/${def.max}`;
     return `<div class="item-card" data-upg="${def.key}"><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
-      <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
+      <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${COMBAT_UPGS.some(u => u.key === def.key) ? "combat" : upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
   if (upgSub !== "craft") { el.innerHTML = upgHtml; return; }
   // ===== 상점: 보유 히어로 골드 레벨업 =====
