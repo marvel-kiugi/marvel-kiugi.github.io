@@ -743,10 +743,31 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   color: #0f172a;
 }
 @keyframes holoShift { from{background-position:0% 0%} to{background-position:300% 0%} }
+.rar-god {
+  background: linear-gradient(135deg, #fef08a, #f59e0b, #ec4899, #8b5cf6, #38bdf8);
+  background-size: 300% 100%;
+  animation: godShift 1.8s linear infinite;
+  color: #1b0b3a;
+  border: 1.5px solid #fff7cc;
+  box-shadow: 0 0 8px rgba(254,240,138,0.95), 0 0 16px rgba(236,72,153,0.55);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+}
+@keyframes godShift { from{background-position:0% 50%} to{background-position:300% 50%} }
 .skin-card.secret-card {
   background: linear-gradient(135deg, #fff1f2, #fef9c3, #e0f2fe, #f3e8ff);
   border: 2.5px solid #ec4899;
   box-shadow: 0 0 20px rgba(236,72,153,0.42), 0 0 10px rgba(56,189,248,0.35);
+}
+.skin-card.god-card {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7, #fce7f3, #ede9fe, #e0f2fe);
+  border: 3px solid #f59e0b;
+  box-shadow: 0 0 26px rgba(251,191,36,0.62), 0 0 14px rgba(168,85,247,0.48), 0 0 10px rgba(56,189,248,0.42), inset 0 0 14px rgba(255,255,255,0.9);
+  animation: godCardGlow 2.4s ease-in-out infinite alternate;
+}
+.skin-card.god-card.equipped { border-color: #ec4899; }
+@keyframes godCardGlow {
+  from { box-shadow: 0 0 18px rgba(251,191,36,0.55), 0 0 10px rgba(168,85,247,0.40), 0 0 8px rgba(56,189,248,0.35); }
+  to { box-shadow: 0 0 32px rgba(236,72,153,0.68), 0 0 20px rgba(56,189,248,0.58), 0 0 12px rgba(254,240,138,0.95); }
 }
 .gacha-panel {
   background: linear-gradient(180deg, #ffffff, #fdf2f8);
@@ -764,7 +785,8 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .gacha-summary { margin-top: 10px; padding: 9px 10px; border-radius: 13px; background: linear-gradient(135deg, #fff7ed, #fdf2f8); border: 1.5px solid #f9a8d4; color: #0f172a; text-align: left; }
 .gacha-summary .gs-title { font-size: 12px; font-weight: 900; color: #be185d; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 6px; }
 .gacha-summary .gs-pills { display: flex; gap: 5px; flex-wrap: nowrap; }
-.gs-pill { flex: 1; font-size: 10px; font-weight: 900; padding: 5px 2px; border-radius: 9px; text-align: center; color: #fff; white-space: nowrap; }
+.gs-pill { flex: 1; min-width: 0; font-size: 9px; font-weight: 900; padding: 5px 1px; border-radius: 9px; text-align: center; color: #fff; white-space: nowrap; }
+.gs-pill.god { background: linear-gradient(90deg,#fef08a,#f59e0b,#ec4899,#8b5cf6,#38bdf8); color: #1b0b3a; text-shadow: 0 1px 0 rgba(255,255,255,0.6); border: 1px solid #fff7cc; }
 .gs-pill.secret { background: linear-gradient(90deg,#ff2e88,#facc15,#22d3ee,#a855f7); color: #0f172a; }
 .gs-pill.myth { background: linear-gradient(135deg,#9333ea,#e11d48); }
 .gs-pill.leg { background: linear-gradient(135deg,#f59e0b,#ea580c); }
@@ -772,7 +794,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .gacha-summary .gs-sub { font-size: 10px; font-weight: 800; color: #475569; margin-top: 6px; }
 .gacha-more { grid-column: 1 / -1; text-align: center; font-size: 10px; font-weight: 800; color: #64748b; padding: 4px 0 2px; }
 .gacha-rates {
-  display: flex; justify-content: space-around; margin-top: 9px; font-size: 10px; font-weight: 800; color: #475569;
+  display: flex; justify-content: space-around; flex-wrap: wrap; gap: 2px 5px; margin-top: 9px; font-size: 9.5px; font-weight: 800; color: #475569;
   background: #f1f5f9; border-radius: 10px; padding: 6px;
 }
 .gacha-results {
@@ -1634,13 +1656,67 @@ const HERO_ART = {
 };
 
 const RARITY_META = {
-  rare: { label: "희귀", cls: "rar-rare", rate: 68, refund: 20 },
+  rare: { label: "희귀", cls: "rar-rare", rate: 67.5, refund: 20 },
   leg: { label: "전설", cls: "rar-leg", rate: 24, refund: 45 },
   myth: { label: "신화", cls: "rar-myth", rate: 7.5, refund: 90 },
-  secret: { label: "시크릿", cls: "rar-secret", rate: 0.5, refund: 200 },
+  secret: { label: "시크릿", cls: "rar-secret", rate: 0.85, refund: 200 },
+  god: { label: "갓", cls: "rar-god", rate: 0.15, refund: 300 },
 };
+const RARITY_RANK = { god: 0, secret: 1, myth: 2, leg: 3, rare: 4 };
 
 const SKINS = [
+
+  // === GOD RARITY FEMALE SKINS (50) — skin-box exclusive 0.15% ===
+  { id: "god_kate", tier: 2, rarity: "god", boxOnly: true, name: "셀레스티얼 스타 보우 퀸", img: "assets/god_kate.png", bonus: 1.30, desc: "갓! 황금 은하의 활시위를 당기는 천상의 명사수 케이트 비숍" },
+  { id: "god_bw", tier: 3, rarity: "god", boxOnly: true, name: "갓데스 크림슨 위도우", img: "assets/god_bw.png", bonus: 1.30, desc: "갓! 홍금빛 천상 날개를 펼친 우주의 최강 스파이 블랙 위도우" },
+  { id: "god_yelena", tier: 4, rarity: "god", boxOnly: true, name: "셀레스티얼 화이트 위도우", img: "assets/god_yelena.png", bonus: 1.31, desc: "갓! 빙화의 천상 날개를 두른 백은의 첩보 여왕 옐레나 벨로바" },
+  { id: "god_blackcat", tier: 7, rarity: "god", boxOnly: true, name: "럭키 바니 팬텀 퀸", img: "assets/god_blackcat.png", bonus: 1.32, desc: "갓! 황금 다이아 오라와 바니 이어 헤드밴드를 두른 천상의 괴도 블랙 캣" },
+  { id: "god_domino", tier: 8, rarity: "god", boxOnly: true, name: "프로비던스 갓데스", img: "assets/god_domino.png", bonus: 1.32, desc: "갓! 핑크빛 확률 날개와 황금 권총을 든 행운의 여신 도미노" },
+  { id: "god_elektra", tier: 9, rarity: "god", boxOnly: true, name: "크림슨 발키리 어쌔신", img: "assets/god_elektra.png", bonus: 1.33, desc: "갓! 피의 달 아래 홍금 날개를 펼친 천상의 암살 여제 엘렉트라" },
+  { id: "god_jessica", tier: 13, rarity: "god", boxOnly: true, name: "아메시스트 셀레스티얼 퀸", img: "assets/god_jessica.png", bonus: 1.34, desc: "갓! 자수정 결정 날개와 별빛 주먹을 두른 제시카 존스" },
+  { id: "god_silk", tier: 14, rarity: "god", boxOnly: true, name: "셀레스티얼 웹 위버", img: "assets/god_silk.png", bonus: 1.35, desc: "갓! 은하수 거미줄 날개를 엮는 천상의 방직 여신 실크" },
+  { id: "god_spiderwoman", tier: 15, rarity: "god", boxOnly: true, name: "골든 바이오 갓데스", img: "assets/god_spiderwoman.png", bonus: 1.35, desc: "갓! 황금 베놈 날개를 펼친 천상의 스파이더 여왕 스파이더우먼" },
+  { id: "god_carter", tier: 16, rarity: "god", boxOnly: true, name: "아발론 셀레스티얼 캡틴", img: "assets/god_carter.png", bonus: 1.36, desc: "갓! 은빛 날개 갑주와 황금 방패를 든 아발론의 여왕 캡틴 카터" },
+  { id: "god_shuri", tier: 17, rarity: "god", boxOnly: true, name: "바이브라늄 팬서 갓데스", img: "assets/god_shuri.png", bonus: 1.36, desc: "갓! 보랏빛 팬서 정령 날개를 펼친 와칸다의 천상 여신 슈리" },
+  { id: "god_wasp", tier: 20, rarity: "god", boxOnly: true, name: "솔라 스팅 갓퀸", img: "assets/god_wasp.png", bonus: 1.37, desc: "갓! 황금 태양 날개로 빛나는 천상의 와스프" },
+  { id: "god_msmarvel", tier: 22, rarity: "god", boxOnly: true, name: "코스믹 크리스탈 갓데스", img: "assets/god_msmarvel.png", bonus: 1.38, desc: "갓! 황금빛 크리스털 날개를 두른 미즈 마블" },
+  { id: "god_chavez", tier: 23, rarity: "god", boxOnly: true, name: "스타포털 갓데스", img: "assets/god_chavez.png", bonus: 1.38, desc: "갓! 은하를 가르는 별빛 포털 날개를 펼친 아메리카 차베즈" },
+  { id: "god_mystique", tier: 25, rarity: "god", boxOnly: true, name: "셀레스티얼 미라지 퀸", img: "assets/god_mystique.png", bonus: 1.39, desc: "갓! 호박빛 미라지 날개로 천지를 속이는 미스틱" },
+  { id: "god_mantis", tier: 26, rarity: "god", boxOnly: true, name: "에메랄드 엠프레스 갓", img: "assets/god_mantis.png", bonus: 1.40, desc: "갓! 초록빛 은하 나비 날개를 펼친 천상의 만티스" },
+  { id: "god_nebula", tier: 27, rarity: "god", boxOnly: true, name: "스타사이더 갓데스", img: "assets/god_nebula.png", bonus: 1.40, desc: "갓! 보랏빛 사이버 날개와 쌍검을 두른 네뷸라" },
+  { id: "god_gamora", tier: 28, rarity: "god", boxOnly: true, name: "제노사이드 갓데스", img: "assets/god_gamora.png", bonus: 1.40, desc: "갓! 에메랄드 별빛 날개와 거대한 쌍검을 든 가모라" },
+  { id: "god_x23", tier: 34, rarity: "god", boxOnly: true, name: "골든 클로 발키리", img: "assets/god_x23.png", bonus: 1.43, desc: "갓! 황금 발톱 날개를 펼친 천상의 격노 X-23" },
+  { id: "god_psylocke", tier: 36, rarity: "god", boxOnly: true, name: "사이킥 스프린터 퀸", img: "assets/god_psylocke.png", bonus: 1.44, desc: "갓! 네온 바이올렛 트랙 스프린터 룩으로 트랙을 가르는 사일록" },
+  { id: "god_gwen", tier: 39, rarity: "god", boxOnly: true, name: "썸머 리조트 스파이더", img: "assets/god_gwen.png", bonus: 1.45, desc: "갓! 여름 태양과 프리즘 파도 오라를 두른 스파이더-그웬" },
+  { id: "god_rogue", tier: 40, rarity: "god", boxOnly: true, name: "오메가 에메랄드 갓데스", img: "assets/god_rogue.png", bonus: 1.45, desc: "갓! 에메랄드-황금 날개를 펼친 로그" },
+  { id: "god_emma", tier: 41, rarity: "god", boxOnly: true, name: "산타 임프레스 다이아몬드", img: "assets/god_emma.png", bonus: 1.46, desc: "갓! 산타 임프레스 홀리데이 배틀 수트와 다이아 결정 날개를 두른 엠마 프로스트" },
+  { id: "god_magik", tier: 42, rarity: "god", boxOnly: true, name: "림보 셀레스티얼 퀸", img: "assets/god_magik.png", bonus: 1.46, desc: "갓! 홍금빛 소울파이어 날개를 펼친 매직" },
+  { id: "god_storm", tier: 43, rarity: "god", boxOnly: true, name: "오로라 썬더 갓퀸", img: "assets/god_storm.png", bonus: 1.46, desc: "갓! 백금빛 오로라 번개 날개를 펼친 스톰" },
+  { id: "god_shehulk", tier: 46, rarity: "god", boxOnly: true, name: "감마 티타니아 갓퀸", img: "assets/god_shehulk.png", bonus: 1.48, desc: "갓! 보랏빛 감마 날개를 두른 쉬-헐크" },
+  { id: "god_iw", tier: 49, rarity: "god", boxOnly: true, name: "코스믹 배리어 갓데스", img: "assets/god_iw.png", bonus: 1.49, desc: "갓! 별빛 방벽 날개를 펼친 인비저블 우먼" },
+  { id: "god_rescue", tier: 52, rarity: "god", boxOnly: true, name: "셀레스티얼 리스큐 프라임", img: "assets/god_rescue.png", bonus: 1.50, desc: "갓! 황금 추진 날개와 천상 아머를 두른 레스큐" },
+  { id: "god_valkyrie", tier: 56, rarity: "god", boxOnly: true, name: "발할라 갓데스", img: "assets/god_valkyrie.png", bonus: 1.52, desc: "갓! 황금 날개와 번개 창을 든 천상의 전쟁 여왕 발키리" },
+  { id: "god_sif", tier: 57, rarity: "god", boxOnly: true, name: "아스가르드 갓퀸", img: "assets/god_sif.png", bonus: 1.52, desc: "갓! 은빛-핏빛 천상 날개와 대검을 든 레이디 시프" },
+  { id: "god_agatha", tier: 59, rarity: "god", boxOnly: true, name: "크림슨 룬 갓퀸", img: "assets/god_agatha.png", bonus: 1.53, desc: "갓! 보랏빛 룬 마법 날개를 펼친 마녀 여왕 아가사" },
+  { id: "god_mightythor", tier: 63, rarity: "god", boxOnly: true, name: "썬더 발키리 갓데스", img: "assets/god_mightythor.png", bonus: 1.55, desc: "갓! 황금 번개 날개와 천둥 망치를 든 마이티 토르" },
+  { id: "god_hela", tier: 64, rarity: "god", boxOnly: true, name: "언더월드 갓데스", img: "assets/god_hela.png", bonus: 1.55, desc: "갓! 에메랄드 영혼 날개와 사슴뿔 왕관을 두른 헬라" },
+  { id: "god_spectrum", tier: 66, rarity: "god", boxOnly: true, name: "프리즘 라이트 갓데스", img: "assets/god_spectrum.png", bonus: 1.56, desc: "갓! 무지갯빛 프리즘 날개를 펼친 빛의 여왕 스펙트럼" },
+  { id: "god_cm", tier: 68, rarity: "god", boxOnly: true, name: "바이너리 솔라 갓데스", img: "assets/god_cm.png", bonus: 1.57, desc: "갓! 황금 플라즈마 날개를 펼친 캡틴 마블" },
+  { id: "god_sw", tier: 72, rarity: "god", boxOnly: true, name: "썸머 크림슨 비치 퀸", img: "assets/god_sw.png", bonus: 1.58, desc: "갓! 홍금빛 노을 바다 오라를 두른 썸머 스칼렛 위치" },
+  { id: "god_phoenix", tier: 73, rarity: "god", boxOnly: true, name: "썸머 솔라 피닉스", img: "assets/god_phoenix.png", bonus: 1.59, desc: "갓! 황금 태양 불꽃 날개와 파도 오라를 두른 썸머 진 그레이" },
+  { id: "god_bw_t", tier: 77, rarity: "god", boxOnly: true, name: "코스믹 갓데스 위도우", img: "assets/god_bw_t.png", bonus: 1.60, desc: "갓! 은빛-핏빛 천상 번개 날개를 두른 초월 블랙 위도우" },
+  { id: "god_x23_t", tier: 78, rarity: "god", boxOnly: true, name: "셀레스티얼 클로 갓데스", img: "assets/god_x23_t.png", bonus: 1.61, desc: "갓! 황금 발톱 불꽃 날개를 펼친 초월 X-23" },
+  { id: "god_shuri_t", tier: 79, rarity: "god", boxOnly: true, name: "셀레스티얼 팬서 갓데스", img: "assets/god_shuri_t.png", bonus: 1.61, desc: "갓! 보랏빛 팬서 정령 날개를 펼친 초월 슈리" },
+  { id: "god_psy_t", tier: 80, rarity: "god", boxOnly: true, name: "네온 사이킥 갓데스", img: "assets/god_psy_t.png", bonus: 1.61, desc: "갓! 네온 보랏빛 사이킥 나비 날개를 펼친 초월 사일록" },
+  { id: "god_gwen_t", tier: 81, rarity: "god", boxOnly: true, name: "프리즘 고스트 갓데스", img: "assets/god_gwen_t.png", bonus: 1.62, desc: "갓! 무지갯빛 프리즘 웹 날개를 펼친 초월 스파이더-그웬" },
+  { id: "god_magik_t", tier: 82, rarity: "god", boxOnly: true, name: "림보 갓데스", img: "assets/god_magik_t.png", bonus: 1.62, desc: "갓! 홍금 소울파이어 날개와 거대한 소울소드를 두른 초월 매직" },
+  { id: "god_emma_t", tier: 83, rarity: "god", boxOnly: true, name: "다이아몬드 갓데스", img: "assets/god_emma_t.png", bonus: 1.63, desc: "갓! 무지갯빛 다이아몬드 결정 날개를 펼친 초월 엠마 프로스트" },
+  { id: "god_rogue_t", tier: 84, rarity: "god", boxOnly: true, name: "오메가 갓데스 로그", img: "assets/god_rogue_t.png", bonus: 1.63, desc: "갓! 에메랄드-황금 에너지 날개를 펼친 초월 로그" },
+  { id: "god_storm_t", tier: 85, rarity: "god", boxOnly: true, name: "오로라 썬더 임페리얼", img: "assets/god_storm_t.png", bonus: 1.63, desc: "갓! 백금빛 오로라 번개 날개를 펼친 초월 스톰" },
+  { id: "god_cm_t", tier: 86, rarity: "god", boxOnly: true, name: "바이너리 갓데스", img: "assets/god_cm_t.png", bonus: 1.64, desc: "갓! 황금빛 플라즈마 항성 날개를 펼친 초월 캡틴 마블" },
+  { id: "god_hela_t", tier: 87, rarity: "god", boxOnly: true, name: "아비소스 갓데스", img: "assets/god_hela_t.png", bonus: 1.64, desc: "갓! 흑요석-에메랄드 영혼 날개를 펼친 초월 헬라" },
+  { id: "god_sw_t", tier: 88, rarity: "god", boxOnly: true, name: "넥서스 갓데스", img: "assets/god_sw_t.png", bonus: 1.65, desc: "갓! 핏빛 현실 왜곡 왕관과 코스믹 날개를 두른 초월 스칼렛 위치" },
+  { id: "god_ph_t", tier: 89, rarity: "god", boxOnly: true, name: "화이트 피닉스 갓데스", img: "assets/god_ph_t.png", bonus: 1.65, desc: "갓! 백금빛 불꽃 날개와 태양 왕관을 두른 초월 진 그레이" },
   // === T1~T100 REMAPPED (LORE ORDER) + 60 NEW T100 SKINS ===
   { id: "ss_bw", tier: 3, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
   { id: "ss_bw_summer", tier: 3, rarity: "secret", boxOnly: true, name: "썸머 스파이 퀸", img: "assets/ss_bw_summer.png", bonus: 0.70, desc: "시크릿! 한여름 태양과 파도 홀로그램 오라를 두른 스포티 썸머 룩 블랙 위도우" },
@@ -1880,6 +1956,18 @@ const SKIN_FX = {
   ss_loki_t: "#34d399", s_loki_t_mischief: "#4ade80", ss_thor_t: "#93c5fd", s_thor_t_storm: "#38bdf8", ss_im_t: "#fef08a", s_im_t_stealth: "#fde047",
   ss_gr_t: "#60a5fa", s_gr_t_gold: "#fbbf24", ss_ds_t: "#fbbf24", s_ds_t_astral: "#a855f7", ss_venom_t: "#ef4444", s_venom_t_chaos: "#f43f5e",
   ss_galactus: "#a855f7", s_galactus_herald: "#818cf8", ss_goddoom: "#4ade80", s_goddoom_iron: "#86efac", ss_surfer_t: "#e2e8f0", s_surfer_t_gold: "#fde047",
+
+  // === GOD RARITY FEMALE SKINS (50) ===
+  god_kate: "#c4b5fd", god_bw: "#fb7185", god_yelena: "#7dd3fc", god_blackcat: "#fde047", god_domino: "#f472b6",
+  god_elektra: "#ef4444", god_jessica: "#a78bfa", god_silk: "#bae6fd", god_spiderwoman: "#fde047", god_carter: "#f87171",
+  god_shuri: "#c084fc", god_wasp: "#fde047", god_msmarvel: "#fef08a", god_chavez: "#60a5fa", god_mystique: "#fbbf24",
+  god_mantis: "#86efac", god_nebula: "#a855f7", god_gamora: "#34d399", god_x23: "#bef264", god_psylocke: "#e879f9",
+  god_gwen: "#f472b6", god_rogue: "#4ade80", god_emma: "#bae6fd", god_magik: "#fbbf24", god_storm: "#7dd3fc",
+  god_shehulk: "#a855f7", god_iw: "#67e8f9", god_rescue: "#93c5fd", god_valkyrie: "#fde047", god_sif: "#e2e8f0",
+  god_agatha: "#a855f7", god_mightythor: "#93c5fd", god_hela: "#34d399", god_spectrum: "#f0abfc", god_cm: "#fde047",
+  god_sw: "#fb7185", god_phoenix: "#facc15", god_bw_t: "#f87171", god_x23_t: "#fde047", god_shuri_t: "#c084fc",
+  god_psy_t: "#e879f9", god_gwen_t: "#f0abfc", god_magik_t: "#fbbf24", god_emma_t: "#bae6fd", god_rogue_t: "#4ade80",
+  god_storm_t: "#fef08a", god_cm_t: "#fb923c", god_hela_t: "#34d399", god_sw_t: "#fb7185", god_ph_t: "#fef08a",
 };
 
 function getHeroFxColor(tier) {
@@ -1891,7 +1979,7 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
-// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 187 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 237 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
 const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -1950,11 +2038,12 @@ function initAtlases() {
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
   // PRIORITY 1: Load ONLY villains + T31~T100 atlas heroes immediately!
-  // Skin atlases (atlas_skins_1~11) wait until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
+  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3) wait in _atlasQueue until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
     if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2")) {
       _loadAtlasNow(file, items, 0);
     } else {
+      // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3) → _atlasQueue
       _atlasQueue.push([file, items]);
     }
   }
@@ -1985,10 +2074,11 @@ let lastGachaResults = [];
 let lastGachaSummary = null;
 const GACHA_COSTS = { 1: 10, 10: 80, 50: 340, 100: 600 };
 const GACHA_FALLBACK = {
-  secret: ["secret", "myth", "leg", "rare"],
-  myth: ["myth", "leg", "rare", "secret"],
-  leg: ["leg", "rare", "myth", "secret"],
-  rare: ["rare", "leg", "myth", "secret"],
+  god: ["god", "secret", "myth", "leg", "rare"],
+  secret: ["secret", "god", "myth", "leg", "rare"],
+  myth: ["myth", "secret", "god", "leg", "rare"],
+  leg: ["leg", "rare", "myth", "secret", "god"],
+  rare: ["rare", "leg", "myth", "secret", "god"],
 };
 function getGachaPool() {
   if (!state) return [];
@@ -2025,7 +2115,7 @@ function openSkinShop(tab) {
     } else {
       body.innerHTML = `<div style="padding:2px 0 8px;margin-bottom:2px;">
       <div style="position:relative;">
-        <input id="skinSearchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="검색: 히어로·스킨 이름 / T70 / 시크릿" value="${skinShopQuery.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" oninput="onSkinShopSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';onSkinShopSearch('');}" style="width:100%;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;" />
+        <input id="skinSearchInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="검색: 히어로·스킨 이름 / T70 / 갓·시크릿" value="${skinShopQuery.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" oninput="onSkinShopSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';onSkinShopSearch('');}" style="width:100%;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;" />
         <button type="button" id="skinSearchClear" aria-label="검색어 지우기" onclick="clearSkinShopSearch()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:none;background:#e2e8f0;color:#475569;font-size:14px;font-weight:900;cursor:pointer;display:${skinShopQuery ? "block" : "none"};padding:0;line-height:1;">✕</button>
       </div>
       <div id="skinSearchMeta" style="font-size:11px;color:#475569;margin-top:7px;font-weight:600"></div>
@@ -2035,12 +2125,12 @@ function openSkinShop(tab) {
     }
   } else {
     const pool = getGachaPool();
+    const poolGod = pool.filter(s => s.rarity === "god").length;
     const poolSecret = pool.filter(s => s.rarity === "secret").length;
-    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b>시크릿 ${poolSecret}종(1%)</b>에 도전해 보세요!</div>`;
+    let resultsHtml = `<div style="margin-top:14px;font-size:11.5px;color:#64748b">상자를 열어 <b>보유 히어로의 스킨 ${pool.length}종</b> 중 <b style="color:#b45309">👑 갓 ${poolGod}종(0.15%)</b> · <b>시크릿 ${poolSecret}종(0.85%)</b>에 도전해 보세요!</div>`;
     if (lastGachaResults.length) {
       const total = lastGachaResults.length;
-      const rank = { secret: 0, myth: 1, leg: 2, rare: 3 };
-      const rankOf = (r) => (rank[r.skin.rarity] === undefined ? 9 : rank[r.skin.rarity]);
+      const rankOf = (r) => (RARITY_RANK[r.skin.rarity] === undefined ? 9 : RARITY_RANK[r.skin.rarity]);
       const sorted = lastGachaResults.slice().sort((a, b) => rankOf(a) - rankOf(b) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
       const cap = total > 10 ? 50 : total;
       const shown = sorted.slice(0, cap);
@@ -2049,16 +2139,17 @@ function openSkinShop(tab) {
       const summaryHtml = gs ? `<div class="gacha-summary">
         <div class="gs-title"><span>🎉 ${gs.count}연차 결과</span><span>NEW ${gs.newCount}종</span></div>
         <div class="gs-pills">
+          <span class="gs-pill god">갓 ${gs.counts.god || 0}</span>
           <span class="gs-pill secret">시크릿 ${gs.counts.secret || 0}</span>
           <span class="gs-pill myth">신화 ${gs.counts.myth || 0}</span>
           <span class="gs-pill leg">전설 ${gs.counts.leg || 0}</span>
           <span class="gs-pill rare">희귀 ${gs.counts.rare || 0}</span>
         </div>
-        <div class="gs-sub">사용 ${fmt(gs.cost)} 루비 · 중복 환급 <b style="color:#dc2626">+${fmt(gs.refund)} 루비</b>${gs.gotSecret ? ' · 시크릿 당첨!!' : ''}</div>
+        <div class="gs-sub">사용 ${fmt(gs.cost)} 루비 · 중복 환급 <b style="color:#dc2626">+${fmt(gs.refund)} 루비</b>${gs.gotGod ? ' · 👑 갓(GOD) 당첨!!' : gs.gotSecret ? ' · 시크릿 당첨!!' : ''}</div>
       </div>` : "";
       resultsHtml = `${summaryHtml}<div class="gacha-results">${shown.map(r => {
         const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
-        return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''}" style="padding:6px">
+        return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='secret'?'secret-card':''}" style="padding:6px">
           <span class="rarity-pill ${rm.cls}">${rm.label}</span>
           <img src="${resolveAsset(s.img)}" style="height:104px">
           <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
@@ -2077,10 +2168,11 @@ function openSkinShop(tab) {
         <button type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626)" onclick="openSkinBox(100)">100연차 (600 루비)</button>
       </div>
       <div class="gacha-rates">
-        <span style="color:#2563eb">희귀 67.5%</span>
-        <span style="color:#d97706">전설 24%</span>
+        <span style="color:#b45309;font-weight:900">👑 갓 0.15%</span>
+        <span style="color:#db2777">시크릿 0.85%</span>
         <span style="color:#9333ea">신화 7.5%</span>
-        <span style="color:#db2777">시크릿 1%</span>
+        <span style="color:#d97706">전설 24%</span>
+        <span style="color:#2563eb">희귀 67.5%</span>
       </div>
       ${resultsHtml}
     </div>`;
@@ -2108,7 +2200,7 @@ function skinShopMatches(s, q) {
   const hay = `t${s.tier} ${h.name} ${s.name} ${rm.label} ${s.rarity} ${s.id} ${s.desc || ""}`.toLowerCase();
   const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length) return true;
-  const ko = { "시크릿": "secret", "신화": "myth", "전설": "leg", "희귀": "rare" };
+  const ko = { "갓": "god", "god": "god", "시크릿": "secret", "신화": "myth", "전설": "leg", "희귀": "rare" };
   return tokens.every(tk => {
     const mt = tk.match(/^t(\d+)$/);
     if (mt) return s.tier === Number(mt[1]);
@@ -2121,20 +2213,22 @@ function renderSkinShopGrid() {
   const wrap = document.getElementById("skinGridWrap");
   if (!wrap) return;
   const q = skinShopQuery.trim();
-  const list = q ? SKINS.filter(s => skinShopMatches(s, q)) : SKINS;
+  const list = q
+    ? SKINS.filter(s => skinShopMatches(s, q)).sort((a, b) => (RARITY_RANK[a.rarity] === undefined ? 9 : RARITY_RANK[a.rarity]) - (RARITY_RANK[b.rarity] === undefined ? 9 : RARITY_RANK[b.rarity]) || a.tier - b.tier || (a.id < b.id ? -1 : 1))
+    : SKINS;
   const meta = document.getElementById("skinSearchMeta");
   if (meta) {
     const escQ = q.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     meta.innerHTML = q
-      ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
-      : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(1%)로 나옵니다.`;
+      ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(갓/시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
+      : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#b45309">👑 갓(GOD) ${SKINS.filter(s => s.rarity === "god").length}종</b>(상자 0.15%) · <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>(상자 0.85%)은 스킨 상자에서만 나옵니다.`;
   }
   wrap.innerHTML = list.length ? `<div class="skin-grid">${list.map(s => {
     const h = HEROES[s.tier - 1];
     const rm = RARITY_META[s.rarity] || RARITY_META.rare;
     const owned = !!state.ownedSkins[s.id];
     const eq = state.equippedSkins[s.tier] === s.id;
-    return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
+    return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
       <span class="rarity-pill ${rm.cls}">${rm.label}</span>
       <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
       <img src="${resolveAsset(s.img)}" alt="${s.name}">
@@ -2143,7 +2237,7 @@ function renderSkinShopGrid() {
       ${owned
         ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
         : s.boxOnly
-          ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (1%)</button>`
+          ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:${s.rarity==='god'?'linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6)':'linear-gradient(90deg,#ec4899,#a855f7)'};color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (${rm.rate}%)</button>`
           : `<div class="skin-buy-row">
                <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
                <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
@@ -2157,11 +2251,12 @@ function rollOneSkin() {
   if (!pool.length) return null;
   const r = Math.random() * 100;
   let rarity = "rare";
-  if (r < 1.0) rarity = "secret";
-  else if (r < 8.0) rarity = "myth";
-  else if (r < 32.0) rarity = "leg";
+  if (r < 0.15) rarity = "god";
+  else if (r < 1.0) rarity = "secret";
+  else if (r < 8.5) rarity = "myth";
+  else if (r < 32.5) rarity = "leg";
   // 보유 히어로 풀에 해당 등급 스킨이 없으면 보유 풀 안에서 다음 등급으로 자동 폴백!
-  for (const rar of (GACHA_FALLBACK[rarity] || ["rare", "leg", "myth", "secret"])) {
+  for (const rar of (GACHA_FALLBACK[rarity] || ["rare", "leg", "myth", "secret", "god"])) {
     const tierPool = pool.filter(x => x.rarity === rar);
     if (tierPool.length) return tierPool[Math.floor(Math.random() * tierPool.length)];
   }
@@ -2179,8 +2274,8 @@ function openSkinBox(count) {
   if (!state.equippedSkins) state.equippedSkins = {};
   state.gems -= cost;
   lastGachaResults = [];
-  const counts = { secret: 0, myth: 0, leg: 0, rare: 0 };
-  let gotSecret = false, refundSum = 0, newCount = 0;
+  const counts = { god: 0, secret: 0, myth: 0, leg: 0, rare: 0 };
+  let gotSecret = false, gotGod = false, refundSum = 0, newCount = 0;
   for (let i = 0; i < count; i++) {
     const sk = rollOneSkin();
     if (!sk) break;
@@ -2195,11 +2290,17 @@ function openSkinBox(count) {
       state.gems += rm.refund;
       refundSum += rm.refund;
     }
+    if (sk.rarity === "god") gotGod = true;
     if (sk.rarity === "secret") gotSecret = true;
     lastGachaResults.push({ skin: sk, isNew, refund: isNew ? 0 : rm.refund });
   }
-  lastGachaSummary = { count: lastGachaResults.length, cost, counts, refund: refundSum, newCount, gotSecret };
-  if (gotSecret) {
+  lastGachaSummary = { count: lastGachaResults.length, cost, counts, refund: refundSum, newCount, gotSecret, gotGod };
+  if (gotGod) {
+    playTone(1180, 0.55, "triangle", 0.14);
+    toast("👑✨ 갓(GOD) 스킨 당첨!! ✨👑");
+    flashArena("#f59e0b", 0.85);
+    setTimeout(() => flashArena("#ec4899", 0.55), 260);
+  } else if (gotSecret) {
     playTone(880, 0.4, "triangle", 0.12);
     toast("🎉 대박! 시크릿 스킨 당첨!!");
     flashArena("#ec4899", 0.65);
@@ -3896,7 +3997,10 @@ function openHeroProfileFromArena() {
 function openVillainProfileFromArena() {
   openVillainModal(getVillainForStage(state.stage).id);
 }
-function heroSkinsFor(tier) { return SKINS.filter(s => s.tier === tier); }
+function heroSkinsFor(tier) {
+  // 갓(GOD) skins always appear first, then 시크릿 → 신화 → 전설 → 희귀
+  return SKINS.filter(s => s.tier === tier).sort((a, b) => (RARITY_RANK[a.rarity] === undefined ? 9 : RARITY_RANK[a.rarity]) - (RARITY_RANK[b.rarity] === undefined ? 9 : RARITY_RANK[b.rarity]) || (a.id < b.id ? -1 : 1));
+}
 function refreshHeroModals(tier) {
   const pm = document.getElementById("profileModal");
   const pb = document.getElementById("profBody");
@@ -3943,7 +4047,7 @@ function openHeroModal(tier) {
       if (owned) {
         btn = `<button type="button" class="hs-state ${eq ? 'eq' : ''}" style="border:none;cursor:pointer" onclick="toggleEquipSkin('${s.id}', ${tier})">${eq ? '장착 해제' : '장착하기'}</button>`;
       } else if (s.boxOnly) {
-        btn = `<button type="button" class="hs-state" style="border:none;cursor:pointer;background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff" onclick="closeModal('profileModal'); openSkinShop('gacha')">상자에서 뽑기</button>`;
+        btn = `<button type="button" class="hs-state" style="border:none;cursor:pointer;background:${s.rarity==='god'?'linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)':'linear-gradient(135deg,#ec4899,#a855f7)'};color:#fff" onclick="closeModal('profileModal'); openSkinShop('gacha')">상자에서 뽑기 (${rm.rate}%)</button>`;
       } else {
         btn = `<div class="hs-buy">
           <button type="button" style="background:#dc2626" onclick="buySkin('${s.id}','gems',${tier})">루비 ${s.gemCost}</button>
