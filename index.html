@@ -3507,9 +3507,10 @@ function getStageMaxHp(st) {
   const boss = st % 5 === 0;
   const earlySteps = Math.min(st - 1, 25);
   const lateSteps = Math.max(0, st - 1 - 25);
-  const base = 60 * Math.pow(1.62, earlySteps) * Math.exp(0.4824 * lateSteps - 0.00205 * lateSteps * (lateSteps + 1));
+  const lateExp = Math.min(550, Math.log1p(lateSteps / 12) * 3.8 + lateSteps * 0.045);
+  const base = 60 * Math.pow(1.62, earlySteps) * Math.exp(lateExp);
   const bossMul = st <= 15 ? 1.7 : 1.7 + Math.min(3.3, (st - 15) * 0.075);
-  return Math.floor(base * (boss ? bossMul : 1));
+  return Math.max(1, Math.floor(base * (boss ? bossMul : 1)));
 }
 function isBurning() { return state && Date.now() < state.burningUntil; }
 function getDpsEstimate() {
