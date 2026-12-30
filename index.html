@@ -3055,7 +3055,8 @@ function getHeroDmg(tier) {
   if (tier <= 0) return 0;
   const h = HEROES[tier - 1];
   const hLv = state.heroLevels[tier] || 1;
-  return h.dmg * Math.pow(1.48, hLv - 1) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28) * (1 + getSkinBonus(tier)) * (1 + getCopyBonus(tier));
+  // Balanced linear +14%/Lv so higher tiers ALWAYS feel genuinely stronger than overleveled T1 heroes!
+  return h.dmg * (1 + (hLv - 1) * 0.14) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28) * (1 + getSkinBonus(tier)) * (1 + getCopyBonus(tier));
 }
 
 // ===== HERO COPIES (돌파) + LUCK % & HIDDEN TIER SYSTEM =====
