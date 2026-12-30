@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="마블 히어로 키우기">
+<link rel="apple-touch-icon" href="assets/h10.png">
+<title>마블 히어로 키우기</title>
+<script src="assets/atlas_map.js"></script>
+<style>
+/*
+  Design Exploration (off-the-phone objects):
+  1. Comic book ink rack & newsprint panels (warm cream/black halftone)
+  2. Brushed-titanium S.H.I.E.L.D. tactical command deck (cool slate/cyan)
+  3. Neon-lit midnight rooftop arena & holographic hero tokens (deep charcoal-indigo ground with vibrant crimson/gold/cyan energy)
+  Chosen: #3 — Deep midnight battleground (#0d111a) with bold comic-panel borders, richly illustrated SVG hero/villain portraits, full-arena canvas FX that explode dramatically as tiers climb, and glowing mythic auras.
+*/
+
+:root {
+  --bg: #0d111a;
+  --bg-2: #151c2c;
+  --panel: #182135;
+  --panel-hi: #202c46;
+  --line: #2d3d5e;
+  --line-bright: #4b6292;
+  --text: #f3f6ff;
+  --muted: #98a9cb;
+  --gold: #ffcc33;
+  --crimson: #ff3b5c;
+  --cyan: #2de2e6;
+  --green: #38e58d;
+  --purple: #b37bff;
+  --orange: #ff7b29;
+  --font-title: 'Black Han Sans', 'Do Hyeon', 'Pretendard', sans-serif;
+  --font-ui: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-num: 'Barlow Condensed', 'Pretendard', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(255,59,92,0.16), transparent 42%),
+    radial-gradient(circle at 80% 10%, rgba(45,226,230,0.12), transparent 38%),
+    radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 16px 16px;
+}
+
+button, input {
+  font-family: var(--font-ui);
+  color: var(--text);
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 540px;
+  margin: 0 auto;
+  position: relative;
+  background: rgba(13, 17, 26, 0.88);
+}
+
+@media (min-width: 760px) {
+  .app-shell {
+    max-width: 960px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+}
+
+/* ===== LOGIN OVERLAY ===== */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255,59,92,0.28), transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(179,123,255,0.22), transparent 42%),
+    #0b0f18;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 390px;
+  background: var(--panel);
+  border: 2px solid var(--line-bright);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+
+.login-title {
+  font-family: var(--font-title);
+  font-size: 32px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  margin: 0 0 6px;
+  background: linear-gradient(180deg, #fff6c9, #ffcc33 65%, #ff5a36);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-sub {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.login-tab {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-2);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.login-tab.active {
+  background: var(--crimson);
+  border-color: #ff6b84;
+}
+
+.field-group { margin-bottom: 12px; }
+.field-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.field-group input {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-bright);
+  background: var(--bg);
+  padding: 0 14px;
+  font-size: 15px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.field-group input:focus { border-color: var(--gold); }
+
+.btn-primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #ff3b5c, #ff7b29);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 19px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #8d1a2e;
+  transition: transform 0.08s;
+}
+
+.btn-primary:active { transform: translateY(3px); box-shadow: 0 3px 0 #8d1a2e; }
+.login-error { color: #ff8095; font-size: 12px; min-height: 18px; margin: 4px 0 8px; text-align: center; }
+.saved-accounts { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.saved-accounts-title { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.acct-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.acct-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line-bright);
+  background: var(--bg-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: linear-gradient(180deg, #1b253b, #141c2e);
+  border-bottom: 1.5px solid var(--line);
+  flex-shrink: 0;
+}
+
+.res-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.res-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 99px;
+  padding: 4px 9px; font-family: var(--font-num); font-weight: 700; font-size: 14px; white-space: nowrap;
+}
+.res-pill .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.icon-btn {
+  min-width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line-bright);
+  background: var(--panel-hi); font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; position: relative;
+}
+.icon-btn .badge-dot {
+  position: absolute; top: -3px; right: -3px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--crimson); border: 2px solid var(--panel);
+}
+
+/* ===== ARENA WITH EPIC FX CANVAS ===== */
+.arena {
+  position: relative;
+  padding: 8px 12px 10px;
+  background:
+    linear-gradient(180deg, rgba(9,13,26,0.45) 0%, rgba(12,10,24,0.28) 55%, rgba(9,13,26,0.82) 100%),
+    url("assets/arena_bg.png") center/cover no-repeat;
+  border-bottom: 2px solid rgba(168,85,247,0.45);
+  box-shadow: inset 0 -24px 36px rgba(0,0,0,0.65);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+#fxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.arena-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  opacity: 0;
+  background: #fff;
+  transition: opacity 0.14s ease-out;
+}
+
+.arena.shake-sm { animation: shakeSm 0.14s ease; }
+.arena.shake-md { animation: shakeMd 0.22s ease; }
+.arena.shake-lg { animation: shakeLg 0.34s ease; }
+
+@keyframes shakeSm { 0%,100%{transform:translate(0,0)} 30%{transform:translate(-3px,1px)} 70%{transform:translate(3px,-1px)} }
+@keyframes shakeMd { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-6px,3px)} 50%{transform:translate(6px,-3px)} 80%{transform:translate(-4px,2px)} }
+@keyframes shakeLg { 0%,100%{transform:translate(0,0)} 15%{transform:translate(-9px,5px)} 35%{transform:translate(9px,-5px)} 55%{transform:translate(-7px,-3px)} 75%{transform:translate(7px,4px)} }
+
+.stage-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 6px; position: relative; z-index: 5;
+}
+.stage-nav { display: flex; align-items: center; gap: 6px; }
+.stage-arrow {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-bright);
+  background: rgba(24,33,53,0.9); font-size: 14px; cursor: pointer;
+}
+.stage-arrow:disabled { opacity: 0.35; }
+.stage-label { font-family: var(--font-title); font-size: 17px; color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+.boss-tag {
+  background: linear-gradient(135deg, #ff3b5c, #ff9900);
+  color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; margin-left: 5px; vertical-align: middle;
+}
+
+.battle-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 8px; min-height: 205px; position: relative; z-index: 5; padding-top: 6px;
+}
+
+.hero-attacker {
+  width: 156px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px;
+  flex-shrink: 0; cursor: pointer; position: relative; z-index: 6;
+}
+.hero-full-wrap {
+  width: 150px; height: 178px; display: flex; align-items: flex-end; justify-content: center;
+  animation: heroBreath 2.8s ease-in-out infinite;
+  transform-origin: bottom center;
+  position: relative;
+}
+.hero-full-wrap img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.75)) drop-shadow(0 0 12px rgba(56,189,248,0.42));
+  pointer-events: none;
+}
+@keyframes heroBreath {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.02); }
+}
+/* ===== 5 RANDOMIZED ANIME ATTACK MOTIONS ===== */
+.hero-full-wrap img.atk-ghost {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  opacity: 0; animation: atkGhostTrail 0.36s ease-out forwards;
+  filter: drop-shadow(0 0 14px var(--atk-col, #7dd3fc)) brightness(1.6) saturate(1.3);
+}
+@keyframes atkGhostTrail {
+  0% { opacity: 0.78; transform: translateX(0) scale(1); }
+  55% { opacity: 0.45; transform: translateX(var(--ghost-x, 30px)) translateY(-4px) scale(1.06); }
+  100% { opacity: 0; transform: translateX(var(--ghost-x, 30px)) translateY(-6px) scale(1.1); }
+}
+.hero-attacker .atk-vortex {
+  position: absolute; left: 50%; top: 40%; width: 132px; height: 132px; margin: -66px 0 0 -30px;
+  border-radius: 50%; pointer-events: none; z-index: 7; opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0 38%, var(--atk-col, #7dd3fc) 54%, #ffffff 60%, var(--atk-col, #a855f7) 72%, transparent 86%);
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 40%, #000 66%, transparent 70%);
+  mask: radial-gradient(circle, transparent 36%, #000 40%, #000 66%, transparent 70%);
+  animation: atkVortexSpin 0.42s linear forwards;
+}
+@keyframes atkVortexSpin {
+  0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
+  28% { opacity: 0.95; }
+  70% { transform: rotate(520deg) scale(1.35); opacity: 0.85; }
+  100% { transform: rotate(720deg) scale(1.55); opacity: 0; }
+}
+.hero-attacker .atk-burst {
+  position: absolute; right: -18px; top: 44%; width: 70px; height: 70px; margin-top: -35px;
+  border-radius: 50%; pointer-events: none; z-index: 7; opacity: 0;
+  background: radial-gradient(circle, #ffffff 0%, var(--atk-col, #7dd3fc) 32%, transparent 70%);
+  animation: atkBurstPop 0.40s ease-out forwards;
+}
+@keyframes atkBurstPop {
+  0% { transform: scale(0.2) translateX(0); opacity: 0; }
+  42% { transform: scale(1.05) translateX(-12px); opacity: 0.95; }
+  68% { transform: scale(1.55) translateX(12px); opacity: 0.8; }
+  100% { transform: scale(2.1) translateX(30px); opacity: 0; }
+}
+.hero-attacker.atk-dash .hero-full-wrap { animation: atkDash 0.30s cubic-bezier(.22,1,.36,1); }
+@keyframes atkDash {
+  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+  28% { transform: translateX(-14px) translateY(4px) scale(0.96) rotate(-6deg); filter: brightness(1.2); }
+  55% { transform: translateX(62px) translateY(-12px) scale(1.16) rotate(8deg); filter: brightness(1.6) drop-shadow(0 0 22px #fff); }
+  72% { transform: translateX(50px) translateY(-8px) scale(1.1) rotate(4deg); filter: brightness(1.4); }
+}
+.hero-attacker.atk-leap .hero-full-wrap { animation: atkLeap 0.44s cubic-bezier(.3,.9,.4,1); }
+@keyframes atkLeap {
+  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+  22% { transform: translate(-8px, -58px) scale(0.98) rotate(-14deg); filter: brightness(1.2); }
+  42% { transform: translate(30px, -70px) scale(1.12) rotate(10deg); filter: brightness(1.45) drop-shadow(0 0 18px #fff); }
+  60% { transform: translate(58px, 14px) scale(1.26) rotate(12deg); filter: brightness(1.7) drop-shadow(0 0 26px #fff); }
+  78% { transform: translate(46px, 4px) scale(1.1) rotate(6deg); filter: brightness(1.35); }
+}
+.hero-attacker.atk-blink .hero-full-wrap { animation: atkBlnk 0.36s ease-out; }
+@keyframes atkBlnk {
+  0%, 100% { opacity: 1; transform: translateX(0) scale(1); filter: brightness(1); }
+  15% { opacity: 0.15; transform: translateX(20px) scale(0.94); filter: brightness(1.3); }
+  30% { opacity: 1; transform: translateX(46px) scale(1.12) rotate(5deg); filter: brightness(1.6) drop-shadow(0 0 20px #fff); }
+  45% { opacity: 0.25; transform: translateX(8px) scale(1); filter: brightness(1.2); }
+  60% { opacity: 1; transform: translateX(58px) scale(1.18) rotate(-6deg); filter: brightness(1.8) drop-shadow(0 0 26px #fff); }
+  80% { opacity: 0.9; transform: translateX(30px) scale(1.05) rotate(2deg); filter: brightness(1.3); }
+}
+.hero-attacker.atk-hover .hero-full-wrap { animation: atkHover 0.42s ease-out; }
+@keyframes atkHover {
+  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+  25% { transform: translateY(-26px) scale(1.08) rotate(0deg); filter: brightness(1.25) drop-shadow(0 0 18px #7dd3fc); }
+  50% { transform: translate(-16px, -18px) scale(1.04) rotate(-4deg); filter: brightness(1.4) drop-shadow(0 0 22px #fff); }
+  68% { transform: translate(14px, -10px) scale(1.14) rotate(4deg); filter: brightness(1.6) drop-shadow(0 0 26px #fff); }
+  84% { transform: translate(8px, -4px) scale(1.06) rotate(0deg); filter: brightness(1.3); }
+}
+.hero-attacker.atk-spin .hero-full-wrap { animation: atkSpin 0.40s cubic-bezier(.3,.7,.3,1); transform-origin: center 60%; }
+@keyframes atkSpin {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+  25% { transform: translateX(14px) rotate(-130deg) scale(1.06); filter: brightness(1.25); }
+  55% { transform: translateX(54px) rotate(-330deg) scale(1.18); filter: brightness(1.6) drop-shadow(0 0 24px #fff); }
+  75% { transform: translateX(44px) rotate(-385deg) scale(1.08); filter: brightness(1.35); }
+  100% { transform: translate(0, 0) rotate(-360deg) scale(1); filter: brightness(1); }
+}
+
+.hero-hud-row {
+  display: flex; align-items: center; gap: 5px; margin-top: 1px; z-index: 8;
+}
+.hero-attacker .atk-name {
+  font-size: 11.5px; color: var(--cyan); font-weight: 800; text-align: center;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.95); white-space: nowrap;
+}
+.swap-chip {
+  font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border: 1px solid rgba(255,255,255,0.45); color: #fff; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.swap-chip:active { transform: scale(0.92); }
+.hero-attacker .atk-tier-badge {
+  font-size: 10px; color: var(--gold); font-weight: 800; opacity: 0.95;
+  text-shadow: 0 1px 4px #000;
+}
+.selector-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  max-height: 55vh; overflow-y: auto; padding: 4px 2px;
+}
+.sel-card {
+  background: var(--bg-2); border: 1.5px solid var(--line-bright); border-radius: 12px;
+  padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer; position: relative; transition: transform 0.08s;
+}
+.sel-card:active { transform: scale(0.94); }
+.sel-card.active-sel { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,204,51,0.45); }
+.sel-card.has-art { background: linear-gradient(180deg, #161f33, #0b101d); }
+.sel-badge {
+  position: absolute; top: 3px; left: 3px; font-size: 9px; font-weight: 900;
+  padding: 1px 4px; border-radius: 5px; background: rgba(0,0,0,0.72); color: var(--gold);
+}
+.sel-art-badge {
+  position: absolute; top: 3px; right: 3px; font-size: 8px; font-weight: 900;
+  padding: 1px 4px; border-radius: 5px; background: #ff3b5c; color: #fff;
+}
+.hero-img-thumb {
+  border-radius: 12px; object-fit: contain; object-position: center bottom;
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.18), rgba(16,24,48,0.85) 75%);
+  display: block; padding: 2px;
+}
+
+.villain-box {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; cursor: pointer;
+}
+.villain-avatar {
+  width: 82px; height: 82px; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.08s, filter 0.08s;
+}
+.villain-avatar.hit { filter: brightness(2.0) drop-shadow(0 0 18px #fff); }
+.villain-avatar.hit-head { transform: translateY(8px) scale(0.88) rotate(3deg); }
+.villain-avatar.hit-chest { transform: translateX(-8px) scale(0.84) rotate(-8deg); }
+.villain-avatar.hit-left { transform: translateX(9px) scale(0.86) rotate(11deg); }
+.villain-avatar.hit-right { transform: translateX(-9px) scale(0.86) rotate(-11deg); }
+.villain-avatar.hit-low { transform: translateY(-7px) scale(0.88) rotate(-4deg); }
+.villain-name-row {
+  display: flex; align-items: center; gap: 5px; margin-top: 2px;
+}
+.villain-name { font-size: 13px; font-weight: 800; text-shadow: 0 1px 4px #000; }
+.info-chip {
+  font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #dce7ff; cursor: pointer;
+}
+
+.hp-wrap {
+  width: 100%; max-width: 240px; height: 17px; background: #090c14;
+  border: 1.5px solid #59365d; border-radius: 99px; overflow: hidden; position: relative; margin-top: 4px;
+}
+.hp-fill { height: 100%; background: linear-gradient(90deg, #ff3b5c, #ff8f3a, #ffcc33); transition: width 0.12s linear; }
+.hp-text {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-num); font-size: 11px; font-weight: 800; text-shadow: 0 1px 2px #000;
+}
+
+.skill-banner {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  padding: 3px 12px; border-radius: 99px; font-family: var(--font-title); font-size: 15px;
+  letter-spacing: 0.5px; pointer-events: none; z-index: 26; color: #fff;
+  background: linear-gradient(135deg, rgba(255,59,92,0.92), rgba(147,51,234,0.92));
+  box-shadow: 0 0 18px rgba(255,204,51,0.55);
+  animation: bannerPop 0.72s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes bannerPop {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+  80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+}
+
+.dmg-float {
+  position: absolute; font-family: var(--font-num); font-weight: 900; font-size: 19px;
+  pointer-events: none; z-index: 25; text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+  animation: floatUp 0.68s ease-out forwards;
+  white-space: nowrap;
+}
+.dmg-float.crit { font-size: 25px; color: var(--gold); }
+.dmg-float.skill { font-size: 22px; color: var(--cyan); }
+.dmg-float.mythic { font-size: 28px; color: #fff4b8; text-shadow: 0 0 12px #ffcc33, 0 2px 6px #000; }
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(0.86); }
+}
+
+.arena-controls { display: flex; gap: 6px; margin-top: 6px; position: relative; z-index: 5; }
+.mini-toggle {
+  min-height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line-bright);
+  background: rgba(24,33,53,0.92); font-size: 12px; font-weight: 700; cursor: pointer;
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.mini-toggle.on { background: rgba(56,229,141,0.2); border-color: var(--green); color: var(--green); }
+.mini-toggle.burning {
+  background: rgba(255,123,41,0.3); border-color: var(--orange); color: #ffd3a8;
+  animation: pulseBurn 0.7s infinite alternate;
+}
+@keyframes pulseBurn { from{box-shadow:0 0 0 rgba(255,123,41,0.1)} to{box-shadow:0 0 16px rgba(255,123,41,0.65)} }
+
+/* ===== SCROLLABLE TAB VIEWS (SMOOTH iOS TOUCH SCROLL!) ===== */
+.tab-view {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 10px 10px 36px; display: none;
+}
+.tab-view.active { display: block; }
+
+/* ===== EPIC 8-SECOND ANIME ULTIMATE CUTSCENE (NO CHEESY TEXT!) ===== */
+.cutin-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 95;
+  display: none; align-items: center; justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, rgba(255,255,255,0.16), rgba(8,12,26,0.94) 68%, #02040a 100%);
+}
+.cutin-overlay.play {
+  display: flex; pointer-events: auto;
+  animation: cutinStage 8s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes cutinStage {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.cutin-rays {
+  position: absolute; width: 170vmax; height: 170vmax; z-index: 1; opacity: 0.36;
+  background: repeating-conic-gradient(from 0deg, var(--cutin-acc, #38bdf8) 0deg 8deg, transparent 8deg 24deg);
+  animation: cutinSpin 9s linear infinite;
+}
+.cutin-mandala {
+  position: absolute; width: 340px; height: 340px; z-index: 2; border-radius: 50%;
+  border: 4px dashed var(--cutin-acc, #fde047);
+  box-shadow: 0 0 65px var(--cutin-acc, #fde047), inset 0 0 50px var(--cutin-acc, #fde047);
+  animation: cutinMandala 8s ease-in-out forwards;
+}
+.cutin-mandala::before {
+  content: ""; position: absolute; inset: 26px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.8);
+}
+@keyframes cutinSpin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes cutinMandala {
+  0% { transform: scale(0.15) rotate(0deg); opacity: 0; }
+  18% { transform: scale(1.05) rotate(90deg); opacity: 1; }
+  68% { transform: scale(1.22) rotate(240deg); opacity: 1; }
+  84% { transform: scale(2.8) rotate(320deg); opacity: 0.6; }
+  100% { transform: scale(4.2) rotate(360deg); opacity: 0; }
+}
+.cutin-band {
+  position: absolute; width: 150%; height: 165px; z-index: 3;
+  transform: rotate(-9deg);
+  background: linear-gradient(90deg, transparent, var(--cutin-acc, #38bdf8), rgba(255,255,255,0.8), var(--cutin-acc, #38bdf8), transparent);
+  box-shadow: 0 0 70px var(--cutin-acc, #38bdf8);
+  opacity: 0.85;
+  animation: cutinBandPulse 8s ease-in-out forwards;
+}
+@keyframes cutinBandPulse {
+  0% { transform: rotate(-9deg) scaleY(0); opacity: 0; }
+  15% { transform: rotate(-9deg) scaleY(1); opacity: 0.85; }
+  74% { transform: rotate(-9deg) scaleY(1.2); opacity: 0.9; }
+  86% { transform: rotate(-9deg) scaleY(3.2); opacity: 1; }
+  100% { transform: rotate(-9deg) scaleY(0); opacity: 0; }
+}
+.cutin-hero {
+  position: relative; z-index: 10;
+  height: 70vh; max-height: 540px; width: auto; max-width: 90vw; object-fit: contain;
+  filter: drop-shadow(0 0 38px var(--cutin-acc, #38bdf8)) drop-shadow(0 0 18px #fff);
+  animation: cutinHeroChoreo 8s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes cutinHeroChoreo {
+  0% { transform: translateY(120px) scale(0.55); opacity: 0; filter: brightness(0.4); }
+  16% { transform: translateY(0px) scale(1.0); opacity: 1; filter: brightness(1.08) drop-shadow(0 0 30px var(--cutin-acc, #38bdf8)); }
+  42% { transform: translateX(-14px) scale(1.08); opacity: 1; }
+  66% { transform: translateY(-10px) scale(1.24); opacity: 1; filter: brightness(1.25) drop-shadow(0 0 55px #fff) drop-shadow(0 0 35px var(--cutin-acc, #38bdf8)); }
+  80% { transform: translateX(0) scale(1.38); opacity: 1; filter: brightness(1.7) drop-shadow(0 0 80px #fff); }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.cutin-whiteout {
+  position: absolute; inset: 0; z-index: 15; background: #fff; opacity: 0; pointer-events: none;
+  animation: cutinWhite 8s ease-out forwards;
+}
+@keyframes cutinWhite {
+  0%, 73% { opacity: 0; }
+  81% { opacity: 0.96; }
+  90% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+.cutin-skip {
+  position: absolute; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 20;
+  padding: 7px 14px; border-radius: 99px;
+  background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.45);
+  color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; backdrop-filter: blur(6px);
+}
+
+/* ===== BRIGHT GALLERY SKIN SHOP ===== */
+#skinShopModal .modal-card {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%) !important;
+  color: #0f172a !important;
+  border: 2px solid #cbd5e1 !important;
+  box-shadow: 0 24px 60px rgba(15,23,42,0.42) !important;
+}
+#skinShopModal .modal-title { color: #1e293b !important; }
+#skinShopModal .close-btn { background: #e2e8f0 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+.skin-shop-cta {
+  background: linear-gradient(135deg, #ec4899, #f59e0b) !important;
+  color: #fff !important;
+  border: 1.5px solid #fef08a !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6) !important;
+}
+.skin-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.skin-tab {
+  flex: 1; min-height: 36px; border-radius: 11px; border: 1.5px solid #cbd5e1;
+  background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+.skin-tab.active {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border-color: transparent;
+}
+.rarity-pill {
+  font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #fff; letter-spacing: 0.3px;
+}
+.rar-rare { background: #2563eb; }
+.rar-leg { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.rar-myth { background: linear-gradient(135deg, #9333ea, #e11d48); }
+.rar-secret {
+  background: linear-gradient(90deg, #ff2e88, #facc15, #22d3ee, #a855f7, #ff2e88);
+  background-size: 300% 100%;
+  animation: holoShift 2.2s linear infinite;
+  color: #0f172a;
+}
+@keyframes holoShift { from{background-position:0% 0%} to{background-position:300% 0%} }
+.skin-card.secret-card {
+  background: linear-gradient(135deg, #fff1f2, #fef9c3, #e0f2fe, #f3e8ff);
+  border: 2.5px solid #ec4899;
+  box-shadow: 0 0 20px rgba(236,72,153,0.42), 0 0 10px rgba(56,189,248,0.35);
+}
+.gacha-panel {
+  background: linear-gradient(180deg, #ffffff, #fdf2f8);
+  border: 1.5px solid #f9a8d4; border-radius: 16px; padding: 12px; text-align: center;
+  color: #0f172a;
+}
+.gacha-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+.gacha-btn-row button {
+  flex: 1; min-height: 44px; border-radius: 12px; border: none; color: #fff;
+  font-size: 13px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236,72,153,0.32);
+}
+.gacha-rates {
+  display: flex; justify-content: space-around; margin-top: 9px; font-size: 10px; font-weight: 800; color: #475569;
+  background: #f1f5f9; border-radius: 10px; padding: 6px;
+}
+.gacha-results {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
+  max-height: 40vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.skin-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 3px;
+}
+.skin-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1.5px solid #cbd5e1; border-radius: 16px;
+  padding: 9px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  position: relative; color: #0f172a;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+}
+.skin-card.equipped { border: 2px solid #f59e0b; box-shadow: 0 0 18px rgba(245,158,11,0.38); }
+.skin-card img { width: 100%; height: 148px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(15,23,42,0.22)); }
+.skin-bonus { font-size: 10px; font-weight: 800; color: #d97706; }
+.skin-buy-row { display: flex; gap: 5px; width: 100%; }
+.skin-buy-row button {
+  flex: 1; min-height: 34px; border-radius: 10px; border: none;
+  font-size: 10.5px; font-weight: 800; cursor: pointer; padding: 0 4px;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.16);
+}
+.ult-btn {
+  background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7) !important;
+  color: #fff !important;
+  border: 1.5px solid #fef08a !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 14px rgba(250,204,21,0.65);
+  animation: ultPulse 1.25s ease-in-out infinite alternate;
+}
+.ult-btn.cooling {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+@keyframes ultPulse { from{transform:scale(1);box-shadow:0 0 8px rgba(250,204,21,0.45)} to{transform:scale(1.04);box-shadow:0 0 22px rgba(250,204,21,0.95)} }
+.villain-avatar img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85));
+  pointer-events: none;
+  transition: transform 0.12s;
+}
+
+/* ===== MERGE BOARD ===== */
+.spawn-bar-wrap { margin-bottom: 8px; }
+.spawn-row { display: flex; gap: 8px; align-items: stretch; }
+.spawn-btn {
+  flex: 2; min-height: 50px; border-radius: 14px; border: none;
+  background: linear-gradient(135deg, #2563eb, #06b6d4); font-family: var(--font-title); font-size: 17px;
+  cursor: pointer; box-shadow: 0 4px 0 #113469; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; position: relative; overflow: hidden;
+}
+.spawn-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #113469; }
+.spawn-btn .sub { font-family: var(--font-ui); font-size: 11px; opacity: 0.9; }
+.spawn-prog { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--gold); transition: width 0.1s linear; }
+
+.magnet-btn {
+  flex: 1; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line-bright);
+  background: var(--panel-hi); font-weight: 800; font-size: 13px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.magnet-btn.on { border-color: var(--purple); background: rgba(179,123,255,0.22); color: #e4d2ff; }
+
+.merge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.slot {
+  aspect-ratio: 1 / 1.06; background: rgba(24,33,53,0.9); border: 1.5px solid var(--line);
+  border-radius: 14px; position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; cursor: pointer;
+  transition: transform 0.1s, border-color 0.1s, background 0.1s; touch-action: none; overflow: hidden;
+}
+.slot.selected { border-color: var(--gold); background: rgba(255,204,51,0.16); transform: scale(1.04); box-shadow: 0 0 14px rgba(255,204,51,0.4); }
+.slot.match-hint { border-color: var(--green); animation: hintPulse 0.9s infinite alternate; }
+@keyframes hintPulse { from{box-shadow:inset 0 0 0 rgba(56,229,141,0.1)} to{box-shadow:inset 0 0 12px rgba(56,229,141,0.45)} }
+.slot.pop { animation: mergePop 0.3s ease-out; }
+@keyframes mergePop { 0%{transform:scale(0.72)} 60%{transform:scale(1.18)} 100%{transform:scale(1)} }
+.slot.locked { opacity: 0.35; background: #0f1420; border-style: dashed; cursor: default; }
+
+.slot.aura-high { border-color: #fb923c; background: radial-gradient(circle, rgba(251,146,60,0.18), rgba(24,33,53,0.92)); }
+.slot.aura-cosmic { border-color: #c084fc; background: radial-gradient(circle, rgba(192,132,252,0.22), rgba(24,33,53,0.94)); box-shadow: 0 0 10px rgba(192,132,252,0.3); }
+.slot.aura-mythic {
+  border-color: #fde047;
+  background: radial-gradient(circle, rgba(253,224,71,0.28), rgba(76,29,149,0.8));
+  box-shadow: 0 0 16px rgba(253,224,71,0.45);
+}
+
+.slot-tier {
+  position: absolute; top: 3px; left: 4px; font-family: var(--font-num); font-size: 10px;
+  font-weight: 800; padding: 1px 4px; border-radius: 5px; background: rgba(0,0,0,0.65); color: var(--gold); z-index: 2;
+}
+.slot-lv { position: absolute; top: 3px; right: 4px; font-family: var(--font-num); font-size: 10px; font-weight: 700; color: #cfe0ff; z-index: 2; }
+.slot-name {
+  font-size: 10.5px; font-weight: 800; text-align: center; margin-top: 2px; line-height: 1.1;
+  padding: 0 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 2;
+}
+.drag-ghost { position: fixed; width: 76px; height: 76px; pointer-events: none; z-index: 999; transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 8px 14px rgba(0,0,0,0.7)); }
+.board-tip { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
+
+/* ===== LISTS & CODEX ===== */
+.sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-shrink: 0; }
+.sub-tab { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; font-weight: 700; cursor: pointer; }
+.sub-tab.active { background: var(--cyan); color: #08121f; border-color: var(--cyan); }
+.card-list { display: flex; flex-direction: column; gap: 8px; }
+.item-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px;
+}
+.item-card.tappable { cursor: pointer; }
+.item-card.tappable:active { transform: scale(0.99); }
+.item-info { min-width: 0; flex: 1; }
+.item-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.item-lv { font-family: var(--font-num); font-size: 12px; color: var(--gold); background: rgba(255,204,51,0.14); padding: 1px 6px; border-radius: 6px; }
+.item-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.buy-btn {
+  min-width: 84px; min-height: 44px; border-radius: 11px; border: none;
+  background: linear-gradient(135deg, #ffcc33, #ff9900); color: #1c1300;
+  font-weight: 900; font-size: 12px; cursor: pointer; padding: 4px 10px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.buy-btn.gem { background: linear-gradient(135deg, #ff3b5c, #d926a9); color: #fff; }
+.buy-btn.shard { background: linear-gradient(135deg, #2de2e6, #2563eb); color: #fff; }
+.buy-btn:disabled { background: #28334a; color: #7282a3; cursor: default; }
+
+.codex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.codex-card {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 9px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.08s;
+}
+.codex-card:active { transform: scale(0.97); }
+.codex-card.locked { opacity: 0.42; filter: grayscale(1); }
+.codex-card.special { border-color: var(--crimson); }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  display: grid; grid-template-columns: repeat(5, 1fr); background: #121929;
+  border-top: 1.5px solid var(--line); padding: 6px 4px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom)); flex-shrink: 0;
+}
+.nav-btn {
+  min-height: 48px; border: none; background: transparent; color: var(--muted);
+  font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px; cursor: pointer; border-radius: 10px; position: relative;
+}
+.nav-btn.active { color: var(--gold); background: rgba(255,204,51,0.1); }
+.nav-btn .dot-alert { position: absolute; top: 6px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); }
+
+/* ===== MODALS & CHARACTER PROFILE ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 900; background: rgba(5,8,15,0.8);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-box {
+  width: 100%; max-width: 400px; max-height: 86dvh; overflow-y: auto;
+  background: var(--panel); border: 2px solid var(--line-bright); border-radius: 20px; padding: 18px;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.modal-title { font-family: var(--font-title); font-size: 22px; color: var(--gold); margin: 0; }
+.close-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line-bright); background: var(--bg-2); font-size: 16px; cursor: pointer; }
+
+.profile-stage {
+  display: flex; flex-direction: column; align-items: center; padding: 14px;
+  border-radius: 16px; margin-bottom: 12px;
+  background: radial-gradient(circle at 50% 40%, rgba(255,204,51,0.22), rgba(13,17,26,0.92));
+  border: 1.5px solid var(--line-bright);
+}
+.profile-tier-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 99px;
+  background: rgba(255,204,51,0.18); color: var(--gold); margin-bottom: 8px;
+}
+.profile-lore { font-size: 13px; color: #dbe6ff; text-align: center; line-height: 1.45; margin-top: 8px; }
+.profile-fx-tag {
+  margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--cyan);
+  background: rgba(45,226,230,0.12); border: 1px solid rgba(45,226,230,0.35);
+  border-radius: 99px; padding: 4px 12px;
+}
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.stat-box { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.stat-box .lbl { font-size: 11px; color: var(--muted); }
+.stat-box .val { font-family: var(--font-num); font-size: 17px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+.checkin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.checkin-day { background: var(--bg-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 11px; }
+.checkin-day.day7 { grid-column: span 2; background: linear-gradient(135deg, rgba(255,204,51,0.18), rgba(255,59,92,0.18)); }
+.checkin-day.claimed { opacity: 0.5; border-color: var(--green); }
+.checkin-day.today { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,204,51,0.35); }
+.checkin-day strong { display: block; font-size: 13px; margin-bottom: 4px; color: var(--gold); }
+
+.toast {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+  background: rgba(16,22,39,0.96); border: 1.5px solid var(--gold); color: #fff;
+  padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  z-index: 1200; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45); white-space: nowrap;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1 class="login-title">마블 히어로 키우기</h1>
+    <p class="login-sub">같은 히어로 2명 합쳐서 T45 센트리까지!</p>
+    <div class="login-tabs">
+      <button type="button" class="login-tab active" id="tabLoginBtn" onclick="setAuthMode('login')">로그인</button>
+      <button type="button" class="login-tab" id="tabSignupBtn" onclick="setAuthMode('signup')">새 계정 만들기</button>
+    </div>
+    <div class="field-group">
+      <label for="authNick">히어로 닉네임</label>
+      <input id="authNick" type="text" maxlength="16" placeholder="예: 주성, 어벤져스캡틴" autocomplete="username">
+    </div>
+    <div class="field-group">
+      <label for="authPin">비밀번호 / PIN (4자리 이상)</label>
+      <input id="authPin" type="password" maxlength="16" placeholder="비밀번호 입력" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="authError"></div>
+    <button type="button" class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">출격하기</button>
+    <div class="saved-accounts hidden" id="savedAccountsBox">
+      <div class="saved-accounts-title">저장된 계정 빠르게 선택</div>
+      <div class="acct-chip-list" id="savedAcctList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN GAME SHELL ===== -->
+<div id="appShell" class="app-shell hidden">
+  <header class="topbar">
+    <div class="res-row">
+      <div class="res-pill"><span class="dot" style="background:var(--gold)"></span><span id="uiGold">0</span></div>
+      <div class="res-pill"><span class="dot" style="background:var(--crimson)"></span><span id="uiGems">0</span></div>
+      <div class="res-pill"><span class="dot" style="background:var(--cyan)"></span><span id="uiShards">0</span></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn skin-shop-cta" onclick="openSkinShop('shop')">스킨·뽑기</button>
+      <button type="button" class="icon-btn" onclick="openCheckin()">출석<span id="checkinDot" class="badge-dot hidden"></span></button>
+      <button type="button" class="icon-btn" onclick="toggleSound()" id="soundBtn">음 ON</button>
+      <button type="button" class="icon-btn" onclick="openAccountModal()" id="acctBtn">내 정보</button>
+    </div>
+  </header>
+
+  <audio id="bgmAudio" src="assets/bgm.mp3" loop preload="auto"></audio>
+  <div id="cutinOverlay" class="cutin-overlay">
+    <div class="cutin-rays"></div>
+    <div class="cutin-mandala"></div>
+    <div class="cutin-band" id="cutinBand"></div>
+    <img id="cutinImg" class="cutin-hero" src="" alt="">
+    <div class="cutin-whiteout"></div>
+    <button type="button" class="cutin-skip" onclick="skipCutin()">건너뛰기 ▸</button>
+  </div>
+  <section class="arena" id="arena">
+    <canvas id="fxCanvas"></canvas>
+    <div id="arenaFlash" class="arena-flash"></div>
+    <div class="stage-bar">
+      <div class="stage-nav">
+        <button type="button" class="stage-arrow" id="prevStageBtn" onclick="changeStage(-1)">◀</button>
+        <div class="stage-label" id="uiStage">1층</div>
+        <button type="button" class="stage-arrow" id="nextStageBtn" onclick="changeStage(1)">▶</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted)" id="uiDps">DPS 0</div>
+    </div>
+    <div class="battle-row" id="battleRow">
+      <div class="hero-attacker" id="attackerBox" onclick="openHeroProfileFromArena()">
+        <div class="hero-full-wrap" id="attackerSvg"></div>
+        <div class="hero-hud-row">
+          <div class="atk-name" id="attackerName">대기중</div>
+          <button type="button" class="swap-chip" onclick="event.stopPropagation(); openHeroSelectModal()">교체</button>
+        </div>
+        <div class="atk-tier-badge" id="attackerTier"></div>
+      </div>
+      <div class="villain-box" id="villainBox" onclick="manualAttack()">
+        <div class="villain-avatar" id="villainSvg"></div>
+        <div class="villain-name-row">
+          <div class="villain-name" id="villainName">킹핀</div>
+          <span class="info-chip" onclick="event.stopPropagation(); openVillainProfileFromArena()">정보</span>
+        </div>
+        <div class="hp-wrap">
+          <div class="hp-fill" id="hpFill" style="width:100%"></div>
+          <div class="hp-text" id="hpText">100 / 100</div>
+        </div>
+      </div>
+    </div>
+    <div class="arena-controls">
+      <button type="button" class="mini-toggle ult-btn" id="ultBtn" onclick="castUltimateSkill()">필살기</button>
+      <button type="button" class="mini-toggle on" id="autoAtkBtn" onclick="toggleAutoAttack()">자동전투 ON</button>
+      <button type="button" class="mini-toggle" id="burnBtn" onclick="activateBurning()">버닝 (루비 15)</button>
+      <button type="button" class="mini-toggle" id="repeatBtn" onclick="toggleRepeat()">구간반복 OFF</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: MERGE BOARD -->
+  <main class="tab-view active" id="tab-board">
+    <div class="spawn-bar-wrap">
+      <div class="spawn-row">
+        <button type="button" class="spawn-btn" onclick="trySpawnHero(true)">
+          <span id="spawnBtnLabel">히어로 소환</span>
+          <span class="sub" id="spawnBtnSub">0 / 12 · 자동 소환 중</span>
+          <span class="spawn-prog" id="spawnProg" style="width:0%"></span>
+        </button>
+        <button type="button" class="magnet-btn" id="magnetBtn" onclick="toggleMagnet()">
+          <span>자석 OFF</span>
+          <span style="font-size:10px;opacity:0.8">자동 합치기</span>
+        </button>
+      </div>
+    </div>
+    <div class="merge-grid" id="mergeGrid"></div>
+    <div class="board-tip">히어로를 드래그/탭해 합치세요 · 전장 왼쪽 히어로/오른쪽 빌런 [정보]를 누르면 상세 일러스트 창이 열려요!</div>
+  </main>
+
+  <!-- TAB 2: UPGRADES -->
+  <main class="tab-view" id="tab-upgrade">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" onclick="setUpgSub('combat', this)">전투 강화</button>
+      <button type="button" class="sub-tab" onclick="setUpgSub('craft', this)">제작/합성</button>
+      <button type="button" class="sub-tab" onclick="setUpgSub('hero', this)">히어로 레벨</button>
+    </div>
+    <div class="card-list" id="upgradeList"></div>
+  </main>
+
+  <!-- TAB 3: SKILLS -->
+  <main class="tab-view" id="tab-skill">
+    <div class="card-list" id="skillList"></div>
+  </main>
+
+  <!-- TAB 4: QUESTS -->
+  <main class="tab-view" id="tab-quest">
+    <div class="card-list" id="questList"></div>
+  </main>
+
+  <!-- TAB 5: CODEX -->
+  <main class="tab-view" id="tab-codex">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (45)</button>
+      <button type="button" class="sub-tab" onclick="setCodexSub('villains', this)">빌런 도감 (14)</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" onclick="switchTab('board', this)"><span>보드</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('upgrade', this)"><span>강화</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('skill', this)"><span>스킬</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('quest', this)"><span>보상</span><span id="questDot" class="dot-alert hidden"></span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('codex', this)"><span>도감</span></button>
+  </nav>
+</div>
+
+<!-- ===== CHARACTER PROFILE MODAL ===== -->
+<div id="profileModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('profileModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title" id="profTitle">캐릭터 정보</h2>
+      <button type="button" class="close-btn" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <div id="profBody"></div>
+  </div>
+</div>
+
+<!-- ===== CHECK-IN MODAL ===== -->
+<div id="checkinModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('checkinModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title">7일 접속 보너스</h2>
+      <button type="button" class="close-btn" onclick="closeModal('checkinModal')">✕</button>
+    </div>
+    <div id="checkinStreak" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
+    <div class="checkin-grid" id="checkinGrid"></div>
+    <button type="button" class="btn-primary" id="claimCheckinBtn" onclick="claimCheckin()">오늘 보상 받기</button>
+  </div>
+</div>
+
+<!-- ===== ACCOUNT MODAL ===== -->
+<div id="accountModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('accountModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title">계정 정보</h2>
+      <button type="button" class="close-btn" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <div class="item-card" style="margin-bottom:10px">
+      <div class="item-info">
+        <div class="item-title" id="acctModalNick">-</div>
+        <div class="item-desc" id="acctModalStats">-</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="buy-btn" style="flex:1; background:var(--panel-hi); color:#fff; border:1px solid var(--line-bright)" onclick="manualSave()">지금 저장</button>
+      <button type="button" class="buy-btn gem" style="flex:1" onclick="logout()">로그아웃</button>
+    </div>
+    <p style="font-size:11px; color:var(--muted); margin:12px 0 0; line-height:1.45;">
+      진행상황·골드·루비·출석 기록은 현재 미니앱에 자동 저장됩니다. 나중에 Supabase·Render와 연결하면 온라인 계정과 랭킹으로도 확장할 수 있어요.
+    </p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ===== GAME DATA =====
+const HEROES = [
+  { t: 1, name: "블랙 위도우", grade: "스트리트", fx: "위도우 바이트 연사", color: "#2b2f3c", acc: "#ff3b5c", dmg: 12, lore: "레드룸 최정예 스파이 요원. 화려한 전기 스팅어 연타로 전장을 시작해요." },
+  { t: 2, name: "호크아이", grade: "스트리트", fx: "트릭 화살 저격", color: "#3b2c63", acc: "#c084fc", dmg: 22, lore: "백발백중의 명사수. 폭약 화살로 빌런의 빈틈을 노립니다." },
+  { t: 3, name: "데어데블", grade: "스트리트", fx: "빌리 클럽 투척", color: "#7f1d1d", acc: "#fb7185", dmg: 40, lore: "헬스 키친의 수호자. 초감각으로 어둠 속에서도 정확히 타격합니다." },
+  { t: 4, name: "퍼니셔", grade: "스트리트", fx: "중화기 화망", color: "#1e293b", acc: "#f8fafc", dmg: 74, lore: "자비 없는 중화기 스페셜리스트. 인간 최강급 화력을 퍼붓습니다." },
+  { t: 5, name: "로켓 라쿤", grade: "가디언즈", fx: "플라즈마 캐논 난사", color: "#9a3412", acc: "#fb923c", dmg: 135, lore: "작은 체구에 거대한 중화기를 들고 전장을 쓸어버리는 천재 거너!" },
+  { t: 6, name: "앤트맨", grade: "어벤져스", fx: "핌 입자 거대화 강타", color: "#991b1b", acc: "#ef4444", dmg: 250, lore: "개미만큼 작아졌다가 빌딩만큼 커지며 전장을 뒤흔드는 히어로." },
+  { t: 7, name: "문나이트", grade: "스트리트", fx: "크레센트 다트 폭풍", color: "#334155", acc: "#e2e8f0", dmg: 460, lore: "달의 신 콘슈의 기사. 은빛 초승달 표창으로 어둠을 찢습니다." },
+  { t: 8, name: "윈터 솔저", grade: "어벤져스", fx: "비브라늄 암 강타", color: "#1e293b", acc: "#60a5fa", dmg: 850, special: true, lore: "강철 왼팔과 냉철한 사격술을 지닌 전설의 암살자이자 수호자." },
+  { t: 9, name: "스타로드", grade: "가디언즈", fx: "엘리멘트 건 듀얼샷", color: "#7f1d1d", acc: "#fbbf24", dmg: 1550, lore: "우주를 누비는 무법자 캡틴! 번개와 화염 탄환을 동시에 난사해요." },
+  { t: 10, name: "캡틴 아메리카", grade: "어벤져스", fx: "비브라늄 방패 도탄", color: "#1d4ed8", acc: "#ef4444", dmg: 2850, lore: "슈퍼 솔저 혈청과 비브라늄 방패로 팀의 선두를 지키는 리더." },
+  { t: 11, name: "블랙 팬서", grade: "어벤져스", fx: "비브라늄 충격파 폭발", color: "#312e81", acc: "#a855f7", dmg: 5200, lore: "와칸다의 국왕. 충격을 흡수했다가 보라빛 에너지로 되돌려 줍니다." },
+  { t: 12, name: "데드풀", grade: "X-포스", fx: "쌍검 X-슬래시", color: "#b91c1c", acc: "#f8fafc", dmg: 9600, special: true, lore: "불사신급 힐링 팩터와 화려한 쌍검술! 제4의 벽을 넘나드는 용병." },
+  { t: 13, name: "사일록", grade: "X-맨", fx: "사이킥 카타나 일섬", color: "#701a75", acc: "#f472b6", dmg: 17500, special: true, lore: "정신 에너지로 빚은 보라빛 카타나로 적의 의식을 단칼에 베어 넘깁니다!" },
+  { t: 14, name: "울버린", grade: "X-맨", fx: "아다만티움 3연 클로", color: "#ca8a04", acc: "#38bdf8", dmg: 32000, lore: "강철보다 단단한 아다만티움 클로로 모든 것을 가르는 야성적 전사." },
+  { t: 15, name: "스파이더맨", grade: "에이스", fx: "거미줄 웹 스트라이크", color: "#dc2626", acc: "#3b82f6", dmg: 59000, lore: "스파이더 센스와 괴력으로 도시를 지키는 친절한 이웃 히어로." },
+  { t: 16, name: "로그", grade: "X-맨", fx: "에너지 흡수 드레인 펀치", color: "#15803d", acc: "#fde047", dmg: 108000, special: true, lore: "접촉한 상대의 힘과 능력을 흡수하는 매력적인 뮤턴트 에이스!" },
+  { t: 17, name: "베놈", grade: "심비오트", fx: "심비오트 촉수 & 포식", color: "#0b0f17", acc: "#38bdf8", dmg: 200000, special: true, lore: "치명적인 수호자! 거대한 턱과 촉수로 빌런을 통째로 삼킵니다." },
+  { t: 18, name: "스톰", grade: "X-맨", fx: "천둥 폭풍 허리케인", color: "#1e3a8a", acc: "#7dd3fc", dmg: 365000, lore: "하늘과 날씨를 지배하는 여신! 거대한 번개 폭풍을 내리꽂습니다." },
+  { t: 19, name: "아이언맨", grade: "S급 히어로", fx: "리펄서 & 유니빔", color: "#b91c1c", acc: "#38bdf8", dmg: 670000, lore: "나노 아머에서 뿜어지는 고출력 유니빔으로 전장을 관통합니다." },
+  { t: 20, name: "비전", grade: "S급 히어로", fx: "마인드 스톤 레이저", color: "#065f46", acc: "#fde047", dmg: 1230000, lore: "이마의 마인드 스톤에서 황금 광선을 쏘아 적의 분자를 분해합니다." },
+  { t: 21, name: "헐크", grade: "S급 히어로", fx: "감마 썬더클랩", color: "#15803d", acc: "#4ade80", dmg: 2250000, lore: "분노할수록 끝없이 강해지는 순수 물리 괴력의 화신!" },
+  { t: 22, name: "고스트 라이더", grade: "복수의 정령", fx: "지옥불 사슬 & 참회의 시선", color: "#7c2d12", acc: "#fb923c", dmg: 4150000, special: true, lore: "영혼을 태우는 지옥불의 주인. 거대한 불사슬로 전장을 태웁니다!" },
+  { t: 23, name: "토르", grade: "신급", fx: "스톰브레이커 천둥 낙뢰", color: "#1e3a8a", acc: "#38bdf8", dmg: 7600000, lore: "하늘에서 거대한 낙뢰를 내리꽂아 전장 전체를 마비시키는 천둥의 신." },
+  { t: 24, name: "닥터 스트레인지", grade: "신급", fx: "황금 엘드리치 마법진", color: "#6b21a8", acc: "#fbbf24", dmg: 14000000, lore: "미러 디멘션과 거대한 마법진을 펼쳐 차원 단위의 공격을 가합니다." },
+  { t: 25, name: "스칼렛 위치", grade: "현실 조작", fx: "혼돈의 헥스 폭발", color: "#881337", acc: "#fb7185", dmg: 26000000, lore: "진홍빛 혼돈 마법으로 현실 자체를 뒤트는 최강급 마녀." },
+  { t: 26, name: "캡틴 마블", grade: "코스믹", fx: "바이너리 포톤 빔", color: "#1d4ed8", acc: "#fde047", dmg: 48000000, lore: "별의 폭발 같은 광자 에너지를 휘두르며 행성을 가로지릅니다." },
+  { t: 27, name: "실버 서퍼", grade: "코스믹", fx: "파워 코스믹 혜성 돌진", color: "#475569", acc: "#bae6fd", dmg: 88000000, lore: "은빛 보드를 타고 우주의 힘을 직접 쏘아 보내는 사자." },
+  { t: 28, name: "오딘", grade: "올파더", fx: "궁니르 황금 신창 강림", color: "#92400e", acc: "#fde047", dmg: 162000000, lore: "아스가르드의 주신. 절대 빗나가지 않는 신의 창이 전장을 꿰뚫습니다." },
+  { t: 29, name: "진 그레이 (피닉스)", grade: "코스믹 피닉스", fx: "피닉스 포스 불사조 강림", color: "#991b1b", acc: "#facc15", dmg: 300000000, special: true, lore: "우주의 생명과 파괴의 화신! 황금 불사조의 날개로 전장을 정화합니다!" },
+  { t: 30, name: "리빙 트리뷰널", grade: "다중우주", fx: "삼위일체 우주 심판", color: "#3b0764", acc: "#fde047", dmg: 600000000, special: true, lore: "모든 다중우주의 균형을 집행하는 절대 심판관. 다중우주의 최후의 심판자!" },
+  { t: 31, name: "매직", grade: "X-맨", fx: "소울소드 인페르노 슬래시", color: "#1e1b4b", acc: "#fbbf24", dmg: 1120000000, special: true, lore: "지옥의 차원문을 열고 빛나는 소울소드로 악마와 적을 베어 넘기는 뮤턴트 소드마스터." },
+  { t: 32, name: "엠마 프로스트", grade: "X-맨", fx: "다이아몬드 크리스탈 스톰", color: "#e0f2fe", acc: "#bae6fd", dmg: 2100000000, special: true, lore: "피부를 단단한 다이아몬드로 변환해 어떤 공격도 튕겨내는 백의의 크리스탈 퀸." },
+  { t: 33, name: "인비저블 우먼", grade: "판타스틱 4", fx: "코스믹 포스필드 버스트", color: "#1d4ed8", acc: "#67e8f9", dmg: 3900000000, lore: "보이지 않는 우주 에너지로 거대한 방벽을 만들어 적을 압살하는 히어로 팀의 여주인공." },
+  { t: 34, name: "가모라", grade: "가디언즈", fx: "제노사이드 스타블레이드", color: "#0f172a", acc: "#34d399", dmg: 7300000000, lore: "우주에서 가장 위험한 여성이라 불리는 최강의 검사. 단 한 번의 베기로 행성을 가릅니다." },
+  { t: 35, name: "엘렉트라", grade: "스트리트", fx: "크림슨 트윈 사이 난무", color: "#7f1d1d", acc: "#ef4444", dmg: 13500000000, lore: "쌍사이를 쥔 붉은 암살자. 그림자처럼 파고들어 단숨에 급소를 꿰뚫습니다." },
+  { t: 36, name: "쉬-헐크", grade: "감마 타이탄", fx: "감마 썬더 펀치", color: "#166534", acc: "#a855f7", dmg: 25000000000, lore: "헐크의 힘과 지성을 함께 지닌 에메랄드빛 여전사. 우아하게 전장을 부숩니다." },
+  { t: 37, name: "발키리", grade: "아스가르드", fx: "발할라 윙드 스피어", color: "#92400e", acc: "#fde047", dmg: 45000000000, lore: "아스가르드의 날개 달린 전장의 처녀. 번개를 두른 창으로 용사들의 영혼을 이끕니다." },
+  { t: 38, name: "스파이더-그웬", grade: "스파이더", fx: "네온 핑크 웹 스윙 킥", color: "#be185d", acc: "#f472b6", dmg: 82000000000, lore: "하얀 후드와 핑크빛 거미줄을 휘두르는 리듬감 넘치는 스파이더 히어로." },
+  { t: 39, name: "휴먼 토치", grade: "판타스틱 4", fx: "슈퍼노바 파이어 버스트", color: "#c2410c", acc: "#fb923c", dmg: 150000000000, lore: "온몸을 초신성 불꽃으로 태우며 하늘을 날아 적을 불태우는 불의 히어로." },
+  { t: 40, name: "미스터 판타스틱", grade: "판타스틱 4", fx: "일라스틱 코스믹 피니시", color: "#1e3a8a", acc: "#60a5fa", dmg: 270000000000, lore: "천재적인 두뇌와 무한히 늘어나는 몸으로 팀을 이끄는 판타스틱 4의 리더." },
+  { t: 41, name: "씽", grade: "판타스틱 4", fx: "록 타이탄 메테오 스매시", color: "#9a3412", acc: "#fbbf24", dmg: 490000000000, lore: "주황빛 바위로 이루어진 불굴의 거인. 그라운드 슬램 한 방으로 대지를 쪼갭니다." },
+  { t: 42, name: "갬빗", grade: "X-맨", fx: "킨틱 카드 로얄 플러시", color: "#7f1d1d", acc: "#e879f9", dmg: 880000000000, special: true, lore: "트렌치코트의 매력적인 도적. 마젠타빛 폭발 카드를 던져 전장을 터뜨립니다." },
+  { t: 43, name: "나이트크롤러", grade: "X-맨", fx: "뱀프 텔레포트 쌍검 난무", color: "#312e81", acc: "#8b5cf6", dmg: 1600000000000, lore: "보랏빛 연기와 함께 순간이동하는 푸른 악마 검객. 쌍검으로 허를 찌릅니다." },
+  { t: 44, name: "사이클롭스", grade: "X-맨", fx: "오메가 루비 옵틱 빔", color: "#1e3a8a", acc: "#f43f5e", dmg: 2900000000000, special: true, lore: "황금 루비 바이저에서 진홍빛 광선을 쏘아내는 냉철한 X-맨의 사령관." },
+  { t: 45, name: "센트리", grade: "황금의 신", fx: "골든 솔라 저지먼트", color: "#b45309", acc: "#fde047", dmg: 5300000000000, special: true, lore: "태양의 힘을 지닌 황금빛 전능한 수호자. 단 한 번의 일격으로 우주를 정화합니다." },
+];
+
+const VILLAINS = [
+  { id: 1, name: "킹핀", color: "#334155", acc: "#f8fafc", desc: "뉴욕 암흑가를 지배하는 거구 보스. 압도적 완력의 소유자." },
+  { id: 2, name: "그린 고블린", color: "#166534", acc: "#c084fc", desc: "글라이더 위에서 펌프킨 밤을 던지는 광기의 빌런." },
+  { id: 3, name: "닥터 옥토퍼스", color: "#15803d", acc: "#facc15", desc: "4개의 기계 촉수를 조종하는 천재 과학자." },
+  { id: 4, name: "카니지", color: "#991b1b", acc: "#ff6b6b", desc: "베놈의 숙적! 붉은 심비오트의 광폭한 살육자." },
+  { id: 5, name: "로키", color: "#14532d", acc: "#facc15", desc: "환상과 계략으로 어벤져스를 흔드는 장난의 신." },
+  { id: 6, name: "울트론", color: "#475569", acc: "#ef4444", desc: "스스로 진화하며 인류를 위협하는 금속 AI." },
+  { id: 7, name: "헬라", color: "#064e3b", acc: "#34d399", desc: "아스가르드의 죽음의 여신. 끝없는 검의 폭풍." },
+  { id: 8, name: "메피스토", color: "#7f1d1d", acc: "#fb923c", desc: "고스트 라이더의 숙적! 지옥을 다스리는 계약의 악마." },
+  { id: 9, name: "도르마무", color: "#581c87", acc: "#f472b6", desc: "불타는 얼굴로 다크 디멘션을 지배하는 초차원 군주." },
+  { id: 10, name: "고르", color: "#1e293b", acc: "#e2e8f0", desc: "네크로소드를 들고 신들을 사냥하는 도살자." },
+  { id: 11, name: "타노스", color: "#6b21a8", acc: "#facc15", desc: "인피니티 건틀렛을 끼고 우주의 절반을 지우는 매드 타이탄." },
+  { id: 12, name: "갤럭투스", color: "#312e81", acc: "#e879f9", desc: "행성 자체를 삼키며 살아가는 우주의 포식자." },
+  { id: 13, name: "널", color: "#09090b", acc: "#dc2626", desc: "어둠에서 태어난 모든 심비오트의 창조신!" },
+  { id: 14, name: "갓 엠퍼러 둠", color: "#166534", acc: "#fef08a", desc: "배틀월드를 창조한 전능한 최후의 지배자." },
+];
+
+const CHECKIN_REWARDS = [
+  { day: 1, label: "골드 500", gold: 500, gems: 5, shards: 5 },
+  { day: 2, label: "루비 15", gold: 800, gems: 15, shards: 8 },
+  { day: 3, label: "조각 20", gold: 1200, gems: 10, shards: 20 },
+  { day: 4, label: "골드 3K", gold: 3000, gems: 20, shards: 15 },
+  { day: 5, label: "루비 35", gold: 5000, gems: 35, shards: 25 },
+  { day: 6, label: "조각 50", gold: 8000, gems: 30, shards: 50 },
+  { day: 7, label: "루비 80 + 고단계!", gold: 15000, gems: 80, shards: 80, bonusHero: true },
+];
+
+const STORAGE_ACCOUNTS_KEY = "mm_accounts_index";
+const STORAGE_LAST_KEY = "mm_last_user";
+
+// ===== AUDIO =====
+let audioCtx = null;
+function playTone(freq, dur = 0.08, type = "sine", vol = 0.07) {
+  if (!state || !state.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// ===== FORMAT =====
+function fmt(n) {
+  n = Math.floor(n);
+  if (n < 1000) return String(n);
+  const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"];
+  let u = 0, v = n;
+  while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + units[u];
+}
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add("hidden"), 1900);
+}
+
+// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 45/45!) =====
+const HERO_ART = {
+  1: "assets/h1.png",
+  2: "assets/n_hawkeye.png",
+  3: "assets/n_daredevil.png",
+  4: "assets/n_punisher.png",
+  5: "assets/n_rocket.png",
+  6: "assets/n_antman.png",
+  7: "assets/n_moonknight.png",
+  8: "assets/n_winter.png",
+  9: "assets/n_starlord.png",
+  10: "assets/n_cap.png",
+  11: "assets/n_panther.png",
+  12: "assets/h6.png",
+  13: "assets/n_psylocke.png",
+  14: "assets/n_wolverine.png",
+  15: "assets/h8.png",
+  16: "assets/n_rogue.png",
+  17: "assets/h9.png",
+  18: "assets/n_storm.png",
+  19: "assets/h10.png",
+  20: "assets/n_vision.png",
+  21: "assets/n_hulk.png",
+  22: "assets/h12.png",
+  23: "assets/h13.png",
+  24: "assets/h14.png",
+  25: "assets/h15.png",
+  26: "assets/h16.png",
+  27: "assets/n_surfer.png",
+  28: "assets/n_odin.png",
+  29: "assets/n_phoenix.png",
+  30: "assets/h20.png",
+  31: "assets/n_magik.png",
+  32: "assets/n_emma.png",
+  33: "assets/n_iw.png",
+  34: "assets/n_gamora.png",
+  35: "assets/n_elektra.png",
+  36: "assets/n_shehulk.png",
+  37: "assets/n_valkyrie.png",
+  38: "assets/n_gwen.png",
+  39: "assets/n_torch.png",
+  40: "assets/n_reed.png",
+  41: "assets/n_thing.png",
+  42: "assets/n_gambit.png",
+  43: "assets/n_nightcrawler.png",
+  44: "assets/n_cyclops.png",
+  45: "assets/n_sentry.png",
+};
+
+const RARITY_META = {
+  rare: { label: "희귀", cls: "rar-rare", rate: 68, refund: 20 },
+  leg: { label: "전설", cls: "rar-leg", rate: 24, refund: 45 },
+  myth: { label: "신화", cls: "rar-myth", rate: 7.5, refund: 90 },
+  secret: { label: "시크릿", cls: "rar-secret", rate: 0.5, refund: 200 },
+};
+
+const SKINS = [
+  // === SECRET (BOX ONLY 0.5% — 10 ULTRA-RARE!) ===
+  { id: "ss_bw", tier: 1, rarity: "secret", boxOnly: true, name: "셀레스티얼 스칼렛 퀸", img: "assets/ss_bw.png", bonus: 0.62, desc: "시크릿! 천상의 붉은 날개를 두른 여왕 블랙 위도우" },
+  { id: "ss_psy", tier: 13, rarity: "secret", boxOnly: true, name: "문라이트 버터플라이", img: "assets/ss_psy.png", bonus: 0.66, desc: "시크릿! 달빛 나비의 영혼을 머금은 황후 사일록" },
+  { id: "ss_rogue", tier: 16, rarity: "secret", boxOnly: true, name: "에메랄드 발키리", img: "assets/ss_rogue.png", bonus: 0.68, desc: "시크릿! 황금 날개의 전쟁 여신 로그" },
+  { id: "ss_storm", tier: 18, rarity: "secret", boxOnly: true, name: "은하수 번개 여제", img: "assets/ss_storm.png", bonus: 0.72, desc: "시크릿! 오로라와 은하수를 부리는 스톰" },
+  { id: "ss_im", tier: 19, rarity: "secret", boxOnly: true, name: "셀레스티얼 갓킬러 Mk.∞", img: "assets/ss_im.png", bonus: 0.74, desc: "시크릿! 천상의 날개 병기를 펼친 신화급 아이언맨" },
+  { id: "ss_gr", tier: 22, rarity: "secret", boxOnly: true, name: "심연의 헬로드", img: "assets/ss_gr.png", bonus: 0.76, desc: "시크릿! 지옥불 날개와 붉은 용을 부리는 고스트 라이더" },
+  { id: "ss_thor", tier: 23, rarity: "secret", boxOnly: true, name: "올파더 오메가", img: "assets/ss_thor.png", bonus: 0.78, desc: "시크릿! 쌍번개룡과 바이프로스트 망토의 신왕 토르" },
+  { id: "ss_sw", tier: 25, rarity: "secret", boxOnly: true, name: "크림슨 코스모스 성녀", img: "assets/ss_sw.png", bonus: 0.80, desc: "시크릿! 우주의 혼돈을 다스리는 스칼렛 위치" },
+  { id: "ss_cm", tier: 26, rarity: "secret", boxOnly: true, name: "솔라 엔젤 여제", img: "assets/ss_cm.png", bonus: 0.82, desc: "시크릿! 여섯 날개의 태양신 캡틴 마블" },
+  { id: "ss_ph", tier: 29, rarity: "secret", boxOnly: true, name: "오메가 스타라이트 피닉스", img: "assets/ss_ph.png", bonus: 0.88, desc: "시크릿! 은하계 날개를 펼친 궁극의 진 그레이" },
+  { id: "ss_magik", tier: 31, rarity: "secret", boxOnly: true, name: "인퍼널 소울소버린", img: "assets/ss_magik.png", bonus: 0.90, desc: "시크릿! 지옥의 왕좌와 거대한 불꽃 소울소드를 두른 마계의 여왕 매직" },
+  { id: "ss_emma", tier: 32, rarity: "secret", boxOnly: true, name: "프리즘 다이아몬드 여제", img: "assets/ss_emma.png", bonus: 0.90, desc: "시크릿! 별빛처럼 부서지는 거대한 크리스털 날개를 펼친 다이아몬드 여제" },
+  { id: "ss_iw", tier: 33, rarity: "secret", boxOnly: true, name: "코스믹 배리어 여제", img: "assets/ss_iw.png", bonus: 0.91, desc: "시크릿! 은하를 감싸는 성스러운 방벽과 별빛 날개를 두른 우주의 수호자" },
+  { id: "ss_gamora", tier: 34, rarity: "secret", boxOnly: true, name: "제노사이드 스타블레이드", img: "assets/ss_gamora.png", bonus: 0.91, desc: "시크릿! 부서진 행성의 파편을 두르고 쌍성검을 휘두르는 우주 최강의 암살신" },
+  { id: "ss_elektra", tier: 35, rarity: "secret", boxOnly: true, name: "크림슨 블러드 로터스", img: "assets/ss_elektra.png", bonus: 0.92, desc: "시크릿! 핏빛 보름달 아래 여섯 자루의 사이를 띄우는 암살 여제" },
+  { id: "ss_shehulk", tier: 36, rarity: "secret", boxOnly: true, name: "감마 티타니아 퀸", img: "assets/ss_shehulk.png", bonus: 0.92, desc: "시크릿! 초록빛 감마 별을 주먹에 담은 전장의 여왕" },
+  { id: "ss_valkyrie", tier: 37, rarity: "secret", boxOnly: true, name: "발할라 골든 윙퀸", img: "assets/ss_valkyrie.png", bonus: 0.93, desc: "시크릿! 황금 날개를 펼치고 번개 창을 휘두르는 발할라의 전쟁 여왕" },
+  { id: "ss_gwen", tier: 38, rarity: "secret", boxOnly: true, name: "네온 웹 퀸", img: "assets/ss_gwen.png", bonus: 0.93, desc: "시크릿! 거대한 핑크빛 거미줄 날개를 펼친 별밤의 스파이더 퀸" },
+  { id: "ss_torch", tier: 39, rarity: "secret", boxOnly: true, name: "솔라 노바 신", img: "assets/ss_torch.png", bonus: 0.94, desc: "시크릿! 손에 미니 태양을 쥔 황금빛 초신성 불꽃의 신" },
+  { id: "ss_reed", tier: 40, rarity: "secret", boxOnly: true, name: "코스믹 일라스틱 갓", img: "assets/ss_reed.png", bonus: 0.95, desc: "시크릿! 은하를 감아쥐는 무한 신축의 팔을 지닌 우주적 천재" },
+  { id: "ss_thing", tier: 41, rarity: "secret", boxOnly: true, name: "아스트랄 메테오 타이탄", img: "assets/ss_thing.png", bonus: 0.95, desc: "시크릿! 우주 운석 갑주를 두른 황금빛 거인 타이탄" },
+  { id: "ss_gambit", tier: 42, rarity: "secret", boxOnly: true, name: "킨틱 피닉스 갬블러", img: "assets/ss_gambit.png", bonus: 0.96, desc: "시크릿! 수십 장의 마젠타 카드로 불사조 날개를 만드는 도박의 제왕" },
+  { id: "ss_nightcrawler", tier: 43, rarity: "secret", boxOnly: true, name: "아비소스 데몬 프린스", img: "assets/ss_nightcrawler.png", bonus: 0.96, desc: "시크릿! 보랏빛 차원문과 거대한 월광 쌍검을 휘두르는 심연의 악마 왕자" },
+  { id: "ss_cyclops", tier: 44, rarity: "secret", boxOnly: true, name: "오메가 루비 워로드", img: "assets/ss_cyclops.png", bonus: 0.96, desc: "시크릿! 하늘을 가르는 거대한 진홍빛 옵틱 빔을 쏘는 최강의 사령관" },
+  { id: "ss_sentry", tier: 45, rarity: "secret", boxOnly: true, name: "골든 갓 오브 선", img: "assets/ss_sentry.png", bonus: 0.97, desc: "시크릿! 손에 태양을 쥐고 황금 날개를 펼친 전능한 황금의 신" },
+
+  // === MYTHIC / LEGENDARY / RARE (SHOP + BOX!) ===
+  { id: "bw_white", tier: 1, rarity: "rare", name: "화이트 스노우 슈트", img: "assets/s_bw_white.png", gemCost: 70, goldCost: 150000, bonus: 0.22, desc: "설원 작전용 순백 스텔스 슈트!" },
+  { id: "bw_gold", tier: 1, rarity: "leg", name: "골드 엘리트 슈트", img: "assets/s_bw_gold.png", gemCost: 120, goldCost: 420000, bonus: 0.28, desc: "황금 건틀릿으로 무장한 정예 블랙 위도우!" },
+  { id: "psy_red", tier: 13, rarity: "rare", name: "크림슨 섀도우", img: "assets/s_psy_red.png", gemCost: 90, goldCost: 350000, bonus: 0.24, desc: "진홍빛 쿠노이치 클래식 사일록!" },
+  { id: "psy_xforce", tier: 13, rarity: "leg", name: "X-포스 실버 블랙", img: "assets/s_psy_xforce.png", gemCost: 150, goldCost: 850000, bonus: 0.30, desc: "은빛과 칠흑의 비밀 암살부대 X-포스 폼!" },
+  { id: "spidey_sym", tier: 15, rarity: "rare", name: "심비오트 블랙 슈트", img: "assets/s_spidey_sym.png", gemCost: 90, goldCost: 500000, bonus: 0.20, desc: "외계 심비오트와 결합한 칠흑의 스파이더맨!" },
+  { id: "spidey_iron", tier: 15, rarity: "leg", name: "아이언 스파이더", img: "assets/s_spidey_iron.png", gemCost: 160, goldCost: 1400000, bonus: 0.28, desc: "4개의 황금 기계 다리가 달린 나노 아머!" },
+  { id: "rogue_classic", tier: 16, rarity: "rare", name: "클래식 에메랄드 케이프", img: "assets/s_rogue_classic.png", gemCost: 100, goldCost: 650000, bonus: 0.24, desc: "90년대 원작 코믹스 그린&골드 망토 룩!" },
+  { id: "rogue_gold", tier: 16, rarity: "leg", name: "에메랄드 골드 아머", img: "assets/s_rogue_gold.png", gemCost: 170, goldCost: 1600000, bonus: 0.30, desc: "황금 견갑과 광채를 두른 미래형 로그!" },
+  { id: "venom_anti", tier: 17, rarity: "leg", name: "안티-베놈", img: "assets/s_venom_anti.png", gemCost: 170, goldCost: 1700000, bonus: 0.26, desc: "순백의 정화 심비오트로 반전된 베놈!" },
+  { id: "venom_agent", tier: 17, rarity: "rare", name: "에이전트 베놈", img: "assets/s_venom_agent.png", gemCost: 100, goldCost: 850000, bonus: 0.22, desc: "택티컬 아머와 화기로 무장한 특수 요원 폼!" },
+  { id: "storm_white", tier: 18, rarity: "leg", name: "오리진 화이트 퀸", img: "assets/s_storm_white.png", gemCost: 180, goldCost: 2000000, bonus: 0.28, desc: "90년대 엑스맨을 상징하는 순백의 폭풍 여신!" },
+  { id: "storm_punk", tier: 18, rarity: "rare", name: "펑크 록 레더", img: "assets/s_storm_punk.png", gemCost: 110, goldCost: 1100000, bonus: 0.24, desc: "모호크 헤어와 스터드 재킷의 전설적 펑크 스톰!" },
+  { id: "im_silver", tier: 19, rarity: "rare", name: "실버 센추리온", img: "assets/s_im_silver.png", gemCost: 120, goldCost: 1400000, bonus: 0.22, desc: "클래식 레드&실버 중장갑 아이언맨 아머!" },
+  { id: "im_cosmic", tier: 19, rarity: "myth", name: "갓킬러 코스믹 아머", img: "assets/s_im_cosmic.png", gemCost: 310, goldCost: 6200000, bonus: 0.36, desc: "우주의 힘을 두른 나노 갓킬러 아머!" },
+  { id: "vis_white", tier: 20, rarity: "rare", name: "화이트 비전", img: "assets/s_vis_white.png", gemCost: 120, goldCost: 1600000, bonus: 0.22, desc: "감정을 지우고 재기동한 순백의 비전!" },
+  { id: "vis_gold", tier: 20, rarity: "leg", name: "솔라 골드 비전", img: "assets/s_vis_gold.png", gemCost: 200, goldCost: 3000000, bonus: 0.29, desc: "태양빛 황금 갑주를 두른 미래형 비전!" },
+  { id: "hulk_world", tier: 21, rarity: "leg", name: "월드 브레이커 헐크", img: "assets/s_hulk_world.png", gemCost: 210, goldCost: 3200000, bonus: 0.30, desc: "사카르 행성 최강의 검투사 헐크!" },
+  { id: "hulk_red", tier: 21, rarity: "leg", name: "레드 헐크", img: "assets/s_hulk_red.png", gemCost: 220, goldCost: 3600000, bonus: 0.31, desc: "열기를 내뿜는 분노의 붉은 타이탄!" },
+  { id: "gr_cosmic", tier: 22, rarity: "myth", name: "코스믹 고스트 라이더", img: "assets/s_gr_cosmic.png", gemCost: 290, goldCost: 5500000, bonus: 0.36, desc: "우주의 힘을 얻은 전설의 우주 현상금 사냥꾼!" },
+  { id: "gr_blue", tier: 22, rarity: "leg", name: "블루 헬파이어 라이더", img: "assets/s_gr_blue.png", gemCost: 190, goldCost: 3200000, bonus: 0.28, desc: "푸른 지옥불로 영혼을 태우는 각성 버전!" },
+  { id: "thor_rune", tier: 23, rarity: "myth", name: "룬 킹 토르", img: "assets/s_thor_rune.png", gemCost: 340, goldCost: 8500000, bonus: 0.38, desc: "룬의 지혜로 신격을 초월한 왕 토르!" },
+  { id: "thor_cosmic", tier: 23, rarity: "leg", name: "헤럴드 코스믹 토르", img: "assets/s_thor_cosmic.png", gemCost: 240, goldCost: 5000000, bonus: 0.31, desc: "우주의 전령으로 각성한 칠흑의 토르!" },
+  { id: "ds_def", tier: 24, rarity: "leg", name: "디펜더 아스트랄", img: "assets/s_ds_def.png", gemCost: 230, goldCost: 4800000, bonus: 0.30, desc: "모던 코트를 두른 디펜더 닥터 스트레인지!" },
+  { id: "ds_supreme", tier: 24, rarity: "myth", name: "슈프림 소서러", img: "assets/s_ds_supreme.png", gemCost: 350, goldCost: 9200000, bonus: 0.39, desc: "멀티버스를 지배하는 어둠의 대마법사!" },
+  { id: "sw_classic", tier: 25, rarity: "leg", name: "오리진 클래식 코스튬", img: "assets/s_sw_classic.png", gemCost: 220, goldCost: 5200000, bonus: 0.30, desc: "원작 코믹스의 클래식 스칼렛 마녀 복장!" },
+  { id: "sw_darkhold", tier: 25, rarity: "myth", name: "다크홀드 마녀 퀸", img: "assets/s_sw_darkhold.png", gemCost: 340, goldCost: 9500000, bonus: 0.38, desc: "금서 다크홀드로 각성한 혼돈의 여왕!" },
+  { id: "cm_binary", tier: 26, rarity: "myth", name: "바이너리 코스믹 폼", img: "assets/s_cm_binary.png", gemCost: 330, goldCost: 10000000, bonus: 0.38, desc: "별의 불꽃으로 각성한 바이너리 캡틴 마블!" },
+  { id: "cm_classic", tier: 26, rarity: "leg", name: "블랙 라이트닝 클래식", img: "assets/s_cm_classic.png", gemCost: 240, goldCost: 7000000, bonus: 0.30, desc: "원작 코믹스 미즈 마블의 전설적 블랙&골드 룩!" },
+  { id: "ss_black", tier: 27, rarity: "myth", name: "실버 서퍼 블랙", img: "assets/s_ss_black.png", gemCost: 330, goldCost: 10500000, bonus: 0.37, desc: "어둠의 우주를 가르는 칠흑의 전령!" },
+  { id: "ss_gold", tier: 27, rarity: "leg", name: "솔라 골드 서퍼", img: "assets/s_ss_gold.png", gemCost: 260, goldCost: 7800000, bonus: 0.32, desc: "황금빛 항성 에너지를 두른 서퍼!" },
+  { id: "odin_young", tier: 28, rarity: "leg", name: "젊은 전성기 오딘", img: "assets/s_odin_young.png", gemCost: 280, goldCost: 8500000, bonus: 0.33, desc: "젊은 시절 창을 휘두르던 아스가르드 정복왕!" },
+  { id: "odin_cosmic", tier: 28, rarity: "myth", name: "디스트로이어 아머 오딘", img: "assets/s_odin_cosmic.png", gemCost: 390, goldCost: 14000000, bonus: 0.42, desc: "천상의 디스트로이어 갑옷을 두른 오딘!" },
+  { id: "ph_dark", tier: 29, rarity: "myth", name: "다크 피닉스", img: "assets/s_ph_dark.png", gemCost: 360, goldCost: 12000000, bonus: 0.40, desc: "파괴의 불꽃으로 물든 다크 피닉스 포스!" },
+  { id: "ph_white", tier: 29, rarity: "myth", name: "화이트 피닉스", img: "assets/s_ph_white.png", gemCost: 440, goldCost: 18000000, bonus: 0.46, desc: "왕관의 순백 신격! 궁극의 피닉스 형태!" },
+  { id: "lt_nebula", tier: 30, rarity: "myth", name: "네뷸라 심판자", img: "assets/s_lt_nebula.png", gemCost: 420, goldCost: 16000000, bonus: 0.44, desc: "성운의 빛으로 다중우주를 심판하는 신격!" },
+  { id: "lt_prime", tier: 30, rarity: "myth", name: "오메가 프라임 신격", img: "assets/s_lt_prime.png", gemCost: 490, goldCost: 24000000, bonus: 0.50, desc: "순백의 황금 고리로 빛나는 절대 심판자!" },
+  { id: "s_magik_hellfire", tier: 31, rarity: "leg", name: "헬파이어 소울 나이트", img: "assets/s_magik_hellfire.png", gemCost: 210, goldCost: 3800000, bonus: 0.30, desc: "지옥불 망토와 불타는 소울소드를 두른 매직!" },
+  { id: "s_emma_crystal", tier: 32, rarity: "leg", name: "크리스탈 스노우 퀸", img: "assets/s_emma_crystal.png", gemCost: 220, goldCost: 4200000, bonus: 0.31, desc: "눈처럼 새하얀 크리스털 드레스를 입은 다이아몬드 여왕!" },
+  { id: "s_iw_violet", tier: 33, rarity: "rare", name: "바이올렛 포스 아머", img: "assets/s_iw_violet.png", gemCost: 110, goldCost: 900000, bonus: 0.24, desc: "보랏빛 힘의 장막을 두른 인비저블 우먼!" },
+  { id: "s_gamora_iron", tier: 34, rarity: "rare", name: "크림슨 블레이드 아머", img: "assets/s_gamora_iron.png", gemCost: 115, goldCost: 1100000, bonus: 0.24, desc: "붉은 광검과 전투 갑주로 무장한 가모라!" },
+  { id: "s_elektra_scarlet", tier: 35, rarity: "leg", name: "스칼렛 사이 어쌔신", img: "assets/s_elektra_scarlet.png", gemCost: 230, goldCost: 4800000, bonus: 0.31, desc: "붉은 두건과 피빛 쌍사이의 엘렉트라!" },
+  { id: "s_shehulk_violet", tier: 36, rarity: "rare", name: "바이올렛 감마 스트라이커", img: "assets/s_shehulk_violet.png", gemCost: 120, goldCost: 1400000, bonus: 0.25, desc: "보랏빛 감마 에너지를 두른 쉬-헐크!" },
+  { id: "s_valkyrie_winged", tier: 37, rarity: "leg", name: "윙드 발키리 아머", img: "assets/s_valkyrie_winged.png", gemCost: 240, goldCost: 5600000, bonus: 0.32, desc: "은빛 날개 갑주와 뇌광검을 든 발키리!" },
+  { id: "s_gwen_crimson", tier: 38, rarity: "rare", name: "크림슨 후드 스파이더", img: "assets/s_gwen_crimson.png", gemCost: 125, goldCost: 1700000, bonus: 0.25, desc: "진홍빛 후드로 갈아입은 스파이더-그웬!" },
+  { id: "s_torch_blueflame", tier: 39, rarity: "myth", name: "블루 플레임 노바", img: "assets/s_torch_blueflame.png", gemCost: 380, goldCost: 14000000, bonus: 0.38, desc: "푸른 초신성 불꽃으로 타오르는 휴먼 토치!" },
+  { id: "s_reed_stealth", tier: 40, rarity: "rare", name: "스텔스 디렉터 슈트", img: "assets/s_reed_stealth.png", gemCost: 135, goldCost: 2100000, bonus: 0.26, desc: "남색 스텔스 슈트로 무장한 판타스틱 4의 리더!" },
+  { id: "s_thing_golden", tier: 41, rarity: "leg", name: "골든 골렘 타이탄", img: "assets/s_thing_golden.png", gemCost: 270, goldCost: 8200000, bonus: 0.34, desc: "황금 건틀릿을 낀 거대한 바위 타이탄!" },
+  { id: "s_gambit_heart", tier: 42, rarity: "leg", name: "하트 오브 스페이드", img: "assets/s_gambit_heart.png", gemCost: 280, goldCost: 9500000, bonus: 0.34, desc: "붉은 하트 문양 트렌치코트의 갬빗!" },
+  { id: "s_nightcrawler_demon", tier: 43, rarity: "myth", name: "데몬 블레이드 뱀프", img: "assets/s_nightcrawler_demon.png", gemCost: 410, goldCost: 19000000, bonus: 0.41, desc: "작은 악마 뿔과 보랏빛 쌍검의 나이트크롤러!" },
+  { id: "s_cyclops_red", tier: 44, rarity: "myth", name: "크림슨 옵틱 커맨더", img: "assets/s_cyclops_red.png", gemCost: 420, goldCost: 21000000, bonus: 0.42, desc: "진홍빛 광선을 뿜는 홍금 갑주의 사이클롭스!" },
+  { id: "s_sentry_void", tier: 45, rarity: "myth", name: "보이드 골든 아머", img: "assets/s_sentry_void.png", gemCost: 450, goldCost: 26000000, bonus: 0.44, desc: "칠흑과 황금의 보이드 에너지를 두른 센트리!" },
+];
+
+const SKIN_FX = {
+  ss_bw: "#fb7185", ss_psy: "#e879f9", ss_rogue: "#34d399", ss_storm: "#38bdf8",
+  ss_im: "#fde047", ss_gr: "#ef4444", ss_thor: "#67e8f9",
+  ss_sw: "#f43f5e", ss_cm: "#fde047", ss_ph: "#f0abfc",
+  im_silver: "#e2e8f0", im_cosmic: "#facc15",
+  vis_white: "#e0f2fe", vis_gold: "#fbbf24",
+  hulk_world: "#4ade80", hulk_red: "#ef4444",
+  thor_rune: "#fde047", thor_cosmic: "#c084fc",
+  ds_def: "#fb7185", ds_supreme: "#d946ef",
+  ss_black: "#a855f7", ss_gold: "#facc15",
+  odin_young: "#fbbf24", odin_cosmic: "#f97316",
+  lt_nebula: "#c084fc", lt_prime: "#fef08a",
+  bw_white: "#e0f2fe", bw_gold: "#facc15",
+  psy_red: "#fb7185", psy_xforce: "#c084fc",
+  spidey_sym: "#cbd5e1", spidey_iron: "#fbbf24",
+  rogue_classic: "#4ade80", rogue_gold: "#fde047",
+  venom_anti: "#f8fafc", venom_agent: "#38bdf8",
+  storm_white: "#e0f2fe", storm_punk: "#60a5fa",
+  gr_cosmic: "#c084fc", gr_blue: "#38bdf8",
+  sw_classic: "#fb7185", sw_darkhold: "#be123c",
+  cm_binary: "#fb923c", cm_classic: "#facc15",
+  ph_dark: "#ef4444", ph_white: "#fef08a",
+  ss_magik: "#fbbf24", ss_emma: "#bae6fd", ss_iw: "#67e8f9", ss_gamora: "#34d399", ss_elektra: "#ef4444",
+  ss_shehulk: "#4ade80", ss_valkyrie: "#fde047", ss_gwen: "#f472b6", ss_torch: "#fbbf24", ss_reed: "#60a5fa",
+  ss_thing: "#c084fc", ss_gambit: "#e879f9", ss_nightcrawler: "#a78bfa", ss_cyclops: "#f43f5e", ss_sentry: "#fef08a",
+  s_magik_hellfire: "#ff5a1f", s_emma_crystal: "#bae6fd", s_iw_violet: "#818cf8", s_gamora_iron: "#34d399", s_elektra_scarlet: "#ef4444",
+  s_shehulk_violet: "#a855f7", s_valkyrie_winged: "#fde047", s_gwen_crimson: "#f472b6", s_torch_blueflame: "#38bdf8", s_reed_stealth: "#60a5fa",
+  s_thing_golden: "#fbbf24", s_gambit_heart: "#e879f9", s_nightcrawler_demon: "#8b5cf6", s_cyclops_red: "#f43f5e", s_sentry_void: "#fbbf24",
+};
+
+function getHeroFxColor(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sid = state.equippedSkins[tier];
+    if (SKIN_FX[sid]) return SKIN_FX[sid];
+  }
+  const h = HEROES[tier - 1] || HEROES[0];
+  return h.acc;
+}
+
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 76 SKINS + 15 NEW HEROES IN ATLAS FILES!) =====
+const ATLAS_URLS = {};
+const _atlasLoaded = {};
+function resolveAsset(path) {
+  return ATLAS_URLS[path] || path;
+}
+function initAtlases() {
+  if (!window.ATLAS_MAP) return;
+  const groups = {};
+  for (const [k, v] of Object.entries(window.ATLAS_MAP)) {
+    const file = v[0];
+    if (!groups[file]) groups[file] = [];
+    groups[file].push([k, v[1], v[2], v[3], v[4]]);
+  }
+  for (const [file, items] of Object.entries(groups)) {
+    if (_atlasLoaded[file]) continue;
+    _atlasLoaded[file] = true;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const ctx = c.getContext("2d");
+      for (const [k, x, y, w, h] of items) {
+        c.width = w; c.height = h;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+        try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
+      }
+      if (state) {
+        renderArena();
+        renderBoard();
+        const sm = document.getElementById("skinShopModal");
+        if (sm && !sm.classList.contains("hidden")) openSkinShop();
+      }
+    };
+    img.src = file;
+  }
+}
+initAtlases();
+
+function getHeroArt(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
+    if (sk) return resolveAsset(sk.img);
+  }
+  return resolveAsset(HERO_ART[tier] || "");
+}
+
+function getSkinBonus(tier) {
+  if (state && state.equippedSkins && state.equippedSkins[tier]) {
+    const sk = SKINS.find(x => x.id === state.equippedSkins[tier]);
+    if (sk) return sk.bonus || 0;
+  }
+  return 0;
+}
+
+let currentSkinTab = "shop";
+let lastGachaResults = [];
+function openSkinShop(tab) {
+  if (tab) currentSkinTab = tab;
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  let modal = document.getElementById("skinShopModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "skinShopModal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `<div class="modal-card">
+      <div class="modal-head"><div class="modal-title">✨ 스킨 갤러리 & 뽑기 상자</div><button type="button" class="close-btn" onclick="closeModal('skinShopModal')">✕</button></div>
+      <div class="skin-tabs">
+        <button type="button" class="skin-tab" id="skTabShop" onclick="openSkinShop('shop')">스킨 상점 (${SKINS.length})</button>
+        <button type="button" class="skin-tab" id="skTabGacha" onclick="openSkinShop('gacha')">스킨 상자 뽑기</button>
+      </div>
+      <div id="skinShopBody"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById("skTabShop").textContent = `스킨 상점 (${SKINS.length})`;
+  document.getElementById("skTabShop").classList.toggle("active", currentSkinTab === "shop");
+  document.getElementById("skTabGacha").classList.toggle("active", currentSkinTab === "gacha");
+  const body = document.getElementById("skinShopBody");
+  if (currentSkinTab === "shop") {
+    body.innerHTML = `<div style="font-size:11px;color:#475569;margin-bottom:8px;font-weight:600">장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>은 상자에서만 극악 확률(0.5%)로 나옵니다.</div>
+    <div class="skin-grid">${SKINS.map(s => {
+      const h = HEROES[s.tier - 1];
+      const rm = RARITY_META[s.rarity] || RARITY_META.rare;
+      const owned = !!state.ownedSkins[s.id];
+      const eq = state.equippedSkins[s.tier] === s.id;
+      return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}">
+        <span class="rarity-pill ${rm.cls}">${rm.label}</span>
+        <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
+        <img src="${resolveAsset(s.img)}" alt="${s.name}">
+        <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
+        <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
+        ${owned
+          ? `<button type="button" class="btn-primary" style="min-height:32px;font-size:11px;background:${eq?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:none" onclick="toggleEquipSkin('${s.id}')">${eq?'장착 해제 (기본)':'장착하기'}</button>`
+          : s.boxOnly
+            ? `<button type="button" style="width:100%;min-height:32px;border-radius:9px;border:none;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;font-size:10px;font-weight:900;cursor:pointer" onclick="openSkinShop('gacha')">상자 전용 (0.5%)</button>`
+            : `<div class="skin-buy-row">
+                 <button type="button" style="background:#dc2626;color:#fff" onclick="buySkin('${s.id}','gems')">루비 ${s.gemCost}</button>
+                 <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
+               </div>`}
+      </div>`;
+    }).join("")}</div>`;
+  } else {
+    body.innerHTML = `<div class="gacha-panel">
+      <div style="font-size:15px;font-weight:900;color:#be185d">🎁 프리미엄 스킨 상자</div>
+      <div style="font-size:11px;color:#475569;margin-top:3px">보유 루비: <b>${fmt(state.gems)}</b> · 중복 획득 시 등급별 루비 즉시 환급!</div>
+      <div class="gacha-btn-row">
+        <button type="button" style="background:linear-gradient(135deg,#3b82f6,#6366f1)" onclick="openSkinBox(1)">1회 뽑기 (루비 60)</button>
+        <button type="button" style="background:linear-gradient(135deg,#ec4899,#f59e0b)" onclick="openSkinBox(10)">10연차 (루비 500)</button>
+      </div>
+      <div class="gacha-rates">
+        <span style="color:#2563eb">희귀 68%</span>
+        <span style="color:#d97706">전설 24%</span>
+        <span style="color:#9333ea">신화 7.5%</span>
+        <span style="color:#db2777">시크릿 0.5%</span>
+      </div>
+      ${lastGachaResults.length ? `<div class="gacha-results">${lastGachaResults.map(r => {
+        const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
+        return `<div class="skin-card ${s.rarity==='secret'?'secret-card':''}" style="padding:6px">
+          <span class="rarity-pill ${rm.cls}">${rm.label}</span>
+          <img src="${resolveAsset(s.img)}" style="height:104px">
+          <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
+          <div style="font-size:9.5px;font-weight:900;color:${r.isNew?'#16a34a':'#d97706'}">${r.isNew?'NEW 획득!':`중복 +${r.refund} 루비`}</div>
+        </div>`;
+      }).join("")}</div>` : `<div style="margin-top:16px;font-size:11.5px;color:#64748b">상자를 열어 <b>시크릿 스킨 ${SKINS.filter(s => s.rarity === "secret").length}종(0.5%)</b>에 도전해 보세요!</div>`}
+    </div>`;
+  }
+  modal.classList.remove("hidden");
+}
+
+function rollOneSkin() {
+  const r = Math.random() * 100;
+  let rarity = "rare";
+  if (r < 0.5) rarity = "secret";
+  else if (r < 8.0) rarity = "myth";
+  else if (r < 32.0) rarity = "leg";
+  const pool = SKINS.filter(x => x.rarity === rarity);
+  return pool[Math.floor(Math.random() * pool.length)] || SKINS[0];
+}
+
+function openSkinBox(count) {
+  const cost = count === 10 ? 500 : 60;
+  if (state.gems < cost) { toast(`루비가 부족해요! (${cost} 필요)`); return; }
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  state.gems -= cost;
+  lastGachaResults = [];
+  let gotSecret = false, refundSum = 0;
+  for (let i = 0; i < count; i++) {
+    const sk = rollOneSkin();
+    const rm = RARITY_META[sk.rarity] || RARITY_META.rare;
+    const isNew = !state.ownedSkins[sk.id];
+    if (isNew) {
+      state.ownedSkins[sk.id] = true;
+      state.equippedSkins[sk.tier] = sk.id;
+    } else {
+      state.gems += rm.refund;
+      refundSum += rm.refund;
+    }
+    if (sk.rarity === "secret") gotSecret = true;
+    lastGachaResults.push({ skin: sk, isNew, refund: isNew ? 0 : rm.refund });
+  }
+  if (gotSecret) {
+    playTone(880, 0.4, "triangle", 0.12);
+    toast("🎉 대박! 시크릿 스킨 당첨!!");
+    flashArena("#ec4899", 0.65);
+  } else {
+    playTone(620, 0.15, "triangle", 0.09);
+    toast(`${count}회 뽑기 완료!${refundSum ? ` (중복 +${refundSum} 루비 환급)` : ""}`);
+  }
+  saveState(); renderAll(); openSkinShop("gacha");
+}
+
+function buySkin(id, cur) {
+  const s = SKINS.find(x => x.id === id); if (!s) return;
+  if (!state.ownedSkins) state.ownedSkins = {};
+  if (!state.equippedSkins) state.equippedSkins = {};
+  if (cur === "gems") {
+    if (state.gems < s.gemCost) { toast("루비가 부족해요!"); return; }
+    state.gems -= s.gemCost;
+  } else {
+    if (state.gold < s.goldCost) { toast("골드가 부족해요!"); return; }
+    state.gold -= s.goldCost;
+  }
+  state.ownedSkins[id] = true;
+  state.equippedSkins[s.tier] = id;
+  playTone(880, 0.2, "triangle", 0.1);
+  toast(`스킨 획득 & 장착! ${s.name}`);
+  saveState(); renderAll(); openSkinShop();
+}
+
+function toggleEquipSkin(id) {
+  const s = SKINS.find(x => x.id === id); if (!s) return;
+  if (!state.equippedSkins) state.equippedSkins = {};
+  if (state.equippedSkins[s.tier] === id) delete state.equippedSkins[s.tier];
+  else state.equippedSkins[s.tier] = id;
+  playTone(620, 0.1, "triangle", 0.08);
+  saveState(); renderAll(); openSkinShop();
+}
+
+function heroFullImg(tier) {
+  const src = getHeroArt(tier);
+  if (src) {
+    const h = HEROES[tier - 1] || HEROES[0];
+    const col = getHeroFxColor(tier);
+    return `<img src="${src}" alt="${h.name}" style="filter:drop-shadow(0 0 ${tier>=15?18:10}px ${col}cc)">`;
+  }
+  return heroSvg(tier, 128);
+}
+
+// ===== ANIME CEL-SHADED ILLUSTRATED PORTRAITS (WITH REAL GENERATED ART WHEN AVAILABLE) =====
+function animeEyes(lx, rx, y, iris, angry = false, glow = false) {
+  const brow = angry
+    ? `<path d="M${lx-6} ${y-7} L${lx+5} ${y-3.5} M${rx+6} ${y-7} L${rx-5} ${y-3.5}" stroke="#0b0f18" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<path d="M${lx-5} ${y-5.5} Q${lx} ${y-8} ${lx+5} ${y-5.5} M${rx-5} ${y-5.5} Q${rx} ${y-8} ${rx+5} ${y-5.5}" stroke="#0b0f18" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (glow) {
+    return `${brow}
+      <ellipse cx="${lx}" cy="${y}" rx="4.4" ry="3.2" fill="#0b0f18"/>
+      <ellipse cx="${rx}" cy="${y}" rx="4.4" ry="3.2" fill="#0b0f18"/>
+      <ellipse cx="${lx}" cy="${y}" rx="3.4" ry="2.2" fill="${iris}"/>
+      <ellipse cx="${rx}" cy="${y}" rx="3.4" ry="2.2" fill="${iris}"/>
+      <circle cx="${lx-1}" cy="${y-0.8}" r="1.1" fill="#fff"/>
+      <circle cx="${rx-1}" cy="${y-0.8}" r="1.1" fill="#fff"/>`;
+  }
+  return `${brow}
+    <ellipse cx="${lx}" cy="${y}" rx="4.6" ry="3.8" fill="#fff" stroke="#0b0f18" stroke-width="1.3"/>
+    <ellipse cx="${rx}" cy="${y}" rx="4.6" ry="3.8" fill="#fff" stroke="#0b0f18" stroke-width="1.3"/>
+    <circle cx="${lx+0.5}" cy="${y+0.3}" r="2.6" fill="${iris}"/>
+    <circle cx="${rx-0.5}" cy="${y+0.3}" r="2.6" fill="${iris}"/>
+    <circle cx="${lx+0.5}" cy="${y+0.4}" r="1.3" fill="#0b0f18"/>
+    <circle cx="${rx-0.5}" cy="${y+0.4}" r="1.3" fill="#0b0f18"/>
+    <circle cx="${lx-1.2}" cy="${y-1.2}" r="1.2" fill="#fff"/>
+    <circle cx="${rx-1.8}" cy="${y-1.2}" r="1.2" fill="#fff"/>`;
+}
+
+function animeNoseMouth(y, mouth = "smirk") {
+  const m = mouth === "grin"
+    ? `<path d="M26 ${y+6} Q32 ${y+11} 38 ${y+6}" fill="#fff" stroke="#0b0f18" stroke-width="1.5"/>`
+    : mouth === "grit"
+    ? `<rect x="26" y="${y+5}" width="12" height="5" rx="2" fill="#fff" stroke="#0b0f18" stroke-width="1.4"/><line x1="26" y1="${y+7.5}" x2="38" y2="${y+7.5}" stroke="#0b0f18" stroke-width="1"/>`
+    : mouth === "serious"
+    ? `<path d="M27 ${y+7} Q32 ${y+6} 37 ${y+7}" stroke="#0b0f18" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M27 ${y+6.5} Q33 ${y+10} 38 ${y+5.5}" stroke="#0b0f18" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  return `<path d="M32 ${y-1} L30.8 ${y+2.5} L33.2 ${y+2.8}" stroke="#c28e72" stroke-width="1.2" fill="none" stroke-linecap="round"/>${m}`;
+}
+
+function heroSvg(tier, size = 48) {
+  const h = HEROES[tier - 1] || HEROES[0];
+  const src = getHeroArt(tier);
+  if (src) {
+    return `<img src="${src}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${h.acc};box-shadow:0 0 ${tier>=15?10:4}px ${h.acc}66">`;
+  }
+  let art = "";
+  const bgBurst = `<path d="M32 32 L12 0 L24 0 Z M32 32 L40 0 L52 0 Z M32 32 L64 14 L64 26 Z M32 32 L0 14 L0 26 Z" fill="#fff" opacity="0.1"/>`;
+  switch (tier) {
+    case 1: // Black Widow (anime red hair + fierce green eyes!)
+      art = `<path d="M8 62 C12 42 52 42 56 62" fill="#181c24" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M13 24 C12 6 52 6 51 24 L54 44 L44 38 L20 38 L10 44 Z" fill="#b91c1c" stroke="#0b0f18" stroke-width="1.8"/>
+             <ellipse cx="32" cy="30" rx="13.5" ry="14.5" fill="#fde0cd" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M16 24 C20 12 44 12 48 24 L42 19 L34 25 L26 18 L20 24 Z" fill="#dc2626" stroke="#0b0f18" stroke-width="1.4"/>
+             ${animeEyes(25.5, 38.5, 29, "#22c55e", true)}
+             ${animeNoseMouth(34, "smirk")}
+             <polygon points="32,46 28,51 32,56 36,51" fill="#ff3b5c" stroke="#0b0f18" stroke-width="1"/>`;
+      break;
+    case 2: // Hawkeye (visor + spiky hair + bow!)
+      art = `<path d="M49 8 Q59 32 49 58" fill="none" stroke="#c084fc" stroke-width="3.2"/>
+             <path d="M8 62 C12 42 52 42 56 62" fill="#2e1065" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="13.5" ry="14.5" fill="#fbd7bf" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M16 22 L20 9 L28 16 L34 7 L40 16 L48 11 L46 23 Z" fill="#78350f" stroke="#0b0f18" stroke-width="1.5"/>
+             ${animeEyes(25.5, 38.5, 29, "#a855f7", true)}
+             ${animeNoseMouth(34, "smirk")}`;
+      break;
+    case 3: // Daredevil (red horned cowl + jawline!)
+      art = `<path d="M8 62 C12 42 52 42 56 62" fill="#7f1d1d" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="13.5" ry="15" fill="#b91c1c" stroke="#0b0f18" stroke-width="2"/>
+             <polygon points="20,16 22,5 28,15" fill="#dc2626" stroke="#0b0f18" stroke-width="1.5"/>
+             <polygon points="44,16 42,5 36,15" fill="#dc2626" stroke="#0b0f18" stroke-width="1.5"/>
+             <path d="M20 33 L44 33 C42 44 22 44 20 33 Z" fill="#f5c9b0" stroke="#0b0f18" stroke-width="1.5"/>
+             ${animeEyes(25.5, 38.5, 27, "#fb7185", true, true)}
+             ${animeNoseMouth(34, "serious")}`;
+      break;
+    case 4: // Punisher (slick dark hair + stern jaw + skull vest!)
+      art = `<path d="M6 62 L13 42 L51 42 L58 62 Z" fill="#0f172a" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="29" rx="13" ry="14" fill="#eec0a4" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M18 22 C18 8 46 8 46 22 L42 17 L32 21 L22 17 Z" fill="#111827" stroke="#0b0f18" stroke-width="1.5"/>
+             ${animeEyes(26, 38, 28, "#334155", true)}
+             ${animeNoseMouth(33, "grit")}
+             <path d="M24 46 C24 42 40 42 40 46 L38 56 L34 56 L34 53 L30 53 L30 56 L26 56 Z" fill="#f8fafc"/>
+             <circle cx="29" cy="48.5" r="1.8" fill="#0f172a"/><circle cx="35" cy="48.5" r="1.8" fill="#0f172a"/>`;
+      break;
+    case 5: // Captain America (helmet + blue eyes + shield!)
+      art = `<path d="M8 62 C12 42 52 42 56 62" fill="#1d4ed8" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="13.5" ry="14.5" fill="#1d4ed8" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M20 33 L44 33 C42 44 22 44 20 33 Z" fill="#fbd7bf" stroke="#0b0f18" stroke-width="1.4"/>
+             <text x="32" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">A</text>
+             ${animeEyes(25.5, 38.5, 28, "#38bdf8", false)}
+             ${animeNoseMouth(34, "smirk")}
+             <circle cx="49" cy="48" r="11" fill="#dc2626" stroke="#fff" stroke-width="2.2"/>
+             <circle cx="49" cy="48" r="6.5" fill="#1d4ed8" stroke="#fff" stroke-width="1.6"/>
+             <polygon points="49,43.5 50.2,47 53.5,47 50.8,49 51.8,52.5 49,50.5 46.2,52.5 47.2,49 44.5,47 47.8,47" fill="#fff"/>`;
+      break;
+    case 6: // DEADPOOL (expressive anime mask eyes + katanas!)
+      art = `<line x1="8" y1="8" x2="56" y2="56" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+             <line x1="56" y1="8" x2="8" y2="56" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+             <path d="M8 62 C13 42 51 42 56 62" fill="#991b1b" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="14.5" ry="16" fill="#dc2626" stroke="#0b0f18" stroke-width="2.2"/>
+             <path d="M18 22 Q27 16 29 31 Q22 37 18 22Z" fill="#0f0f0f"/>
+             <path d="M46 22 Q37 16 35 31 Q42 37 46 22Z" fill="#0f0f0f"/>
+             <path d="M21 26 Q25 22 27 27 Q24 29 21 26Z" fill="#fff"/>
+             <path d="M43 26 Q39 22 37 27 Q40 29 43 26Z" fill="#fff"/>
+             <path d="M26 39 Q32 42 38 38" stroke="#7f1d1d" stroke-width="1.8" fill="none"/>`;
+      break;
+    case 7: // Wolverine (iconic yellow cowl + fierce grin + claws!)
+      art = `<path d="M6 62 L14 42 L50 42 L58 62 Z" fill="#eab308" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="13.5" ry="14" fill="#eab308" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M10 10 L25 23 L39 23 L54 10 L46 34 L18 34 Z" fill="#0f172a" stroke="#0b0f18" stroke-width="1.5"/>
+             <path d="M20 33 L44 33 C42 44 22 44 20 33 Z" fill="#f1c2a3" stroke="#0b0f18" stroke-width="1.4"/>
+             ${animeEyes(25.5, 38.5, 28, "#f8fafc", true, true)}
+             ${animeNoseMouth(34, "grit")}
+             <path d="M46 58 L59 35 M50 60 L61 40 M42 56 L53 32" stroke="#f1f5f9" stroke-width="2.6" stroke-linecap="round"/>`;
+      break;
+    case 8: // Spider-Man (dynamic web mask + large anime eyes!)
+      art = `<path d="M8 62 C12 42 52 42 56 62" fill="#2563eb" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="14.5" ry="16" fill="#dc2626" stroke="#0b0f18" stroke-width="2.2"/>
+             <path d="M32 14 L32 46 M18 30 L46 30 M20 19 L44 41 M44 19 L20 41" stroke="#0b0f18" stroke-width="1.2" opacity="0.5"/>
+             <path d="M18 27 Q26 19 31 32 Q22 36 18 27Z" fill="#fff" stroke="#0b0f18" stroke-width="2.2"/>
+             <path d="M46 27 Q38 19 33 32 Q42 36 46 27Z" fill="#fff" stroke="#0b0f18" stroke-width="2.2"/>`;
+      break;
+    case 9: // VENOM (huge fierce anime eyes, jagged teeth, wild tongue, tendrils!)
+      art = `<path d="M4 18 Q18 28 10 46 M60 14 Q44 26 54 48 M16 4 Q28 16 22 30" stroke="#1e293b" stroke-width="5" fill="none" stroke-linecap="round"/>
+             <ellipse cx="32" cy="31" rx="18" ry="20" fill="#090d14" stroke="#94a3b8" stroke-width="2"/>
+             <path d="M14 21 Q25 11 30 28 Q19 32 14 21Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+             <path d="M50 21 Q39 11 34 28 Q45 32 50 21Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+             <path d="M15 35 Q32 46 49 35 Q42 52 32 52 Q22 52 15 35Z" fill="#991b1b" stroke="#0b0f18" stroke-width="1.5"/>
+             <path d="M18 37 L21 43 L25 38 L29 44 L32 38 L35 44 L39 38 L43 43 L46 37" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+             <path d="M30 44 Q38 58 49 52" stroke="#ff3b5c" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 10: // Iron Man (sleek anime mecha faceplate + glowing arc!)
+      art = `<path d="M8 62 L15 42 L49 42 L56 62 Z" fill="#b91c1c" stroke="#0b0f18" stroke-width="2"/>
+             <circle cx="32" cy="51" r="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+             <path d="M17 28 C17 10 47 10 47 28 L44 42 L20 42 Z" fill="#dc2626" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M21 17 L43 17 L41 38 L32 42 L23 38 Z" fill="#facc15" stroke="#0b0f18" stroke-width="1.5"/>
+             <path d="M22 26 L30 28 L29 30 L22 29 Z M42 26 L34 28 L35 30 L42 29 Z" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1"/>`;
+      break;
+    case 11: // Hulk (enraged anime brow + glowing green eyes + roaring teeth!)
+      art = `<path d="M2 62 C6 36 58 36 62 62" fill="#15803d" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="30" rx="16.5" ry="15.5" fill="#22c55e" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M15 20 L22 9 L30 15 L36 8 L44 15 L49 21 L42 18 L32 22 L22 18 Z" fill="#052e16" stroke="#0b0f18" stroke-width="1.4"/>
+             ${animeEyes(25, 39, 29, "#d9f99d", true)}
+             ${animeNoseMouth(34, "grit")}`;
+      break;
+    case 12: // GHOST RIDER (blazing anime skull + glowing fire eyes + hellfire chain!)
+      art = `<path d="M32 2 C43 10 51 18 46 31 C53 25 56 36 47 43 L17 43 C8 36 11 25 18 31 C13 18 21 10 32 2Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.2"/>
+             <path d="M32 7 C39 14 44 21 40 30 C45 27 44 36 39 40 L25 40 C20 36 19 27 24 30 C20 21 25 14 32 7Z" fill="#fde047"/>
+             <ellipse cx="32" cy="31" rx="12" ry="14" fill="#f8fafc" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M22 25 L30 28 L28 32 L22 30 Z M42 25 L34 28 L36 32 L42 30 Z" fill="#0b0f18"/>
+             <circle cx="26" cy="29" r="2" fill="#fb923c"/><circle cx="38" cy="29" r="2" fill="#fb923c"/>
+             <path d="M26 38 L38 38 M28 36 L28 42 M32 36 L32 42 M36 36 L36 42" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M6 54 Q32 44 58 56" stroke="#fb923c" stroke-width="4.5" stroke-dasharray="6 3" fill="none"/>`;
+      break;
+    case 13: // Thor (winged helm + blonde anime hair + lightning eyes!)
+      art = `<path d="M6 62 L16 40 L48 40 L58 62 Z" fill="#b91c1c" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M14 26 L18 46 L46 46 L50 26 Z" fill="#facc15" stroke="#0b0f18" stroke-width="1.4"/>
+             <ellipse cx="32" cy="30" rx="13" ry="14" fill="#fbd7bf" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M15 20 L49 20 L46 26 L18 26 Z" fill="#cbd5e1" stroke="#0b0f18" stroke-width="1.6"/>
+             <path d="M10 10 L18 22 M54 10 L46 22" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+             ${animeEyes(25.5, 38.5, 30, "#38bdf8", true, true)}
+             ${animeNoseMouth(34, "grin")}`;
+      break;
+    case 14: // Doctor Strange (mandala + goatee + glowing eyes!)
+      art = `<circle cx="32" cy="32" r="27" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3"/>
+             <path d="M8 62 C11 36 22 30 32 41 C42 30 53 36 56 62 Z" fill="#dc2626" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="32" cy="28" rx="13" ry="14" fill="#f5c9b0" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M18 22 C19 9 45 9 46 22 L40 16 L32 21 L24 16 Z" fill="#1e293b" stroke="#0b0f18" stroke-width="1.4"/>
+             ${animeEyes(25.5, 38.5, 27.5, "#fbbf24", false)}
+             ${animeNoseMouth(32, "serious")}
+             <path d="M29 41 L32 44 L35 41 Z" fill="#1e293b"/>
+             <circle cx="32" cy="49" r="4.5" fill="#4ade80" stroke="#fde047" stroke-width="1.8"/>`;
+      break;
+    case 15: // Scarlet Witch (crimson tiara + glowing eyes + hair!)
+      art = `<circle cx="32" cy="32" r="26" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2"/>
+             <path d="M12 24 C10 42 14 58 20 58 L44 58 C50 58 54 42 52 24 Z" fill="#7c2d12" stroke="#0b0f18" stroke-width="1.5"/>
+             <ellipse cx="32" cy="30" rx="13" ry="14" fill="#fde0cd" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M16 17 L24 26 L32 8 L40 26 L48 17 L45 27 L19 27 Z" fill="#e11d48" stroke="#0b0f18" stroke-width="1.5"/>
+             ${animeEyes(25.5, 38.5, 30, "#ff3b5c", true, true)}
+             ${animeNoseMouth(35, "smirk")}`;
+      break;
+    case 16: // Captain Marvel (mohawk gold + binary glowing eyes!)
+      art = `<circle cx="32" cy="32" r="27" fill="rgba(253,224,71,0.22)"/>
+             <path d="M8 62 L16 40 L48 40 L56 62 Z" fill="#1d4ed8" stroke="#0b0f18" stroke-width="2"/>
+             <polygon points="32,42 34,47 39,47 35,50 36.5,55 32,52 27.5,55 29,50 25,47 30,47" fill="#fde047"/>
+             <path d="M16 20 L32 5 L48 20 L44 33 L20 33 Z" fill="#facc15" stroke="#0b0f18" stroke-width="1.5"/>
+             <ellipse cx="32" cy="29" rx="12.5" ry="13.5" fill="#fde0cd" stroke="#0b0f18" stroke-width="1.8"/>
+             ${animeEyes(26, 38, 29, "#fef08a", true, true)}
+             ${animeNoseMouth(34, "grin")}`;
+      break;
+    case 17: // Silver Surfer (chrome anime bust + cosmic surfboard!)
+      art = `<ellipse cx="32" cy="54" rx="25" ry="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>
+             <path d="M12 50 C16 36 48 36 52 50" fill="#cbd5e1" stroke="#0b0f18" stroke-width="1.8"/>
+             <ellipse cx="32" cy="27" rx="13" ry="15" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+             <path d="M24 20 Q32 14 40 20" stroke="#fff" stroke-width="2.5" fill="none" opacity="0.8"/>
+             ${animeEyes(26, 38, 27, "#bae6fd", false, true)}
+             ${animeNoseMouth(32, "serious")}`;
+      break;
+    case 18: // Odin (Allfather horned helm + beard + eyepatch + Gungnir!)
+      art = `<line x1="54" y1="6" x2="54" y2="60" stroke="#fde047" stroke-width="4"/>
+             <polygon points="54,2 48,13 60,13" fill="#fef08a" stroke="#0b0f18" stroke-width="1"/>
+             <path d="M8 62 C12 40 48 40 52 62" fill="#92400e" stroke="#0b0f18" stroke-width="2"/>
+             <ellipse cx="30" cy="29" rx="13" ry="14" fill="#f5c9b0" stroke="#0b0f18" stroke-width="1.8"/>
+             <path d="M17 33 Q30 50 43 33 L41 50 Q30 58 19 50 Z" fill="#f8fafc" stroke="#0b0f18" stroke-width="1.4"/>
+             <path d="M14 14 L22 22 L38 22 L46 14 L43 26 L17 26 Z" fill="#f59e0b" stroke="#0b0f18" stroke-width="1.6"/>
+             <circle cx="24" cy="28" r="2.6" fill="#38bdf8" stroke="#0b0f18" stroke-width="1"/>
+             <rect x="33" y="25.5" width="7" height="5" rx="1" fill="#0b0f18"/>`;
+      break;
+    case 19: // Sentry (blazing golden aura + flowing blonde hair!)
+      art = `<circle cx="32" cy="32" r="29" fill="rgba(254,240,138,0.34)"/>
+             <path d="M6 62 C10 38 54 38 58 62" fill="#1e3a8a" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M14 22 C10 6 54 6 50 22 L52 44 L12 44 Z" fill="#facc15" stroke="#0b0f18" stroke-width="1.6"/>
+             <ellipse cx="32" cy="29" rx="12.5" ry="13.5" fill="#fde0cd" stroke="#0b0f18" stroke-width="1.8"/>
+             ${animeEyes(26, 38, 29, "#fef08a", true, true)}
+             ${animeNoseMouth(34, "smirk")}
+             <circle cx="32" cy="51" r="6.5" fill="#facc15" stroke="#0b0f18" stroke-width="1.4"/>
+             <text x="32" y="55" text-anchor="middle" font-size="10" font-weight="900" fill="#1e3a8a">S</text>`;
+      break;
+    case 20: // LIVING TRIBUNAL (radiant golden godface + triple cosmic halo!)
+      art = `<polygon points="32,3 60,52 4,52" fill="none" stroke="#fde047" stroke-width="2.6"/>
+             <circle cx="32" cy="31" r="23" fill="rgba(168,85,247,0.42)" stroke="#fde047" stroke-width="2.2"/>
+             <ellipse cx="32" cy="30" rx="14.5" ry="17.5" fill="#facc15" stroke="#0b0f18" stroke-width="2"/>
+             <path d="M18 28 L25 22 L25 36 Z M46 28 L39 22 L39 36 Z" fill="#fef08a"/>
+             ${animeEyes(26, 38, 28, "#ffffff", true, true)}
+             <path d="M27 39 L37 39" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+             <path d="M22 18 L42 18" stroke="#fff" stroke-width="2.2"/>`;
+      break;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:block; filter:drop-shadow(0 0 ${tier>=16?12:5}px ${h.acc}99)">
+    <defs><radialGradient id="hbg${tier}" cx="50%" cy="35%" r="68%"><stop offset="0%" stop-color="${h.acc}" stop-opacity="0.48"/><stop offset="100%" stop-color="${h.color}"/></radialGradient></defs>
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hbg${tier})" stroke="${h.acc}" stroke-width="${tier>=12?2.8:2.2}"/>
+    ${bgBurst}${art}
+  </svg>`;
+}
+
+function villainSvg(v, size = 128, isBoss = false) {
+  const src = resolveAsset(`assets/v${v.id}.png`);
+  const bossGlow = isBoss ? `drop-shadow(0 0 18px ${v.acc}) drop-shadow(0 0 8px #ffcc33)` : `drop-shadow(0 6px 14px rgba(0,0,0,0.85)) drop-shadow(0 0 10px ${v.acc}99)`;
+  return `<img src="${src}" alt="${v.name}" style="width:${size}px;height:${size}px;object-fit:contain;filter:${bossGlow};display:block">`;
+}
+
+function getStageBg(stage) {
+  if (stage >= 50) return "assets/bg4_battleworld.png";
+  if (stage >= 30) return "assets/bg3_asgard.png";
+  if (stage >= 15) return "assets/bg2_hell.png";
+  return "assets/arena_bg.png";
+}
+
+function syncBgm() {
+  const a = document.getElementById("bgmAudio");
+  if (!a || !state) return;
+  a.volume = 0.34;
+  if (state.sound) {
+    a.play().catch(() => {});
+  } else {
+    a.pause();
+  }
+}
+
+let lastCutinAt = 0;
+let ultReadyAt = 0;
+let ultTimers = [];
+function skipCutin() {
+  const ov = document.getElementById("cutinOverlay");
+  if (ov) ov.classList.remove("play");
+  ultTimers.forEach(t => clearTimeout(t));
+  ultTimers = [];
+  if (state) executeUltimateSweep(getActiveHeroTier());
+}
+function triggerUltimateCutin(tier, force = false) {
+  const now = Date.now();
+  if (!force && (tier < 15 || now - lastCutinAt < 7500)) return;
+  lastCutinAt = now;
+  const h = HEROES[tier - 1];
+  const ov = document.getElementById("cutinOverlay");
+  const img = document.getElementById("cutinImg");
+  if (!ov || !img || !getHeroArt(tier)) return;
+  const col = getHeroFxColor(tier);
+  ov.style.setProperty("--cutin-acc", col);
+  img.src = getHeroArt(tier);
+  ov.classList.remove("play");
+  void ov.offsetWidth;
+  ov.classList.add("play");
+  flashArena(col, 0.45);
+  shakeArena("lg");
+}
+
+function executeUltimateSweep(tier) {
+  if (!tier) return;
+  let killed = 0, totalGold = 0, totalGems = 0, totalShards = 0;
+  for (let wave = 0; wave < 4; wave++) {
+    const isBoss = state.stage % 5 === 0;
+    const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
+    totalGold += goldGain; state.gold += goldGain; state.stats.kills++; killed++;
+    if (isBoss) {
+      const g = 8 + Math.floor(state.stage / 2);
+      totalGems += g; state.gems += g;
+      const sh = 6 + state.stage;
+      totalShards += sh; state.shards += sh;
+    } else {
+      const sh = Math.max(1, Math.floor(state.stage / 3));
+      totalShards += sh; state.shards += sh;
+    }
+    if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
+    setupStageHp(true);
+  }
+  triggerTierAttackFx(tier, true);
+  flashArena("#ffcc33", 0.55);
+  shakeArena("lg");
+  spawnDmgFloat("4× WIPE!!", "dmg-float mythic");
+  toast(`필살기 대폭발! ${killed}연속 격파 (+${fmt(totalGold)} G, 루비 +${totalGems})`);
+  saveState(); renderArena(); renderTop();
+}
+
+function castUltimateSkill() {
+  const tier = getActiveHeroTier();
+  if (!tier) return;
+  const now = Date.now();
+  if (now < ultReadyAt) {
+    toast(`필살기 충전 중! ${Math.ceil((ultReadyAt - now) / 1000)}초`);
+    return;
+  }
+  ultReadyAt = now + 28000;
+  ultTimers.forEach(t => clearTimeout(t));
+  ultTimers = [];
+  triggerUltimateCutin(tier, true);
+  playTone(110, 0.45, "sawtooth", 0.1);
+  ultTimers.push(setTimeout(() => playTone(220, 0.45, "triangle", 0.1), 1400));
+  ultTimers.push(setTimeout(() => playTone(380, 0.5, "sawtooth", 0.1), 3600));
+  ultTimers.push(setTimeout(() => playTone(620, 0.6, "triangle", 0.11), 6100));
+  ultTimers.push(setTimeout(() => triggerTierAttackFx(28, true), 5200));
+  ultTimers.push(setTimeout(() => triggerTierAttackFx(30, true), 6300));
+  ultTimers.push(setTimeout(() => {
+    const ov = document.getElementById("cutinOverlay");
+    if (ov) ov.classList.remove("play");
+    executeUltimateSweep(tier);
+  }, 7800));
+  renderArena();
+}
+
+// ===== LEGACY VECTOR FALLBACK (UNUSED — ALL 14 VILLAINS HAVE REAL ANIME ART!) =====
+function _unusedVillainFallback(v, size = 76, isBoss = false) {
+  let art = "";
+  switch (v.id) {
+    case 1: art = `<rect x="6" y="38" width="52" height="24" rx="8" fill="#f8fafc" stroke="#0b0f18" stroke-width="2"/><polygon points="32,39 26,58 38,58" fill="#4c1d95"/><ellipse cx="32" cy="25" rx="15" ry="14" fill="#eec0a4" stroke="#0b0f18" stroke-width="2"/>${animeEyes(25,39,24,"#475569",true)}${animeNoseMouth(29,"grit")}`; break;
+    case 2: art = `<path d="M16 14 L48 14 L52 38 L12 38 Z" fill="#6b21a8" stroke="#0b0f18" stroke-width="1.8"/><ellipse cx="32" cy="30" rx="13" ry="14.5" fill="#22c55e" stroke="#0b0f18" stroke-width="2"/>${animeEyes(25.5,38.5,28,"#fde047",true,true)}${animeNoseMouth(33,"grin")}<circle cx="50" cy="49" r="8" fill="#f97316" stroke="#fde047" stroke-width="2"/>`; break;
+    case 3: art = `<path d="M3 16 Q18 28 24 40 M61 16 Q46 28 40 40 M5 50 Q20 42 26 48 M59 50 Q44 42 38 48" stroke="#94a3b8" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="29" rx="13" ry="14" fill="#f1c2a3" stroke="#0b0f18" stroke-width="2"/><rect x="19" y="23" width="11" height="8" rx="3" fill="#facc15" stroke="#0b0f18" stroke-width="1.8"/><rect x="34" y="23" width="11" height="8" rx="3" fill="#facc15" stroke="#0b0f18" stroke-width="1.8"/>${animeNoseMouth(33,"smirk")}`; break;
+    case 4: art = `<path d="M6 12 Q20 26 12 50 M58 10 Q44 26 54 48" stroke="#dc2626" stroke-width="5.5" fill="none"/><ellipse cx="32" cy="30" rx="16" ry="18" fill="#991b1b" stroke="#0b0f18" stroke-width="2"/><path d="M16 20 Q27 14 30 28 Z M48 20 Q37 14 34 28 Z" fill="#fff"/><path d="M18 36 L23 44 L29 36 L35 44 L41 36 L46 43" stroke="#09090b" stroke-width="3.2" fill="none"/>`; break;
+    case 5: art = `<path d="M13 20 Q11 2 22 9 L26 22 M51 20 Q53 2 42 9 L38 22" stroke="#facc15" stroke-width="4.5" fill="none"/><ellipse cx="32" cy="31" rx="12.5" ry="14" fill="#fde0cd" stroke="#0b0f18" stroke-width="1.8"/><path d="M18 19 L46 19 L43 26 L21 26 Z" fill="#15803d" stroke="#0b0f18" stroke-width="1.4"/>${animeEyes(26,38,30,"#22c55e",true)}${animeNoseMouth(34,"smirk")}`; break;
+    case 6: art = `<path d="M16 17 L48 17 L45 45 L19 45 Z" fill="#64748b" stroke="#0b0f18" stroke-width="2"/><path d="M21 25 L30 28 L29 31 L21 29 Z M43 25 L34 28 L35 31 L43 29 Z" fill="#ef4444"/><path d="M22 37 L42 37" stroke="#ef4444" stroke-width="3.2"/>`; break;
+    case 7: art = `<path d="M10 6 L21 24 M21 3 L27 22 M43 22 L49 3 M54 6 L43 24" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="33" rx="12.5" ry="14" fill="#f8fafc" stroke="#0b0f18" stroke-width="1.8"/><path d="M19 22 L45 22 L41 28 L23 28 Z" fill="#065f46"/>${animeEyes(26,38,32,"#34d399",true,true)}${animeNoseMouth(36,"smirk")}`; break;
+    case 8: art = `<path d="M12 56 C15 34 49 34 52 56" fill="#450a0a" stroke="#0b0f18" stroke-width="2"/><ellipse cx="32" cy="29" rx="14" ry="15" fill="#dc2626" stroke="#0b0f18" stroke-width="2"/><path d="M17 17 L13 6 L26 14 M47 17 L51 6 L38 14" fill="#991b1b" stroke="#0b0f18" stroke-width="1.4"/>${animeEyes(25.5,38.5,28,"#fde047",true,true)}${animeNoseMouth(33,"grin")}`; break;
+    case 9: art = `<path d="M32 3 C47 13 54 28 43 47 L21 47 C10 28 17 13 32 3Z" fill="#a21caf" stroke="#0b0f18" stroke-width="1.8"/><path d="M32 9 C43 17 46 30 39 43 L25 43 C18 30 21 17 32 9Z" fill="#f472b6"/>${animeEyes(26,38,28,"#fef08a",true,true)}${animeNoseMouth(33,"grit")}`; break;
+    case 10: art = `<line x1="7" y1="55" x2="56" y2="8" stroke="#09090b" stroke-width="6"/><line x1="7" y1="55" x2="56" y2="8" stroke="#f8fafc" stroke-width="1.6"/><ellipse cx="32" cy="30" rx="13" ry="15" fill="#cbd5e1" stroke="#0b0f18" stroke-width="2"/>${animeEyes(26,38,29,"#facc15",true,true)}${animeNoseMouth(34,"grit")}`; break;
+    case 11: art = `<ellipse cx="32" cy="30" rx="17" ry="18" fill="#7e22ce" stroke="#0b0f18" stroke-width="2.2"/><path d="M23 39 L23 46 M27.5 40 L27.5 47 M32 40 L32 47 M36.5 40 L36.5 47 M41 39 L41 46" stroke="#4c1d95" stroke-width="2"/><rect x="17" y="13" width="30" height="8" rx="3" fill="#facc15" stroke="#0b0f18" stroke-width="1.4"/>${animeEyes(25,39,28,"#fef08a",true,true)}${animeNoseMouth(33,"smirk")}`; break;
+    case 12: art = `<path d="M6 6 L21 22 L43 22 L58 6 L47 36 L17 36 Z" fill="#a21caf" stroke="#f0abfc" stroke-width="2"/><rect x="21" y="21" width="22" height="26" rx="5" fill="#312e81" stroke="#0b0f18" stroke-width="1.8"/><rect x="24" y="28" width="6.5" height="4.5" fill="#e879f9"/><rect x="33.5" y="28" width="6.5" height="4.5" fill="#e879f9"/>`; break;
+    case 13: art = `<path d="M11 18 L18 5 L26 16 L32 3 L38 16 L46 5 L53 18 L45 26 L19 26 Z" fill="#18181b" stroke="#dc2626" stroke-width="1.6"/><ellipse cx="32" cy="35" rx="13.5" ry="14.5" fill="#e2e8f0" stroke="#0b0f18" stroke-width="2"/>${animeEyes(26,38,34,"#dc2626",true,true)}${animeNoseMouth(38,"grin")}`; break;
+    case 14: art = `<path d="M6 62 L17 12 L47 12 L58 62 Z" fill="#f8fafc" stroke="#0b0f18" stroke-width="2"/><path d="M20 20 L44 20 L42 43 L32 47 L22 43 Z" fill="#94a3b8" stroke="#fde047" stroke-width="2"/><rect x="23" y="27" width="7" height="4" fill="#fef08a"/><rect x="34" y="27" width="7" height="4" fill="#fef08a"/>`; break;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:block; filter:drop-shadow(0 0 ${isBoss?16:9}px ${v.acc}99)">
+    <polygon points="32,2 60,16 60,48 32,62 4,48 4,16" fill="${v.color}" stroke="${isBoss ? '#ffcc33' : v.acc}" stroke-width="${isBoss ? 3.5 : 2.2}"/>
+    ${art}
+  </svg>`;
+}
+
+// ===== EPIC CANVAS ATTACK FX ENGINE =====
+const fxEffects = [];
+let fxCanvas = null;
+let fxCtx = null;
+function initFxCanvas() {
+  fxCanvas = document.getElementById("fxCanvas");
+  if (!fxCanvas) return;
+  const resize = () => {
+    const r = fxCanvas.parentElement.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      fxCanvas.width = r.width;
+      fxCanvas.height = r.height;
+    }
+  };
+  resize();
+  window.addEventListener("resize", resize);
+}
+
+function flashArena(color = "#ffffff", alpha = 0.25) {
+  const el = document.getElementById("arenaFlash");
+  if (!el) return;
+  el.style.background = color;
+  el.style.opacity = String(alpha);
+  setTimeout(() => { el.style.opacity = "0"; }, 95);
+}
+
+// ===== RANDOMIZED ATTACK MOTIONS & BOSS HIT ZONES =====
+const ATTACK_MOVES = [
+  { cls: "atk-dash", delay: 140 },
+  { cls: "atk-leap", delay: 230 },
+  { cls: "atk-blink", delay: 170 },
+  { cls: "atk-hover", delay: 190 },
+  { cls: "atk-spin", delay: 190 },
+];
+const HIT_ZONES = [
+  { id: "head", fx: 0.50, fy: 0.20 },
+  { id: "chest", fx: 0.50, fy: 0.46 },
+  { id: "left", fx: 0.27, fy: 0.52 },
+  { id: "right", fx: 0.73, fy: 0.52 },
+  { id: "low", fx: 0.50, fy: 0.78 },
+];
+function pickHitZone() { return HIT_ZONES[Math.floor(Math.random() * HIT_ZONES.length)]; }
+function getCanvasPoint(el, fx, fy) {
+  if (!fxCanvas) return null;
+  const cr = fxCanvas.getBoundingClientRect();
+  const r = el ? el.getBoundingClientRect() : null;
+  if (!r || r.width <= 0 || cr.width <= 0) return null;
+  return { x: (r.left - cr.left) + r.width * fx, y: (r.top - cr.top) + r.height * fy };
+}
+function getBossHitPoint(zone) {
+  zone = zone || pickHitZone();
+  const p = getCanvasPoint(document.getElementById("villainSvg"), zone.fx, zone.fy);
+  if (p) return { x: p.x, y: p.y, zone };
+  return { x: fxCanvas.width * 0.68, y: fxCanvas.height * 0.45, zone };
+}
+function getHeroStrikeOrigin() {
+  const p = getCanvasPoint(document.getElementById("attackerSvg"), 0.55, 0.42);
+  if (p) return p;
+  return { x: 64, y: fxCanvas.height * 0.50 };
+}
+function startAttackMotion(tier) {
+  const atkBox = document.getElementById("attackerBox");
+  if (!atkBox) return ATTACK_MOVES[0];
+  const move = ATTACK_MOVES[Math.floor(Math.random() * ATTACK_MOVES.length)];
+  atkBox.style.setProperty("--atk-col", getHeroFxColor(tier));
+  ["atk-dash", "atk-leap", "atk-blink", "atk-hover", "atk-spin"].forEach(c => atkBox.classList.remove(c));
+  void atkBox.offsetWidth;
+  atkBox.classList.add(move.cls);
+  const wrap = document.getElementById("attackerSvg");
+  const baseImg = wrap ? wrap.querySelector("img:not(.atk-ghost)") : null;
+  if (baseImg && move.cls === "atk-blink") {
+    [30, 58].forEach((gx, i) => {
+      const g = baseImg.cloneNode(false);
+      g.removeAttribute("style");
+      g.className = "atk-ghost";
+      g.style.setProperty("--ghost-x", gx + "px");
+      g.style.animationDelay = (i * 0.06) + "s";
+      wrap.appendChild(g);
+    });
+  }
+  if (move.cls === "atk-spin" || move.cls === "atk-hover") {
+    const fxEl = document.createElement("div");
+    fxEl.className = move.cls === "atk-spin" ? "atk-vortex" : "atk-burst";
+    atkBox.appendChild(fxEl);
+  }
+  setTimeout(() => {
+    atkBox.classList.remove(move.cls);
+    atkBox.querySelectorAll(".atk-vortex, .atk-burst").forEach(e => e.remove());
+    if (wrap) wrap.querySelectorAll("img.atk-ghost").forEach(e => e.remove());
+  }, 520);
+  return move;
+}
+
+function triggerTierAttackFx(tier, isCrit = false, hit = null) {
+  if (!fxCanvas || !fxCanvas.width) return null;
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  const o = getHeroStrikeOrigin();
+  const x0 = o.x, y0 = o.y;
+  const hp = hit || getBossHitPoint();
+  const x1 = hp.x, y1 = hp.y;
+  const zone = hp.zone;
+  const hero = Object.assign({}, HEROES[tier - 1] || HEROES[0], { acc: getHeroFxColor(tier) });
+  const hasSkin = !!(state && state.equippedSkins && state.equippedSkins[tier]);
+  const now = performance.now();
+
+  // Extra grand shockwave ring when attacking with an equipped skin!
+  if (hasSkin) {
+    fxEffects.push({
+      kind: "ring", x: x1, y: y1, r: 8, maxR: 62 + tier * 2.2,
+      color: hero.acc, t0: now, dur: 360
+    });
+  }
+
+  // Base hit sparks scale with tier + skin bonus!
+  const pCount = Math.min(54, 6 + tier * 2 + (isCrit ? 10 : 0) + (hasSkin ? 8 : 0));
+  for (let i = 0; i < pCount; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = (1.5 + Math.random() * (2.5 + tier * 0.22));
+    fxEffects.push({
+      kind: "spark", x: x1, y: y1,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      r: 2 + Math.random() * (1.5 + tier * 0.14),
+      color: i % 2 === 0 ? hero.acc : (tier >= 18 ? "#fde047" : "#ffffff"),
+      life: 0, maxLife: 320 + tier * 18
+    });
+  }
+
+  // Tier-specific grand animations!
+  if (tier <= 4) {
+    fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 3, life: 0, maxLife: 180 });
+  } else if (tier === 5) { // Cap shield
+    fxEffects.push({ kind: "shield", x0, y0, x1, y1, life: 0, maxLife: 290 });
+  } else if (tier === 6 || tier === 7) { // Deadpool X-slash / Wolverine claws
+    fxEffects.push({ kind: "slash", x: x1, y: y1, count: tier === 6 ? 2 : 3, color: tier === 6 ? "#ff3b5c" : "#fef08a", life: 0, maxLife: 260 });
+  } else if (tier === 8) { // Spider web
+    fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: "#e2e8f0", w: 4, life: 0, maxLife: 220 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 44, color: "#e2e8f0", lw: 3, life: 0, maxLife: 280 });
+  } else if (tier === 9) { // VENOM tendrils + bite chomp!
+    fxEffects.push({ kind: "tendrils", x0, y0, x1, y1, color: "#111827", rim: "#e2e8f0", life: 0, maxLife: 340 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 58, color: "#f8fafc", lw: 4, life: 0, maxLife: 320 });
+    shakeArena("md");
+  } else if (tier === 10) { // Iron Man Repulsor beam
+    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: "#38bdf8", core: "#ffffff", w: 18, life: 0, maxLife: 300 });
+    flashArena("#bae6fd", 0.22);
+    shakeArena("md");
+  } else if (tier === 11) { // Hulk shockwave
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 95, color: "#4ade80", lw: 8, life: 0, maxLife: 380 });
+    flashArena("#4ade80", 0.22);
+    shakeArena("md");
+  } else if (tier === 12) { // GHOST RIDER Hellfire chain + ring!
+    fxEffects.push({ kind: "chain", x0, y0, x1, y1, color: "#fb923c", life: 0, maxLife: 380 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 98, color: "#ff5a1f", lw: 9, life: 0, maxLife: 420 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 65, color: "#fde047", lw: 5, life: 0, maxLife: 340 });
+    flashArena("#fb923c", 0.28);
+    shakeArena("md");
+  } else if (tier === 13) { // THOR sky lightning!
+    fxEffects.push({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#38bdf8", life: 0, maxLife: 360 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 110, color: "#7dd3fc", lw: 7, life: 0, maxLife: 400 });
+    flashArena("#e0f2fe", 0.35);
+    shakeArena("lg");
+  } else if (tier === 14) { // Dr. Strange golden mandala
+    fxEffects.push({ kind: "mandala", x: x1, y: y1, rMax: 78, color: "#fbbf24", life: 0, maxLife: 520 });
+    shakeArena("md");
+  } else if (tier === 15) { // Scarlet Witch chaos hex
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 130, color: "#fb7185", lw: 10, life: 0, maxLife: 460 });
+    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: "#e11d48", core: "#fda4af", w: 22, life: 0, maxLife: 340 });
+    flashArena("#fb7185", 0.28);
+    shakeArena("lg");
+  } else if (tier <= 18) { // Captain Marvel / Silver Surfer / Odin
+    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: hero.acc, core: "#ffffff", w: 28 + (tier - 15) * 6, life: 0, maxLife: 400 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 145, color: hero.acc, lw: 9, life: 0, maxLife: 480 });
+    fxEffects.push({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#fde047", life: 0, maxLife: 340 });
+    flashArena(hero.acc, 0.34);
+    shakeArena("lg");
+  } else { // Tiers 19-20 (Sentry & LIVING TRIBUNAL COSMIC JUDGMENT!!)
+    fxEffects.push({ kind: "judgment", x: x1, y: y1, rMax: 170, color: "#fde047", life: 0, maxLife: 620 });
+    fxEffects.push({ kind: "beam", x0: 0, y0: y1, x1: w, y1, color: "#c084fc", core: "#fef08a", w: 42, life: 0, maxLife: 450 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 185, color: "#fde047", lw: 12, life: 0, maxLife: 560 });
+    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 125, color: "#a855f7", lw: 8, life: 0, maxLife: 480 });
+    flashArena("#fef08a", 0.45);
+    shakeArena("lg");
+  }
+  return zone;
+}
+
+let lastFxTime = performance.now();
+function stepFx(now) {
+  const dt = Math.min(40, now - lastFxTime);
+  lastFxTime = now;
+  if (fxCtx && fxCanvas.width) {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = fxEffects.length - 1; i >= 0; i--) {
+      const f = fxEffects[i];
+      f.life += dt;
+      const p = Math.min(1, f.life / f.maxLife);
+      const a = 1 - p;
+      fxCtx.save();
+      fxCtx.globalAlpha = a;
+      if (f.kind === "spark") {
+        f.x += f.vx; f.y += f.vy;
+        fxCtx.fillStyle = f.color;
+        fxCtx.beginPath(); fxCtx.arc(f.x, f.y, f.r * (1 - p * 0.5), 0, Math.PI * 2); fxCtx.fill();
+      } else if (f.kind === "tracer") {
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = f.w;
+        fxCtx.beginPath(); fxCtx.moveTo(f.x0, f.y0); fxCtx.lineTo(f.x1, f.y1); fxCtx.stroke();
+      } else if (f.kind === "shield") {
+        const sx = f.x0 + (f.x1 - f.x0) * (p < 0.5 ? p * 2 : (1 - p) * 2);
+        const sy = f.y0 + (f.y1 - f.y0) * (p < 0.5 ? p * 2 : (1 - p) * 2);
+        fxCtx.fillStyle = "#dc2626"; fxCtx.beginPath(); fxCtx.arc(sx, sy, 13, 0, Math.PI * 2); fxCtx.fill();
+        fxCtx.fillStyle = "#fff"; fxCtx.beginPath(); fxCtx.arc(sx, sy, 9, 0, Math.PI * 2); fxCtx.fill();
+        fxCtx.fillStyle = "#1d4ed8"; fxCtx.beginPath(); fxCtx.arc(sx, sy, 5, 0, Math.PI * 2); fxCtx.fill();
+      } else if (f.kind === "slash") {
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 6 * a + 2; fxCtx.lineCap = "round";
+        for (let k = 0; k < f.count; k++) {
+          const off = (k - (f.count - 1) / 2) * 18;
+          fxCtx.beginPath();
+          fxCtx.moveTo(f.x - 36, f.y + off - 28);
+          fxCtx.lineTo(f.x + 36, f.y + off + 28);
+          fxCtx.stroke();
+        }
+      } else if (f.kind === "tendrils") {
+        for (let k = -1; k <= 1; k++) {
+          fxCtx.strokeStyle = f.rim; fxCtx.lineWidth = 9;
+          fxCtx.beginPath(); fxCtx.moveTo(f.x0, f.y0);
+          fxCtx.quadraticCurveTo((f.x0+f.x1)/2, f.y0 + k*44*Math.sin(p*Math.PI), f.x1, f.y1 + k*12);
+          fxCtx.stroke();
+          fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 5; fxCtx.stroke();
+        }
+      } else if (f.kind === "beam") {
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = f.w * (1 - p * 0.4); fxCtx.lineCap = "round";
+        fxCtx.beginPath(); fxCtx.moveTo(f.x0, f.y0); fxCtx.lineTo(f.x1, f.y1); fxCtx.stroke();
+        fxCtx.strokeStyle = f.core; fxCtx.lineWidth = f.w * 0.4 * (1 - p * 0.4); fxCtx.stroke();
+      } else if (f.kind === "chain") {
+        fxCtx.strokeStyle = "#ff7b29"; fxCtx.lineWidth = 7; fxCtx.setLineDash([12, 6]);
+        fxCtx.beginPath(); fxCtx.moveTo(f.x0, f.y0); fxCtx.quadraticCurveTo((f.x0+f.x1)/2, f.y0 - 30, f.x1, f.y1); fxCtx.stroke();
+        fxCtx.strokeStyle = "#fef08a"; fxCtx.lineWidth = 3; fxCtx.stroke();
+      } else if (f.kind === "lightning") {
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 10 * a + 2;
+        fxCtx.beginPath(); fxCtx.moveTo(f.x, 0);
+        for (let y = 18; y < f.y1; y += 22) fxCtx.lineTo(f.x + (Math.random() - 0.5) * 38, y);
+        fxCtx.stroke();
+        fxCtx.strokeStyle = "#fff"; fxCtx.lineWidth = 3; fxCtx.stroke();
+      } else if (f.kind === "ring") {
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = f.lw * a + 1;
+        fxCtx.beginPath(); fxCtx.arc(f.x, f.y, 12 + f.rMax * p, 0, Math.PI * 2); fxCtx.stroke();
+      } else if (f.kind === "mandala") {
+        fxCtx.translate(f.x, f.y); fxCtx.rotate(p * 3.5);
+        const r = 18 + f.rMax * Math.sin(p * Math.PI * 0.7);
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 3.5;
+        fxCtx.beginPath(); fxCtx.arc(0, 0, r, 0, Math.PI * 2); fxCtx.stroke();
+        fxCtx.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+        fxCtx.rotate(Math.PI / 4);
+        fxCtx.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+      } else if (f.kind === "judgment") {
+        fxCtx.translate(f.x, f.y); fxCtx.rotate(p * 2.2);
+        const r = 24 + f.rMax * p;
+        fxCtx.strokeStyle = f.color; fxCtx.lineWidth = 6 * a + 2;
+        fxCtx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const ang = (k * Math.PI * 2) / 3 - Math.PI / 2;
+          const px = Math.cos(ang) * r, py = Math.sin(ang) * r;
+          if (k === 0) fxCtx.moveTo(px, py); else fxCtx.lineTo(px, py);
+        }
+        fxCtx.closePath(); fxCtx.stroke();
+        fxCtx.beginPath(); fxCtx.arc(0, 0, r * 0.68, 0, Math.PI * 2); fxCtx.stroke();
+      }
+      fxCtx.restore();
+      if (f.life >= f.maxLife) fxEffects.splice(i, 1);
+    }
+  }
+  requestAnimationFrame(stepFx);
+}
+
+// ===== AUTH & SAVE =====
+let authMode = "login";
+let currentUser = null;
+let state = null;
+
+function defaultState(nick) {
+  return {
+    nick, gold: 200, gems: 40, shards: 15, stage: 1, maxStage: 1,
+    villainHp: 80, villainMaxHp: 80, board: [1, 1, 0, 0, 0, 0, 0, 0], maxSlots: 8,
+    discovered: { 1: true }, discoveredVillains: { 1: true }, heroLevels: {},
+    upgrades: { atk: 0, critRate: 0, critDmg: 0, goldBonus: 0, spawnSpeed: 0, slotUp: 0, craftLv: 0, synthLv: 0, rapidLv: 0, magnetLv: 0 },
+    skills: { powerShot: 1, shadowClone: 0, bombShot: 0, lightning: 0, hellfire: 0 },
+    stats: { merges: 0, kills: 0, spawns: 0, playSec: 0, hitCount: 0 },
+    questsClaimed: { merges: 0, kills: 0, spawns: 0, playSec: 0 },
+    autoAttack: true, magnet: false, repeatStage: false, sound: true, burningUntil: 0,
+    checkin: { streak: 0, lastClaimDate: "" }, spawnTimer: 0,
+  };
+}
+function vipAllHeroState(nick) {
+  const s = defaultState(nick);
+  s.gold = 9000000000;
+  s.gems = 99999;
+  s.shards = 99999;
+  s.maxSlots = 45;
+  s.upgrades.slotUp = 19;
+  s.board = Array.from({ length: 45 }, (_, i) => i + 1);
+  s.discovered = {};
+  HEROES.forEach(h => { s.discovered[h.t] = true; });
+  s.discoveredVillains = {};
+  VILLAINS.forEach(v => { s.discoveredVillains[v.id] = true; });
+  s.skills = { powerShot: 8, shadowClone: 8, bombShot: 8, lightning: 8, hellfire: 8 };
+  s.ownedSkins = {};
+  SKINS.forEach(sk => { s.ownedSkins[sk.id] = true; });
+  s.stage = 1; s.maxStage = 100;
+  s.villainMaxHp = getStageMaxHp(1); s.villainHp = s.villainMaxHp;
+  return s;
+}
+function getAccounts() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || "[]"); } catch (e) {}
+  if (!list.find(a => a.id === "jspeterr")) {
+    list.unshift({ id: "jspeterr", nick: "jspeterr", pinHash: simpleHash("1234"), vip: true });
+  }
+  return list;
+}
+function saveAccounts(list) { localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(list)); }
+function userKey(nick) { return "mm_u_" + encodeURIComponent(nick.trim().toLowerCase()); }
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+  document.getElementById("tabSignupBtn").classList.toggle("active", mode === "signup");
+  document.getElementById("authSubmitBtn").textContent = mode === "login" ? "출격하기" : "계정 만들고 시작하기";
+  document.getElementById("authError").textContent = "";
+}
+function renderSavedAccounts() {
+  const accts = getAccounts();
+  const box = document.getElementById("savedAccountsBox");
+  const list = document.getElementById("savedAcctList");
+  if (!accts.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  list.innerHTML = accts.map(a => `<button type="button" class="acct-chip" onclick="prefillNick('${a.nick.replace(/'/g, "\\'")}')">${a.nick}${a.vip ? ' (올히어로)' : ''}</button>`).join("");
+}
+function prefillNick(nick) { setAuthMode("login"); document.getElementById("authNick").value = nick; document.getElementById("authPin").focus(); }
+function simpleHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
+function submitAuth() {
+  const nick = document.getElementById("authNick").value.trim();
+  const pin = document.getElementById("authPin").value.trim();
+  const err = document.getElementById("authError");
+  if (nick.length < 1) { err.textContent = "닉네임을 입력해 주세요."; return; }
+  if (pin.length < 4) { err.textContent = "비밀번호를 4자리 이상 입력해 주세요."; return; }
+
+  // Built-in VIP master account: jspeterr / 1234
+  if (nick.toLowerCase() === "jspeterr" && pin === "1234") {
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem(userKey("jspeterr")) || "null"); } catch (e) {}
+    if (!loaded || Object.keys(loaded.discovered || {}).length < 45 || loaded.maxSlots < 45) {
+      loaded = vipAllHeroState("jspeterr");
+    }
+    if (!loaded.ownedSkins) loaded.ownedSkins = {};
+    SKINS.forEach(sk => { loaded.ownedSkins[sk.id] = true; });
+    localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
+    localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
+    enterGame("jspeterr", loaded, false);
+    toast(`VIP 계정! T1~T45 전 히어로 + 스킨 ${SKINS.length}종 전원 보유 완료!`);
+    return;
+  }
+
+  const accts = getAccounts();
+  const id = nick.toLowerCase();
+  const existing = accts.find(a => a.id === id);
+  if (authMode === "signup") {
+    if (existing) { err.textContent = "이미 있는 닉네임이에요. 로그인 탭을 이용해 주세요."; return; }
+    accts.push({ id, nick, pinHash: simpleHash(pin) });
+    saveAccounts(accts);
+    const fresh = defaultState(nick);
+    localStorage.setItem(userKey(nick), JSON.stringify(fresh));
+    localStorage.setItem(STORAGE_LAST_KEY, nick);
+    enterGame(nick, fresh, true);
+  } else {
+    if (!existing) { err.textContent = "없는 닉네임이에요. '새 계정 만들기'로 시작해 주세요."; return; }
+    if (existing.pinHash !== simpleHash(pin)) { err.textContent = "비밀번호가 맞지 않아요."; return; }
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem(userKey(existing.nick)) || "null"); } catch (e) {}
+    if (!loaded) loaded = defaultState(existing.nick);
+    loaded = Object.assign(defaultState(existing.nick), loaded);
+    loaded.upgrades = Object.assign(defaultState(existing.nick).upgrades, loaded.upgrades || {});
+    loaded.skills = Object.assign(defaultState(existing.nick).skills, loaded.skills || {});
+    loaded.stats = Object.assign(defaultState(existing.nick).stats, loaded.stats || {});
+    loaded.questsClaimed = Object.assign(defaultState(existing.nick).questsClaimed, loaded.questsClaimed || {});
+    loaded.checkin = Object.assign({ streak: 0, lastClaimDate: "" }, loaded.checkin || {});
+    localStorage.setItem(STORAGE_LAST_KEY, existing.nick);
+    enterGame(existing.nick, loaded, false);
+  }
+}
+function saveState() { if (!currentUser || !state) return; try { localStorage.setItem(userKey(currentUser), JSON.stringify(state)); } catch (e) {} }
+function manualSave() { saveState(); toast("진행상황 저장 완료!"); }
+function logout() {
+  saveState(); closeModal("accountModal"); currentUser = null; state = null;
+  localStorage.removeItem(STORAGE_LAST_KEY);
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  renderSavedAccounts();
+}
+function enterGame(nick, data, isNew) {
+  currentUser = nick; state = data;
+  while (state.board.length < state.maxSlots) state.board.push(0);
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("acctBtn").textContent = nick.slice(0, 4);
+  initFxCanvas();
+  setupStageHp(false);
+  renderAll();
+  syncBgm();
+  if (isNew || canClaimCheckin()) setTimeout(() => openCheckin(), 260);
+  toast(`${nick}님, 출격 완료!`);
+}
+
+// ===== GAME MATH (BOOSTED SATISFYING LEVEL SCALING!) =====
+function getHeroDmg(tier) {
+  if (tier <= 0) return 0;
+  const h = HEROES[tier - 1];
+  const hLv = state.heroLevels[tier] || 1;
+  return h.dmg * Math.pow(1.48, hLv - 1) * (1 + state.upgrades.atk * 0.38) * (1 + Math.max(0, state.skills.powerShot - 1) * 0.28) * (1 + getSkinBonus(tier));
+}
+function getBestHeroTier() { let best = 0; for (const t of state.board) if (t > best) best = t; return best; }
+function getActiveHeroTier() {
+  if (!state) return 0;
+  if (state.activeHeroTier && state.discovered[state.activeHeroTier]) return state.activeHeroTier;
+  return getBestHeroTier();
+}
+function setActiveHero(tier) {
+  if (!state.discovered[tier]) return;
+  state.activeHeroTier = tier;
+  playTone(720, 0.1, "triangle", 0.08);
+  toast(`메인 출격 히어로 변경: T${tier} ${HEROES[tier - 1].name}!`);
+  saveState();
+  closeModal("heroSelectModal");
+  closeModal("profileModal");
+  renderArena();
+}
+function openHeroSelectModal() {
+  let modal = document.getElementById("heroSelectModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "heroSelectModal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `<div class="modal-card">
+      <div class="modal-head"><div class="modal-title">메인 공격 히어로 교체</div><button type="button" class="close-btn" onclick="closeModal('heroSelectModal')">✕</button></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">발견한 히어로 중 원하는 캐릭터를 메인 전신으로 출격시킬 수 있어요!</div>
+      <div class="selector-grid" id="heroSelectGrid"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  const active = getActiveHeroTier();
+  const grid = document.getElementById("heroSelectGrid");
+  grid.innerHTML = HEROES.filter(h => state.discovered[h.t]).map(h => {
+    const isAct = h.t === active;
+    const hasArt = !!HERO_ART[h.t];
+    return `<div class="sel-card ${isAct?'active-sel':''} ${hasArt?'has-art':''}" onclick="setActiveHero(${h.t})">
+      <span class="sel-badge">T${h.t}</span>
+      ${hasArt ? '<span class="sel-art-badge">일러스트</span>' : ''}
+      ${heroSvg(h.t, 64)}
+      <div style="font-size:10px;font-weight:800;text-align:center;line-height:1.1">${h.name}</div>
+      ${isAct ? '<div style="font-size:9px;color:var(--gold);font-weight:900">출격중</div>' : ''}
+    </div>`;
+  }).join("");
+  modal.classList.remove("hidden");
+}
+function getVillainForStage(st) { return VILLAINS[Math.floor((st - 1) / 5) % VILLAINS.length]; }
+function getStageMaxHp(st) { return Math.floor(80 * Math.pow(1.62, st - 1) * (st % 5 === 0 ? 2.6 : 1)); }
+function getSpawnIntervalMs() { const b = Math.max(1200, 5200 - state.upgrades.spawnSpeed * 350); return isBurning() ? b * 0.38 : b; }
+function isBurning() { return state && Date.now() < state.burningUntil; }
+function getDpsEstimate() {
+  const best = getBestHeroTier(); if (!best) return 0;
+  const cr = Math.min(0.75, 0.08 + state.upgrades.critRate * 0.03);
+  const cd = 1.6 + state.upgrades.critDmg * 0.15;
+  return getHeroDmg(best) * (1 + cr * (cd - 1)) * (1 + state.skills.shadowClone * 0.08) * (isBurning() ? 1.8 : 1);
+}
+
+// ===== ACTIONS =====
+function setupStageHp(reset = true) {
+  state.villainMaxHp = getStageMaxHp(state.stage);
+  if (reset || state.villainHp <= 0 || state.villainHp > state.villainMaxHp) state.villainHp = state.villainMaxHp;
+  state.discoveredVillains[getVillainForStage(state.stage).id] = true;
+}
+function changeStage(delta) {
+  const next = state.stage + delta;
+  if (next < 1 || next > state.maxStage) return;
+  state.stage = next; setupStageHp(true); renderArena(); saveState();
+}
+function trySpawnHero(manual = false) {
+  const emptyIdx = state.board.findIndex((v, i) => i < state.maxSlots && v === 0);
+  if (emptyIdx === -1) { if (manual) toast("보드가 가득 찼어요! 합쳐서 칸을 비우세요."); return false; }
+  let spawnTier = 1 + Math.floor(state.upgrades.craftLv / 2);
+  if (state.upgrades.craftLv > 0 && Math.random() < 0.25) spawnTier += 1;
+  if (isBurning() && Math.random() < 0.45) spawnTier += 1;
+  spawnTier = Math.min(HEROES.length, spawnTier);
+  state.board[emptyIdx] = spawnTier; state.discovered[spawnTier] = true;
+  state.stats.spawns++; state.spawnTimer = 0;
+  playTone(520 + spawnTier * 30, 0.07, "triangle", 0.06);
+  renderBoard(emptyIdx); if (manual) renderTop();
+  return true;
+}
+function mergeSlots(fromIdx, toIdx) {
+  if (fromIdx === toIdx) return false;
+  const a = state.board[fromIdx], b = state.board[toIdx];
+  if (!a || !b || a !== b) return false;
+  if (a >= HEROES.length) { toast("이미 최종 단계 히어로예요!"); return false; }
+  let jump = 1;
+  if (Math.random() < Math.min(0.65, state.upgrades.synthLv * 0.06)) jump += 1;
+  if (Math.random() < Math.min(0.50, state.upgrades.rapidLv * 0.05)) jump += 1;
+  if (isBurning() && Math.random() < 0.25) jump += 1;
+  const newTier = Math.min(HEROES.length, a + jump);
+  state.board[fromIdx] = 0; state.board[toIdx] = newTier;
+  state.stats.merges++; state.shards += newTier;
+  const firstTime = !state.discovered[newTier];
+  if (firstTime) {
+    state.discovered[newTier] = true;
+    state.gems += 8 + newTier * 2;
+    toast(`신규 히어로! ${HEROES[newTier - 1].name} (+${8 + newTier * 2} 루비)`);
+    playTone(880, 0.16, "triangle", 0.1);
+  } else if (jump > 1) {
+    toast(`급속 성장! +${jump}단계 → ${HEROES[newTier - 1].name}`);
+    playTone(760, 0.12, "triangle", 0.09);
+  } else playTone(440 + newTier * 24, 0.09, "sine", 0.07);
+  saveState(); renderAll(toIdx); return true;
+}
+
+function showSkillBanner(txt) {
+  // No cheesy text banners — pure sleek visual flash & shake instead!
+  flashArena("#ffffff", 0.16);
+}
+
+function shakeArena(level = "sm") {
+  const el = document.getElementById("arena");
+  el.classList.remove("shake-sm", "shake-md", "shake-lg");
+  void el.offsetWidth;
+  el.classList.add("shake-" + level);
+}
+
+function performAttack(isManual = false) {
+  const best = getActiveHeroTier(); if (!best) return;
+  state.stats.hitCount++;
+  const h = HEROES[best - 1];
+  let dmg = getHeroDmg(best) * (isManual ? 1.15 : 1);
+  let label = "", cls = "dmg-float", isCrit = false;
+
+  if (Math.random() < Math.min(0.75, 0.08 + state.upgrades.critRate * 0.03)) {
+    dmg *= (1.6 + state.upgrades.critDmg * 0.15);
+    cls = best >= 16 ? "dmg-float mythic" : "dmg-float crit";
+    label = "!"; isCrit = true;
+  }
+  if (state.skills.shadowClone > 0 && Math.random() < Math.min(0.45, state.skills.shadowClone * 0.04)) {
+    dmg *= 2; cls = "dmg-float skill"; label = " 분신!"; showSkillBanner("분신술!");
+  }
+  if (state.skills.bombShot > 0 && state.stats.hitCount % 8 === 0) {
+    dmg *= 2.5 + state.skills.bombShot * 0.3; cls = "dmg-float skill"; label = " 폭탄!";
+    showSkillBanner("폭탄샷 폭발!"); shakeArena("lg");
+  }
+  if (state.skills.lightning > 0 && state.stats.hitCount % 12 === 0) {
+    dmg *= 3.2 + state.skills.lightning * 0.35; cls = "dmg-float mythic"; label = " 번개!";
+    showSkillBanner("스톰브레이커 낙뢰!"); shakeArena("lg");
+  }
+  if (state.skills.hellfire > 0 && best >= 12) {
+    dmg *= 1 + state.skills.hellfire * 0.18;
+  }
+
+  // Randomized anime attack motion + impact on a random boss hit zone (Ultimate cutscene ONLY on manual button tap!)
+  const move = startAttackMotion(best);
+  const hit = getBossHitPoint();
+
+  state.villainHp -= dmg;
+  setTimeout(() => {
+    if (!state) return;
+    triggerTierAttackFx(best, isCrit, hit);
+    spawnDmgFloat(fmt(dmg) + label, cls, hit);
+    const vAv = document.getElementById("villainSvg");
+    if (vAv) {
+      vAv.classList.remove("hit", "hit-head", "hit-chest", "hit-left", "hit-right", "hit-low");
+      void vAv.offsetWidth;
+      vAv.classList.add("hit", "hit-" + hit.zone.id);
+      setTimeout(() => vAv.classList.remove("hit", "hit-head", "hit-chest", "hit-left", "hit-right", "hit-low"), 120);
+    }
+    if (isManual) playTone(best >= 13 ? 180 : 280, 0.06, "sawtooth", 0.04);
+  }, move.delay);
+
+  if (state.villainHp <= 0) {
+    const isBoss = state.stage % 5 === 0;
+    const goldGain = Math.floor(25 * Math.pow(1.48, state.stage - 1) * (1 + state.upgrades.goldBonus * 0.15) * (isBoss ? 3.5 : 1));
+    state.gold += goldGain; state.stats.kills++;
+    if (isBoss) {
+      const gemGain = 8 + Math.floor(state.stage / 2);
+      state.gems += gemGain; state.shards += 6 + state.stage;
+      toast(`보스 처치! +${fmt(goldGain)} G, +${gemGain} 루비`);
+      flashArena("#ffcc33", 0.38); shakeArena("lg"); playTone(660, 0.2, "triangle", 0.1);
+    } else state.shards += Math.max(1, Math.floor(state.stage / 3));
+    if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
+    setupStageHp(true); saveState();
+  }
+  renderArena(); renderTop();
+}
+function manualAttack() { performAttack(true); }
+function spawnDmgFloat(text, cls, hit) {
+  const box = document.getElementById("villainBox");
+  const d = document.createElement("div");
+  d.className = cls; d.textContent = text;
+  let l = 38 + Math.random() * 28, t = 6 + Math.random() * 18;
+  if (hit && fxCanvas) {
+    const br = box.getBoundingClientRect();
+    const cr = fxCanvas.getBoundingClientRect();
+    if (br.width > 0 && cr.width > 0) {
+      l = Math.max(8, Math.min(92, ((hit.x + cr.left - br.left) / br.width) * 100));
+      t = Math.max(0, (hit.y + cr.top - br.top) - 18);
+    }
+  }
+  d.style.left = l + "%";
+  d.style.top = t + "px";
+  box.appendChild(d);
+  setTimeout(() => d.remove(), 700);
+}
+function toggleAutoAttack() { state.autoAttack = !state.autoAttack; saveState(); renderArena(); }
+function toggleRepeat() { state.repeatStage = !state.repeatStage; saveState(); renderArena(); }
+function toggleMagnet() { state.magnet = !state.magnet; saveState(); renderBoard(); }
+function toggleSound() { state.sound = !state.sound; saveState(); syncBgm(); document.getElementById("soundBtn").textContent = state.sound ? "음 ON" : "음 OFF"; }
+function activateBurning() {
+  if (isBurning()) return;
+  if (state.gems < 15) { toast("루비 15개가 필요해요!"); return; }
+  state.gems -= 15; state.burningUntil = Date.now() + 18000;
+  toast("버닝 모드 발동! 18초간 초고속 소환 & 고단계 확률 UP!");
+  showSkillBanner("버닝 모드 발동!");
+  flashArena("#ff7b29", 0.35); playTone(740, 0.2, "sawtooth", 0.08);
+  saveState(); renderAll();
+}
+
+// ===== CHARACTER PROFILE MODALS =====
+function openHeroProfileFromArena() {
+  const t = getActiveHeroTier();
+  if (t) openHeroModal(t);
+}
+function openVillainProfileFromArena() {
+  openVillainModal(getVillainForStage(state.stage).id);
+}
+function openHeroModal(tier) {
+  const h = HEROES[tier - 1];
+  const unlocked = !!state.discovered[tier];
+  const isAct = getActiveHeroTier() === tier;
+  const lv = state.heroLevels[tier] || 1;
+  const cost = Math.floor(80 * Math.pow(1.45, tier - 1) * Math.pow(1.38, lv - 1));
+  document.getElementById("profTitle").textContent = unlocked ? `T${tier} ${h.name}` : `T${tier} 미발견 히어로`;
+  document.getElementById("profBody").innerHTML = `
+    <div class="profile-stage" style="filter:${unlocked?'none':'grayscale(1) opacity(0.6)'}">
+      <div class="profile-tier-pill">TIER ${tier} · ${h.grade}</div>
+      <div style="height:210px;display:flex;align-items:center;justify-content:center">${heroFullImg(tier)}</div>
+      <div class="profile-fx-tag">시그니처 공격: ${h.fx}</div>
+      <div class="profile-lore">${unlocked ? h.lore : '보드를 합쳐서 이 히어로를 발견하세요!'}</div>
+    </div>
+    ${unlocked ? `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="lbl">현재 레벨</div><div class="val">Lv.${lv}</div></div>
+      <div class="stat-box"><div class="lbl">공격력</div><div class="val">${fmt(getHeroDmg(tier))}</div></div>
+    </div>
+    <button type="button" class="btn-primary" style="margin-bottom:8px;background:${isAct?'#334155':'linear-gradient(135deg,#2563eb,#7c3aed)'};box-shadow:0 4px 0 #1e1b4b" onclick="setActiveHero(${tier})">
+      ${isAct ? '현재 메인 출격중!' : '메인 공격 히어로로 출격시키기'}
+    </button>
+    <button type="button" class="btn-primary" ${state.gold < cost ? 'disabled' : ''} onclick="buyHeroLevel(${tier}); openHeroModal(${tier});">
+      ${state.gold < cost ? '골드 부족' : `레벨업 (${fmt(cost)} G)`}
+    </button>` : ''}`;
+  document.getElementById("profileModal").classList.remove("hidden");
+}
+function openVillainModal(id) {
+  const v = VILLAINS.find(x => x.id === id) || VILLAINS[0];
+  const unlocked = !!state.discoveredVillains[id];
+  document.getElementById("profTitle").textContent = unlocked ? v.name : "미발견 빌런";
+  document.getElementById("profBody").innerHTML = `
+    <div class="profile-stage" style="background:radial-gradient(circle at 50% 40%, ${v.acc}33, rgba(13,17,26,0.94)); filter:${unlocked?'none':'grayscale(1) opacity(0.6)'}">
+      <div class="profile-tier-pill" style="color:${v.acc}">BILLAIN #${v.id}</div>
+      ${villainSvg(v, 138, v.id >= 11)}
+      <div class="profile-lore">${unlocked ? v.desc : '스테이지를 돌파해서 만나보세요!'}</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="lbl">등장 구간</div><div class="val">${(id-1)*5+1}층 ~</div></div>
+      <div class="stat-box"><div class="lbl">보스 보상</div><div class="val">루비 + 조각</div></div>
+    </div>`;
+  document.getElementById("profileModal").classList.remove("hidden");
+}
+
+// ===== DRAG & TAP MERGE =====
+let selectedSlot = null, dragState = null;
+function onSlotPointerDown(idx, e) {
+  if (!state.board[idx]) { selectedSlot = null; renderBoard(); return; }
+  dragState = { from: idx, startX: e.clientX, startY: e.clientY, moved: false, ghost: null };
+}
+window.addEventListener("pointermove", (e) => {
+  if (!dragState) return;
+  if (!dragState.moved && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 8) {
+    dragState.moved = true;
+    const g = document.createElement("div"); g.className = "drag-ghost";
+    g.innerHTML = heroSvg(state.board[dragState.from], 72);
+    document.body.appendChild(g); dragState.ghost = g;
+  }
+  if (dragState.ghost) { dragState.ghost.style.left = e.clientX + "px"; dragState.ghost.style.top = e.clientY + "px"; }
+});
+window.addEventListener("pointerup", (e) => {
+  if (!dragState) return;
+  const ds = dragState; dragState = null;
+  if (ds.ghost) ds.ghost.remove();
+  if (ds.moved) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const slotEl = el ? el.closest("[data-slot]") : null;
+    if (slotEl) {
+      const toIdx = Number(slotEl.dataset.slot);
+      if (toIdx < state.maxSlots && toIdx !== ds.from) {
+        if (!mergeSlots(ds.from, toIdx)) {
+          const tmp = state.board[toIdx]; state.board[toIdx] = state.board[ds.from]; state.board[ds.from] = tmp;
+          renderBoard();
+        }
+        selectedSlot = null;
+      }
+    }
+    return;
+  }
+  const idx = ds.from;
+  if (selectedSlot === null) { selectedSlot = idx; renderBoard(); }
+  else if (selectedSlot === idx) { selectedSlot = null; renderBoard(); }
+  else { if (mergeSlots(selectedSlot, idx)) selectedSlot = null; else { selectedSlot = idx; renderBoard(); } }
+});
+
+// ===== UPGRADES / SKILLS / QUESTS =====
+let upgSub = "combat", codexSub = "heroes";
+function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderUpgrades(); }
+function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
+
+const COMBAT_UPGS = [
+  { key: "atk", name: "전체 공격력 강화", desc: "모든 히어로 공격력 +12%/Lv", base: 60, mult: 1.48, max: 60, res: "gold" },
+  { key: "critRate", name: "치명타 확률", desc: "치명타 확률 +3%/Lv (최대 75%)", base: 120, mult: 1.65, max: 22, res: "gold" },
+  { key: "critDmg", name: "치명타 피해", desc: "치명타 피해 +15%/Lv", base: 150, mult: 1.55, max: 40, res: "gold" },
+  { key: "goldBonus", name: "골드 획득량", desc: "빌런 골드 보상 +15%/Lv", base: 100, mult: 1.5, max: 50, res: "gold" },
+];
+const CRAFT_UPGS = [
+  { key: "spawnSpeed", name: "소환 속도 단축", desc: "자동 소환 시간 -0.35초/Lv", base: 120, mult: 1.7, max: 11, res: "gold" },
+  { key: "slotUp", name: "보드 칸수 확장", desc: "최대 히어로 슬롯 +2칸 (최대 45칸)", base: 20, mult: 1.75, max: 19, res: "gems" },
+  { key: "craftLv", name: "제작술", desc: "소환되는 기본 히어로 단계 상승!", base: 8, mult: 1.65, max: 20, res: "shards" },
+  { key: "synthLv", name: "합성술", desc: "합칠 때 +1단계 추가 점프 확률 +6%/Lv", base: 10, mult: 1.65, max: 10, res: "shards" },
+  { key: "rapidLv", name: "급속 성장", desc: "합칠 때 대성공 점프 확률 +5%/Lv", base: 12, mult: 1.7, max: 10, res: "shards" },
+  { key: "magnetLv", name: "자석 가속", desc: "자동 합치기 속도 향상", base: 15, mult: 1.75, max: 10, res: "gems" },
+];
+const SKILLS = [
+  { key: "powerShot", name: "파워샷", desc: "최고 단계 히어로 피해 +15%/Lv", base: 5, mult: 1.5, max: 30 },
+  { key: "shadowClone", name: "분신술", desc: "확률적으로 2배 분신 공격!", base: 12, mult: 1.6, max: 15 },
+  { key: "bombShot", name: "폭탄샷", desc: "8회마다 강력한 폭발 피해", base: 18, mult: 1.65, max: 15 },
+  { key: "lightning", name: "번개샷 (토르)", desc: "12회마다 천둥 번개 대피해", base: 25, mult: 1.7, max: 15 },
+  { key: "hellfire", name: "지옥불 참회 (고스트라이더)", desc: "12단계 이상 히어로 피해 +18%/Lv", base: 30, mult: 1.75, max: 15 },
+];
+const QUESTS = [
+  { key: "merges", name: "히어로 합치기", step: 15, gemReward: 6, unit: "회" },
+  { key: "kills", name: "빌런 처치", step: 10, gemReward: 8, unit: "명" },
+  { key: "spawns", name: "히어로 소환", step: 25, gemReward: 5, unit: "회" },
+  { key: "playSec", name: "누적 접속 시간", step: 120, gemReward: 10, unit: "초" },
+];
+function getCost(def, lv) { return Math.floor(def.base * Math.pow(def.mult, lv)); }
+function buyUpgrade(group, key) {
+  const def = (group === "combat" ? COMBAT_UPGS : CRAFT_UPGS).find(x => x.key === key);
+  const lv = state.upgrades[key] || 0; if (lv >= def.max) return;
+  const cost = getCost(def, lv); if (state[def.res] < cost) { toast("자원이 부족해요!"); return; }
+  state[def.res] -= cost; state.upgrades[key] = lv + 1;
+  if (key === "slotUp") { state.maxSlots = Math.min(45, 8 + state.upgrades.slotUp * 2); while (state.board.length < state.maxSlots) state.board.push(0); renderBoard(); }
+  playTone(620, 0.08, "triangle", 0.07); saveState(); renderAll();
+}
+function buyHeroLevel(tier) {
+  const lv = state.heroLevels[tier] || 1;
+  const cost = Math.floor(80 * Math.pow(1.45, tier - 1) * Math.pow(1.38, lv - 1));
+  if (state.gold < cost) { toast("골드가 부족해요!"); return; }
+  state.gold -= cost; state.heroLevels[tier] = lv + 1;
+  playTone(580, 0.08, "triangle", 0.06); saveState(); renderAll();
+}
+function buySkill(key) {
+  const def = SKILLS.find(x => x.key === key);
+  const lv = state.skills[key] || 0; if (lv >= def.max) return;
+  const cost = getCost(def, lv); if (state.shards < cost) { toast("히어로 조각이 부족해요!"); return; }
+  state.shards -= cost; state.skills[key] = lv + 1;
+  playTone(720, 0.1, "triangle", 0.08); saveState(); renderAll();
+}
+function claimQuest(key) {
+  const q = QUESTS.find(x => x.key === key);
+  const done = Math.floor((state.stats[key] || 0) / q.step);
+  const avail = done - (state.questsClaimed[key] || 0); if (avail <= 0) return;
+  state.questsClaimed[key] = done; state.gems += avail * q.gemReward;
+  toast(`보상 수령! 루비 +${avail * q.gemReward}`); playTone(880, 0.14, "triangle", 0.09);
+  saveState(); renderAll();
+}
+
+// ===== CHECK-IN =====
+function canClaimCheckin() { return state && state.checkin.lastClaimDate !== todayStr(); }
+function openCheckin() {
+  const box = document.getElementById("checkinGrid");
+  const streak = state.checkin.streak, todayDone = !canClaimCheckin();
+  const nextDay = todayDone ? ((streak - 1) % 7) + 1 : (streak % 7) + 1;
+  document.getElementById("checkinStreak").textContent = `연속 출석 ${streak}일차 · 매일 접속해서 루비와 히어로 조각을 챙기세요!`;
+  box.innerHTML = CHECKIN_REWARDS.map(r => {
+    const claimed = todayDone ? r.day <= nextDay : r.day < nextDay;
+    const isToday = !todayDone && r.day === nextDay;
+    return `<div class="checkin-day ${r.day===7?'day7':''} ${claimed?'claimed':''} ${isToday?'today':''}"><strong>Day ${r.day}</strong><div>${r.label}</div></div>`;
+  }).join("");
+  const btn = document.getElementById("claimCheckinBtn");
+  btn.disabled = todayDone; btn.textContent = todayDone ? "오늘 보상 수령 완료!" : `Day ${nextDay} 보상 받기`;
+  document.getElementById("checkinModal").classList.remove("hidden");
+}
+function claimCheckin() {
+  if (!canClaimCheckin()) return;
+  const day = (state.checkin.streak % 7) + 1, r = CHECKIN_REWARDS[day - 1];
+  state.gold += r.gold; state.gems += r.gems; state.shards += r.shards;
+  state.checkin.streak += 1; state.checkin.lastClaimDate = todayStr();
+  if (r.bonusHero) {
+    const empty = state.board.findIndex((v, i) => i < state.maxSlots && v === 0);
+    if (empty !== -1) { const bt = Math.min(HEROES.length, Math.max(4, getBestHeroTier())); state.board[empty] = bt; state.discovered[bt] = true; }
+  }
+  playTone(880, 0.2, "triangle", 0.1); saveState();
+  toast(`Day ${day} 보상! 골드+${fmt(r.gold)}, 루비+${r.gems}, 조각+${r.shards}`);
+  openCheckin(); renderAll();
+}
+function openAccountModal() {
+  document.getElementById("acctModalNick").textContent = `${state.nick} 사령관`;
+  document.getElementById("acctModalStats").textContent = `최고 ${state.maxStage}층 · 합성 ${state.stats.merges}회 · 발견 히어로 ${Object.keys(state.discovered).length}/${HEROES.length}`;
+  document.getElementById("accountModal").classList.remove("hidden");
+}
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+// ===== RENDER =====
+function switchTab(tab, btn) {
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAll();
+}
+function renderTop() {
+  document.getElementById("uiGold").textContent = fmt(state.gold);
+  document.getElementById("uiGems").textContent = fmt(state.gems);
+  document.getElementById("uiShards").textContent = fmt(state.shards);
+  document.getElementById("checkinDot").classList.toggle("hidden", !canClaimCheckin());
+}
+function renderArena() {
+  const isBoss = state.stage % 5 === 0, v = getVillainForStage(state.stage);
+  const arenaEl = document.getElementById("arena");
+  const bgUrl = getStageBg(state.stage);
+  if (arenaEl && arenaEl.dataset.bg !== bgUrl) {
+    arenaEl.dataset.bg = bgUrl;
+    arenaEl.style.backgroundImage = `linear-gradient(180deg, rgba(9,13,26,0.45) 0%, rgba(12,10,24,0.22) 55%, rgba(9,13,26,0.82) 100%), url("${bgUrl}")`;
+  }
+  document.getElementById("uiStage").innerHTML = `${state.stage}층${isBoss ? '<span class="boss-tag">BOSS</span>' : ''}`;
+  document.getElementById("prevStageBtn").disabled = state.stage <= 1;
+  document.getElementById("nextStageBtn").disabled = state.stage >= state.maxStage;
+  document.getElementById("uiDps").textContent = `DPS ${fmt(getDpsEstimate())}`;
+  // Bigger & more imposing villains as power tier increases!
+  const vSize = Math.min(182, 118 + Math.floor(v.id * 4.2) + (isBoss ? 14 : 0));
+  const vAvEl = document.getElementById("villainSvg");
+  vAvEl.style.width = vSize + "px";
+  vAvEl.style.height = vSize + "px";
+  vAvEl.innerHTML = villainSvg(v, vSize, isBoss);
+  document.getElementById("villainName").textContent = `${v.name} (Lv.${state.stage})`;
+  const pct = Math.max(0, Math.min(100, (state.villainHp / state.villainMaxHp) * 100));
+  document.getElementById("hpFill").style.width = pct + "%";
+  document.getElementById("hpText").textContent = `${fmt(Math.max(0, state.villainHp))} / ${fmt(state.villainMaxHp)}`;
+
+  const active = getActiveHeroTier();
+  const sBonus = active ? Math.round(getSkinBonus(active) * 100) : 0;
+  const atkSvgEl = document.getElementById("attackerSvg");
+  const atkArtSrc = active ? (getHeroArt(active) || "") : "";
+  const atkSig = active ? `${active}|${(state.equippedSkins && state.equippedSkins[active]) || ""}|${atkArtSrc.length}|${atkArtSrc.slice(-28)}` : "none";
+  if (atkSvgEl.dataset.sig !== atkSig) {
+    atkSvgEl.dataset.sig = atkSig;
+    atkSvgEl.innerHTML = active ? heroFullImg(active) : "";
+  }
+  document.getElementById("attackerName").textContent = active ? HEROES[active - 1].name : "대기중";
+  document.getElementById("attackerTier").textContent = active ? `T${active} · ${HEROES[active-1].grade}${sBonus ? ` · 스킨+${sBonus}%` : ''}` : "";
+
+  const autoBtn = document.getElementById("autoAtkBtn");
+  autoBtn.classList.toggle("on", state.autoAttack); autoBtn.textContent = state.autoAttack ? "자동전투 ON" : "자동전투 OFF";
+  const repBtn = document.getElementById("repeatBtn");
+  repBtn.classList.toggle("on", state.repeatStage); repBtn.textContent = state.repeatStage ? "구간반복 ON" : "구간반복 OFF";
+  const burnBtn = document.getElementById("burnBtn");
+  if (isBurning()) { burnBtn.classList.add("burning"); burnBtn.textContent = `버닝중 ${Math.ceil((state.burningUntil-Date.now())/1000)}초`; }
+  else { burnBtn.classList.remove("burning"); burnBtn.textContent = "버닝 (루비 15)"; }
+  const ultBtn = document.getElementById("ultBtn");
+  if (ultBtn) {
+    const rem = Math.ceil((ultReadyAt - Date.now()) / 1000);
+    if (rem > 0) { ultBtn.classList.add("cooling"); ultBtn.textContent = `필살기 ${rem}s`; }
+    else { ultBtn.classList.remove("cooling"); ultBtn.textContent = "필살기"; }
+  }
+}
+function renderBoard(popIdx = -1) {
+  const used = state.board.slice(0, state.maxSlots).filter(v => v > 0).length;
+  document.getElementById("spawnBtnSub").textContent = `${used} / ${state.maxSlots} · 자동 소환 중`;
+  const mBtn = document.getElementById("magnetBtn");
+  mBtn.classList.toggle("on", state.magnet); mBtn.querySelector("span").textContent = state.magnet ? "자석 ON" : "자석 OFF";
+  const counts = {};
+  for (let i = 0; i < state.maxSlots; i++) { const t = state.board[i]; if (t > 0 && t < HEROES.length) counts[t] = (counts[t] || 0) + 1; }
+  const grid = document.getElementById("mergeGrid");
+  const totalDraw = Math.max(state.maxSlots, 12);
+  let html = "";
+  for (let i = 0; i < totalDraw; i++) {
+    if (i >= state.maxSlots) { html += `<div class="slot locked"><span style="font-size:11px;color:var(--muted)">잠김</span></div>`; continue; }
+    const t = state.board[i];
+    if (!t) { html += `<div class="slot" data-slot="${i}"></div>`; continue; }
+    const h = HEROES[t - 1], lv = state.heroLevels[t] || 1;
+    const aura = t >= 19 ? "aura-mythic" : t >= 15 ? "aura-cosmic" : t >= 9 ? "aura-high" : "";
+    const cls = `slot ${aura} ${selectedSlot === i ? 'selected' : ''} ${counts[t] >= 2 && selectedSlot !== i ? 'match-hint' : ''} ${popIdx === i ? 'pop' : ''}`;
+    html += `<div class="${cls}" data-slot="${i}" onpointerdown="onSlotPointerDown(${i}, event)">
+      <span class="slot-tier">T${t}</span><span class="slot-lv">Lv.${lv}</span>
+      ${heroSvg(t, 44)}
+      <div class="slot-name">${h.name}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+function renderUpgrades() {
+  const el = document.getElementById("upgradeList");
+  if (upgSub === "hero") {
+    const discovered = Object.keys(state.discovered).map(Number).sort((a, b) => b - a);
+    el.innerHTML = discovered.map(t => {
+      const h = HEROES[t - 1], lv = state.heroLevels[t] || 1;
+      const cost = Math.floor(80 * Math.pow(1.45, t - 1) * Math.pow(1.38, lv - 1));
+      return `<div class="item-card tappable" onclick="openHeroModal(${t})">
+        ${heroSvg(t, 48)}
+        <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="item-lv">Lv.${lv}</span></div><div class="item-desc">공격력 ${fmt(getHeroDmg(t))} · ${h.fx}</div></div>
+        <button type="button" class="buy-btn" ${state.gold < cost ? 'disabled' : ''} onclick="event.stopPropagation(); buyHeroLevel(${t})"><span>강화</span><span>${fmt(cost)} G</span></button>
+      </div>`;
+    }).join("");
+    return;
+  }
+  const list = upgSub === "combat" ? COMBAT_UPGS : CRAFT_UPGS;
+  el.innerHTML = list.map(def => {
+    const lv = state.upgrades[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
+    const btnCls = def.res === "gems" ? "buy-btn gem" : def.res === "shards" ? "buy-btn shard" : "buy-btn";
+    const unit = def.res === "gems" ? "루비" : def.res === "shards" ? "조각" : "G";
+    return `<div class="item-card"><div class="item-info"><div class="item-title">${def.name} <span class="item-lv">Lv.${lv}/${def.max}</span></div><div class="item-desc">${def.desc}</div></div>
+      <button type="button" class="${btnCls}" ${isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${upgSub}', '${def.key}')"><span>${isMax ? 'MAX' : '강화'}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
+  }).join("");
+}
+function renderSkills() {
+  document.getElementById("skillList").innerHTML = SKILLS.map(def => {
+    const lv = state.skills[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
+    return `<div class="item-card"><div class="item-info"><div class="item-title">${def.name} <span class="item-lv">Lv.${lv}/${def.max}</span></div><div class="item-desc">${def.desc}</div></div>
+      <button type="button" class="buy-btn shard" ${isMax || state.shards < cost ? 'disabled' : ''} onclick="buySkill('${def.key}')"><span>${isMax ? 'MAX' : (lv === 0 ? '해금' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} 조각</span>`}</button></div>`;
+  }).join("");
+}
+function renderQuests() {
+  let anyAvail = false;
+  document.getElementById("questList").innerHTML = QUESTS.map(q => {
+    const cur = state.stats[q.key] || 0, done = Math.floor(cur / q.step), avail = done - (state.questsClaimed[q.key] || 0);
+    if (avail > 0) anyAvail = true;
+    return `<div class="item-card"><div class="item-info"><div class="item-title">${q.name} <span class="item-lv">${cur} / ${(done+1)*q.step}${q.unit}</span></div><div class="item-desc">${q.step}${q.unit} 달성마다 루비 +${q.gemReward}</div></div>
+      <button type="button" class="buy-btn gem" ${avail <= 0 ? 'disabled' : ''} onclick="claimQuest('${q.key}')"><span>${avail > 0 ? '수령' : '진행중'}</span>${avail > 0 ? `<span>+${avail * q.gemReward} 루비</span>` : ''}</button></div>`;
+  }).join("");
+  document.getElementById("questDot").classList.toggle("hidden", !anyAvail);
+}
+function renderCodex() {
+  const el = document.getElementById("codexGrid");
+  const cTabs = document.querySelectorAll("#tab-codex .sub-tab");
+  if (cTabs.length >= 2) {
+    cTabs[0].textContent = `히어로 도감 (${HEROES.length})`;
+    cTabs[1].textContent = `빌런 도감 (${VILLAINS.length})`;
+  }
+  if (codexSub === "heroes") {
+    el.innerHTML = HEROES.map(h => {
+      const ok = !!state.discovered[h.t];
+      return `<div class="codex-card ${ok?'':'locked'} ${h.special?'special':''}" onclick="openHeroModal(${h.t})">
+        ${heroSvg(h.t, 48)}
+        <div style="min-width:0"><div style="font-size:12px;font-weight:800">T${h.t} ${ok ? h.name : '???'}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? h.fx : '합성해서 발견!'}</div></div>
+      </div>`;
+    }).join("");
+  } else {
+    el.innerHTML = VILLAINS.map(v => {
+      const ok = !!state.discoveredVillains[v.id];
+      return `<div class="codex-card ${ok?'':'locked'}" onclick="openVillainModal(${v.id})">
+        ${villainSvg(v, 48, v.id >= 11)}
+        <div style="min-width:0"><div style="font-size:12px;font-weight:800">${ok ? v.name : '???'}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? v.desc : '스테이지 진행!'}</div></div>
+      </div>`;
+    }).join("");
+  }
+}
+function renderAll(popIdx = -1) {
+  if (!state) return;
+  renderTop(); renderArena(); renderBoard(popIdx); renderUpgrades(); renderSkills(); renderQuests(); renderCodex();
+}
+
+// ===== GAME LOOP =====
+let lastTick = Date.now(), atkAcc = 0, magAcc = 0, secAcc = 0;
+setInterval(() => {
+  if (!state) return;
+  const now = Date.now(), dt = Math.min(250, now - lastTick); lastTick = now;
+  const interval = getSpawnIntervalMs(); state.spawnTimer += dt;
+  const progEl = document.getElementById("spawnProg");
+  if (progEl) progEl.style.width = Math.min(100, (state.spawnTimer / interval) * 100) + "%";
+  if (state.spawnTimer >= interval) trySpawnHero(false);
+  if (state.autoAttack) {
+    atkAcc += dt;
+    if (atkAcc >= (isBurning() ? 380 : 720)) { atkAcc = 0; performAttack(false); }
+  }
+  if (state.magnet) {
+    magAcc += dt;
+    if (magAcc >= Math.max(400, 1800 - state.upgrades.magnetLv * 140)) {
+      magAcc = 0; const seen = {};
+      for (let i = 0; i < state.maxSlots; i++) {
+        const t = state.board[i];
+        if (t > 0 && t < HEROES.length) {
+          if (seen[t] !== undefined) { mergeSlots(seen[t], i); break; }
+          seen[t] = i;
+        }
+      }
+    }
+  }
+  secAcc += dt;
+  if (secAcc >= 1000) {
+    secAcc -= 1000; state.stats.playSec++;
+    if (state.stats.playSec % 10 === 0) { saveState(); renderQuests(); }
+  }
+}, 100);
+
+// ===== BOOT =====
+fxCtx = document.getElementById("fxCanvas").getContext("2d");
+requestAnimationFrame(stepFx);
+renderSavedAccounts();
+const lastNick = localStorage.getItem(STORAGE_LAST_KEY);
+if (lastNick) {
+  const found = getAccounts().find(a => a.nick === lastNick);
+  if (found) {
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem(userKey(lastNick)) || "null"); } catch (e) {}
+    if (lastNick.toLowerCase() === "jspeterr" && (!loaded || Object.keys(loaded.discovered || {}).length < 45 || (loaded.maxSlots || 0) < 45 || Object.keys((loaded && loaded.ownedSkins) || {}).length < SKINS.length)) {
+      if (!loaded || Object.keys(loaded.discovered || {}).length < 45 || (loaded.maxSlots || 0) < 45) {
+        loaded = vipAllHeroState("jspeterr");
+      } else {
+        if (!loaded.ownedSkins) loaded.ownedSkins = {};
+        SKINS.forEach(sk => { loaded.ownedSkins[sk.id] = true; });
+      }
+      localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
+    }
+    if (loaded) enterGame(lastNick, Object.assign(defaultState(lastNick), loaded), false);
+  }
+}
+</script>
+</body>
+</html>
