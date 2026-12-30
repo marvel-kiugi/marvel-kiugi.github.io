@@ -763,6 +763,24 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   text-shadow: 0 1px 0 rgba(0,0,0,0.75);
 }
 @keyframes masterShift { from{background-position:0% 50%} to{background-position:300% 50%} }
+/* === T101~T130 SPECIAL MULTIVERSE BADGES (SP · 갓 / 마스터) === */
+.sp-pill { display:inline-block; font-size:8px; font-weight:900; padding:1px 4px; border-radius:99px; letter-spacing:.2px; white-space:nowrap; vertical-align:middle; line-height:1.5; }
+.sp-pill.god { background: linear-gradient(135deg,#fef08a,#f59e0b,#ec4899,#8b5cf6,#38bdf8); background-size:300% 100%; animation: godShift 1.8s linear infinite; color:#1b0b3a; border:1px solid #fff7cc; text-shadow:0 1px 0 rgba(255,255,255,.6); }
+.sp-pill.master { background: linear-gradient(135deg,#0b0b10,#991b1b,#f59e0b,#dc2626,#fde047); background-size:300% 100%; animation: masterShift 1.8s linear infinite; color:#fff7d6; border:1px solid #fde68a; text-shadow:0 1px 0 rgba(0,0,0,.75); }
+.coll-card.sp-god { border-color:#f59e0b; background: radial-gradient(circle at 50% 25%, rgba(251,191,36,0.32), rgba(24,33,53,0.94)); box-shadow:0 0 12px rgba(251,191,36,0.6); }
+.coll-card.sp-master { border-color:#dc2626; background: radial-gradient(circle at 50% 25%, rgba(220,38,38,0.36), rgba(15,10,14,0.96)); box-shadow:0 0 12px rgba(245,158,11,0.6); }
+.coll-card .coll-sp { position:absolute; top:17px; left:3px; z-index:2; font-size:7.5px; }
+.sum-card.sp-god { border-color:#f59e0b; box-shadow:0 0 13px rgba(251,191,36,0.7), 0 0 6px rgba(168,85,247,0.45); }
+.sum-card.sp-master { border-color:#dc2626; box-shadow:0 0 13px rgba(220,38,38,0.75), 0 0 6px rgba(245,158,11,0.55); }
+.sum-card .sum-sp { position:absolute; top:2px; right:3px; z-index:2; font-size:7.5px; padding:0 3px; }
+.sum-card.glow-sp-god { border-color:#f59e0b; background: radial-gradient(circle at 50% 30%, rgba(251,191,36,0.44), rgba(76,29,149,0.55), rgba(24,33,53,0.96)); box-shadow:0 0 16px rgba(251,191,36,0.8), 0 0 8px rgba(236,72,153,0.5); }
+.sum-card.glow-sp-master { border-color:#dc2626; background: radial-gradient(circle at 50% 30%, rgba(220,38,38,0.5), rgba(20,10,10,0.96)); box-shadow:0 0 16px rgba(220,38,38,0.85), 0 0 8px rgba(245,158,11,0.6); }
+.codex-card.sp-god { border-color:#f59e0b; box-shadow:0 0 8px rgba(251,191,36,0.45); }
+.codex-card.sp-master { border-color:#dc2626; box-shadow:0 0 8px rgba(220,38,38,0.45); }
+.profile-tier-pill.sp-god { background: linear-gradient(90deg,#fef08a,#f59e0b,#ec4899,#8b5cf6,#38bdf8); color:#1b0b3a; text-shadow:0 1px 0 rgba(255,255,255,.6); }
+.profile-tier-pill.sp-master { background: linear-gradient(90deg,#0b0b10,#991b1b,#dc2626,#f59e0b,#fde047); color:#fff7d6; text-shadow:0 1px 0 rgba(0,0,0,.75); }
+.squad-hero .sq-tag.sp-god { color:#1b0b3a; background: linear-gradient(135deg,#fef08a,#f59e0b,#ec4899,#8b5cf6,#38bdf8); border-color:#fff7cc; text-shadow:none; }
+.squad-hero .sq-tag.sp-master { color:#fff7d6; background: linear-gradient(135deg,#0b0b10,#991b1b,#dc2626,#f59e0b,#fde047); border-color:#fde68a; }
 
 .skin-card.secret-card {
   background: linear-gradient(135deg, #fff1f2, #fef9c3, #e0f2fe, #f3e8ff);
@@ -1172,7 +1190,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
     <h1 class="login-title">마블 히어로 키우기</h1>
-    <p class="login-sub">운(LUCK)을 올려 소환하고 T100 원 어보브 올까지!</p>
+    <p class="login-sub">운(LUCK)을 올려 소환하고 T130 스페셜 멀티버스까지!</p>
     <div class="login-tabs">
       <button type="button" class="login-tab active" id="tabLoginBtn" onclick="setAuthMode('login')">로그인</button>
       <button type="button" class="login-tab" id="tabSignupBtn" onclick="setAuthMode('signup')">새 계정 만들기</button>
@@ -1307,7 +1325,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
       <div class="collection-title">🦸 보유 히어로 컬렉션</div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
         <button type="button" onclick="autoEquipBestSquad(false)" style="border:1.5px solid #fde047;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;color:#111827;background:linear-gradient(135deg,#fde047,#fb923c);cursor:pointer;box-shadow:0 2px 0 #92400e;">⚡ 최강 자동 장착</button>
-        <div class="collection-count" id="collectionCount">0 / 100명</div>
+        <div class="collection-count" id="collectionCount">0 / 130명</div>
       </div>
     </div>
     <div class="collection-grid" id="collectionGrid"></div>
@@ -1336,7 +1354,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   <!-- TAB 5: CODEX -->
   <main class="tab-view" id="tab-codex">
     <div class="sub-tabs">
-      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (100)</button>
+      <button type="button" class="sub-tab active" onclick="setCodexSub('heroes', this)">히어로 도감 (130)</button>
       <button type="button" class="sub-tab" onclick="setCodexSub('villains', this)">빌런 도감 (14)</button>
     </div>
     <div class="codex-grid" id="codexGrid"></div>
@@ -1503,6 +1521,37 @@ const HEROES = [
   { t: 98, name: "비욘더", grade: "초월 존재", fx: "비욘드 갤럭시 크리에이션", color: "#334155", acc: "#fef08a", dmg: 3.48e19, special: true, lore: "우주 그 자체를 초월한 존재. 손끝에서 은하를 탄생시키고 모든 법칙을 무시합니다." },
   { t: 99, name: "리빙 트리뷰널", grade: "다중우주", fx: "삼위일체 우주 심판", color: "#3b0764", acc: "#fde047", dmg: 5.39e19, special: true, lore: "모든 다중우주의 균형을 집행하는 절대 심판관. 다중우주의 최후의 심판자!" },
   { t: 100, name: "원 어보브 올", grade: "전능자", fx: "크리에이션 저지먼트", color: "#b45309", acc: "#fef08a", dmg: 8.36e19, special: true, lore: "모든 우주를 창조한 절대자. 황금빛 은하의 날개를 펼치고 온 우주를 심판합니다." },
+  // === SPECIAL MULTIVERSE T101~T130 (30) — T101~T122 base GOD(갓) / T123~T130 base MASTER(마스터) ===
+  { t: 101, name: "치이카와", grade: "천상 마스코트 여신", fx: "셀레스티얼 핑크 분신봉", color: "#f472b6", acc: "#fde68a", dmg: 1.30e+20, special: true, sp: "god", lore: "분홍 리본과 천상의 분신봉을 든 초귀여운 화이트 마스코트 여신. 프리즘 날개를 펼치면 온 우주가 반짝입니다." },
+  { t: 102, name: "하치와레", grade: "천상 번개 마스코트", fx: "썬더 사스마타 프리즘", color: "#38bdf8", acc: "#fde047", dmg: 2.01e+20, special: true, sp: "god", lore: "파란 귀와 머리무늬가 매력인 고양이형 마스코트. 천상의 사스마타 창으로 번개 폭풍을 부릅니다." },
+  { t: 103, name: "우사기", grade: "광기 초월 마스코트", fx: "레인보우 파이어워크 봉", color: "#fbbf24", acc: "#f472b6", dmg: 3.11e+20, special: true, sp: "god", lore: "크림색 토끼형 마스코트. 황금 요술봉에서 쏟아지는 무지개 폭죽과 초월적인 광기 아우라로 전장을 물들입니다." },
+  { t: 104, name: "모몽가", grade: "구름 천상 마스코트", fx: "프리즘 클라우드 크라운", color: "#a78bfa", acc: "#e0e7ff", dmg: 4.83e+20, special: true, sp: "god", lore: "복슬복슬한 하늘다람쥐형 마스코트. 보라-화이트 프리즘 왕관과 구름 천상 오라로 우아하게 빛납니다." },
+  { t: 105, name: "쿠리만쥬", grade: "호박빛 현자 마스코트", fx: "골든 고드 티컵 노바", color: "#d97706", acc: "#fde68a", dmg: 7.48e+20, special: true, sp: "god", lore: "밤송이 수달형 마스코트. 황금 호리병과 티컵을 든 현자 도포 차림으로 호박빛 신성 오라를 뿜어냅니다." },
+  { t: 106, name: "랏코", grade: "은빛 성기사 마스코트", fx: "골든 오터 대검 일섬", color: "#64748b", acc: "#fde047", dmg: 1.16e+21, special: true, sp: "god", lore: "이마에 X 흉터가 있는 멋쟁이 해달 기사. 거대한 황금 대검과 은빛 망토로 신성한 성기사 아우라를 휘두릅니다." },
+  { t: 107, name: "블랙 카나리", grade: "소닉 프리즘 가수", fx: "크라이 캐논 소닉 프리즘", color: "#1e293b", acc: "#fbbf24", dmg: 1.80e+21, special: true, sp: "god", lore: "금발의 소닉 히어로. 다크 네이비 전투수트와 음파 프리즘 오라로 적의 귀를 찢는 초음파를 쏩니다." },
+  { t: 108, name: "헌트리스", grade: "어둠의 석궁수", fx: "프리즘 섀도우 애로우", color: "#4c1d95", acc: "#c084fc", dmg: 2.79e+21, special: true, sp: "god", lore: "흑발의 전술 석궁수. 퍼플-블랙 배틀수트와 프리즘 어둠 화살로 정확히 그림자를 꿰뚫습니다." },
+  { t: 109, name: "배트걸", grade: "홀로그램 나이트", fx: "배트 홀로그램 윙 슬램", color: "#6d28d9", acc: "#fbbf24", dmg: 4.32e+21, special: true, sp: "god", lore: "적갈색 머리의 배트 히어로. 퍼플-골드 아머드 수트와 홀로그램 날개로 밤하늘을 지휘합니다." },
+  { t: 110, name: "캣우먼", grade: "달빛의 고양이 도적", fx: "문라이트 프리즘 휩", color: "#0f172a", acc: "#e2e8f0", dmg: 6.69e+21, special: true, sp: "god", lore: "흑발 숏컷의 광택 블랙 캣수트 도적. 달빛 프리즘 채찍과 고글의 눈빛이 어둠을 가릅니다." },
+  { t: 111, name: "할리 퀸", grade: "카오스 아크로바트", fx: "골든 해머 카오스 스매시", color: "#be123c", acc: "#38bdf8", dmg: 1.04e+22, special: true, sp: "god", lore: "핑크-블루 트윈테일의 카오스 아크로바트. 거대한 황금 해머로 프리즘 카오스 오라를 폭발시킵니다." },
+  { t: 112, name: "포이즌 아이비", grade: "천상 식물 여왕", fx: "골든 바인 플로럴 스톰", color: "#166534", acc: "#fde047", dmg: 1.61e+22, special: true, sp: "god", lore: "적발의 식물 여왕. 에메랄드 리프 배틀수트와 빛나는 천상 덩굴이 골드 플로럴 프리즘 오라를 피웁니다." },
+  { t: 113, name: "자타나", grade: "프리즘 룬 마술사", fx: "룬 마법진 리얼리티 버스트", color: "#1e1b4b", acc: "#f472b6", dmg: 2.49e+22, special: true, sp: "god", lore: "흑발의 스테이지 마술사. 실크햇과 마법 지팡이로 프리즘 룬 마법진을 그려 현실을 뒤틉니다." },
+  { t: 114, name: "메라", grade: "아틀란티스 해신", fx: "천상 수룡 아쿠아 노바", color: "#0e7490", acc: "#fde047", dmg: 3.86e+22, special: true, sp: "god", lore: "적발의 아틀란티스 여왕. 에메랄드-골드 비늘 배틀수트와 황금 티아라로 천상 수룡을 부립니다." },
+  { t: 115, name: "호크걸", grade: "태양빛 천상 전사", fx: "골든 윙 메이스 선더", color: "#b45309", acc: "#fef08a", dmg: 5.99e+22, special: true, sp: "god", lore: "적갈발의 날개 전사. 황금 윙 헬름과 거대한 천상 날개, 메이스로 태양빛 프리즘 오라를 내리칩니다." },
+  { t: 116, name: "치타", grade: "황금 번개 야수", fx: "치타 클로 골든 라이트닝", color: "#ca8a04", acc: "#fde047", dmg: 9.28e+22, special: true, sp: "god", lore: "금발-앰버의 야성 전사. 치타 패턴 전술 바디수트와 황금 발톱으로 번개 같은 속도를 자랑합니다." },
+  { t: 117, name: "킬러 프로스트", grade: "다이아 빙결 여왕", fx: "다이아몬드 제로 프리즘", color: "#0e7490", acc: "#bae6fd", dmg: 1.44e+23, special: true, sp: "god", lore: "은백발의 빙결 여왕. 아이스 블루 크리스탈 배틀수트로 다이아몬드 빙결 프리즘 오라를 뿜습니다." },
+  { t: 118, name: "스타파이어", grade: "에메랄드 별의 공주", fx: "에메랄드 스타볼트 노바", color: "#6d28d9", acc: "#34d399", dmg: 2.23e+23, special: true, sp: "god", lore: "불꽃 같은 적발의 별의 공주. 퍼플-실버 코스믹 배틀수트와 에메랄드 스타볼트로 은하를 밝힙니다." },
+  { t: 119, name: "레이븐", grade: "차원 까마귀 여제", fx: "섀도우 레이븐 프리즘", color: "#312e81", acc: "#a78bfa", dmg: 3.46e+23, special: true, sp: "god", lore: "보라-흑발의 후드 망토 소녀. 미드나잇 퍼플 미스틱 수트와 차원 까마귀 프리즘 오라로 어둠을 다스립니다." },
+  { t: 120, name: "파워 걸", grade: "태양 프리즘 히어로", fx: "솔라 프리즘 파워 펀치", color: "#2563eb", acc: "#fde047", dmg: 5.36e+23, special: true, sp: "god", lore: "금발 숏컷의 태양 히어로. 화이트-블루-골드 슈트와 붉은 어깨 망토로 태양 프리즘 펀치를 날립니다." },
+  { t: 121, name: "슈퍼걸", grade: "초신성 프리즘 히어로", fx: "슈퍼노바 프리즘 블레이즈", color: "#1d4ed8", acc: "#ef4444", dmg: 8.30e+23, special: true, sp: "god", lore: "긴 금발의 초신성 히어로. 블루-레드-골드 시그니처 슈트와 붉은 망토로 초신성 프리즘 오라를 터뜨립니다." },
+  { t: 122, name: "원더우먼", grade: "아마존 신성 여신", fx: "골든 올가미 신성 심판", color: "#991b1b", acc: "#fde047", dmg: 1.29e+24, special: true, sp: "god", lore: "흑발의 아마존 여신. 크림슨-골드-로열블루 아마존 아머와 황금 올가미·방패·검으로 신성 프리즘 심판을 내립니다." },
+  { t: 123, name: "후시구로 메구미", grade: "그림자 식신 사령관", fx: "섀도우 울프 도메인", color: "#0f172a", acc: "#f87171", dmg: 1.99e+24, special: true, sp: "master", lore: "흑발 뾰족머리의 그림자 술사. 다크 코트와 흑요석 늑대 식신, 홍금 번개로 전장을 삼키는 그림자 영역을 엽니다." },
+  { t: 124, name: "이타도리 유지", grade: "흑섬의 주먹", fx: "블랙 플래시 연격", color: "#1f2937", acc: "#fb7185", dmg: 3.09e+24, special: true, sp: "master", lore: "분홍-흑발의 다크 후드 전투복 전사. 붉은-검은 흑섬 충격파와 홍금 아우라로 적의 공간을 찢는 연격을 날립니다." },
+  { t: 125, name: "마히토", grade: "저주 변형 재앙", fx: "아이들리 변형 태", color: "#475569", acc: "#dc2626", dmg: 4.79e+24, special: true, sp: "master", lore: "연청 회발 장발의 스티치 얼굴 저주. 변형된 흑요석 크림슨 저주 아우라와 다크 메탈릭 가시로 만물을 뒤틉니다." },
+  { t: 126, name: "후시구로 토우지", grade: "천여주박 살육자", fx: "천역 모옥 흑요석 일도", color: "#111827", acc: "#fbbf24", dmg: 7.43e+24, special: true, sp: "master", lore: "흑발 근육질 슬릭 체형의 천여주박 살육자. 다크 티와 무기 사슬, 거대 흑요석 도검으로 홍금 파천황 아우라를 휘두릅니다." },
+  { t: 127, name: "조커", grade: "카오스 광대 군주", fx: "와일드 카드 카오스", color: "#4c1d95", acc: "#22c55e", dmg: 1.15e+25, special: true, sp: "master", lore: "그린 헤어와 화이트 페이스의 조커. 다크 퍼플 테일러드 코트와 카드·광기 웃음 이펙트로 옵시디언-크림슨-골드 카오스 마스터 아우라를 터뜨립니다." },
+  { t: 128, name: "배트맨", grade: "흑요석 배트 나이트", fx: "배트 실루엣 썬더 스톰", color: "#0b0f17", acc: "#fbbf24", dmg: 1.78e+25, special: true, sp: "master", lore: "다크 카울과 거대 망토의 흑요석-골드 배트 아머. 붉은-금색 번개와 박쥐 실루엣 폭풍으로 밤을 지배합니다." },
+  { t: 129, name: "고죠 사토루", grade: "무한의 최강 술사", fx: "무량공처 인피니티", color: "#1e1b4b", acc: "#60a5fa", dmg: 2.77e+25, special: true, sp: "master", lore: "백발과 검은 안대의 무한술사. 다크 하이칼라 코트와 푸른 천상 눈, 무량공처 무한 구체 에너지로 시공간을 다스립니다." },
+  { t: 130, name: "료멘 스쿠나", grade: "복마어주자 주박왕", fx: "복마어주자 크림슨 참격", color: "#7f1d1d", acc: "#fde047", dmg: 4.29e+25, special: true, sp: "master", lore: "핑크-흑발 문신의 주박왕. 사방팔의 위엄과 다크 기모노 로브, 복마어주자 크림슨 참격 폭풍으로 옵시디언 골드 신전을 부릅니다." },
 ];
 
 const VILLAINS = [
@@ -1578,7 +1627,7 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.add("hidden"), 1900);
 }
 
-// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 100/100!) =====
+// ===== HIGH-BUDGET ANIME FULL-BODY ART MAP (ALL 130/130! incl. T101~T130 SPECIAL) =====
 const HERO_ART = {
   1: "assets/n_hawkeye.png",
   2: "assets/n_kate.png",
@@ -1680,6 +1729,37 @@ const HERO_ART = {
   98: "assets/n_beyonder.png",
   99: "assets/h20.png",
   100: "assets/n_oaa.png",
+  // === T101~T130 SPECIAL MULTIVERSE ===
+  101: "assets/sp_chiikawa.png",
+  102: "assets/sp_hachiware.png",
+  103: "assets/sp_usagi.png",
+  104: "assets/sp_momonga.png",
+  105: "assets/sp_kurimanju.png",
+  106: "assets/sp_rakko.png",
+  107: "assets/sp_blackcanary.png",
+  108: "assets/sp_huntress.png",
+  109: "assets/sp_batgirl.png",
+  110: "assets/sp_catwoman.png",
+  111: "assets/sp_harley.png",
+  112: "assets/sp_poisonivy.png",
+  113: "assets/sp_zatanna.png",
+  114: "assets/sp_mera.png",
+  115: "assets/sp_hawkgirl.png",
+  116: "assets/sp_cheetah.png",
+  117: "assets/sp_killerfrost.png",
+  118: "assets/sp_starfire.png",
+  119: "assets/sp_raven.png",
+  120: "assets/sp_powergirl.png",
+  121: "assets/sp_supergirl.png",
+  122: "assets/sp_wonderwoman.png",
+  123: "assets/sp_megumi.png",
+  124: "assets/sp_yuji.png",
+  125: "assets/sp_mahito.png",
+  126: "assets/sp_toji.png",
+  127: "assets/sp_joker.png",
+  128: "assets/sp_batman.png",
+  129: "assets/sp_gojo.png",
+  130: "assets/sp_sukuna.png",
 };
 
 const RARITY_META = {
@@ -1691,6 +1771,12 @@ const RARITY_META = {
   master: { label: "마스터", cls: "rar-master", rate: 0.15, refund: 300 },
 };
 const RARITY_RANK = { god: 0, master: 0, secret: 1, myth: 2, leg: 3, rare: 4 };
+// ===== T101~T130 SPECIAL MULTIVERSE (base GOD / base MASTER) =====
+const SP_LABEL = { god: "갓", master: "마스터" };
+function spPillHtml(sp, extraCls) {
+  if (!sp) return "";
+  return `<span class="sp-pill ${sp}${extraCls ? " " + extraCls : ""}">SP·${SP_LABEL[sp] || sp}</span>`;
+}
 
 const SKINS = [
 
@@ -2193,7 +2279,7 @@ function getHeroFxColor(tier) {
   return h.acc;
 }
 
-// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 387 SKINS + 70 ATLAS HEROES T31~T100 IN WEBP ATLAS FILES!) =====
+// ===== ATLAS SPRITE UNPACKER (14 VILLAINS + 387 SKINS + 70 ATLAS HEROES T31~T100 + 30 SPECIAL HEROES T101~T130 IN WEBP ATLAS FILES!) =====
 const ATLAS_URLS = {};
 const _atlasLoaded = {};
 const TRANSPARENT_PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -2251,10 +2337,10 @@ function initAtlases() {
     if (!groups[file]) groups[file] = [];
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
-  // PRIORITY 1: Load ONLY villains + T31~T100 atlas heroes immediately!
-  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) wait in _atlasQueue until after boot so h1.png~T30 + T31~T100 load 4x faster without choking!
+  // PRIORITY 1: Load villains + T31~T100 atlas heroes + T101~T130 SPECIAL base art (atlas_special_1~2) immediately!
+  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) wait in _atlasQueue until after boot so T101~T130 SPECIAL + h1.png~T30 + T31~T100 load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2")) {
+    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2") || file.includes("atlas_special_1") || file.includes("atlas_special_2")) {
       _loadAtlasNow(file, items, 0);
     } else {
       // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6) → _atlasQueue
@@ -2620,7 +2706,8 @@ function heroSvg(tier, size = 48) {
   const h = HEROES[tier - 1] || HEROES[0];
   const src = getHeroArt(tier);
   if (src) {
-    return `<img src="${src}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${h.acc};box-shadow:0 0 ${tier>=15?10:4}px ${h.acc}66">`;
+    const bcol = h.sp === "god" ? "#fbbf24" : h.sp === "master" ? "#dc2626" : h.acc;
+    return `<img src="${src}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${bcol};box-shadow:0 0 ${tier>=15?10:4}px ${bcol}66">`;
   }
   let art = "";
   const bgBurst = `<path d="M32 32 L12 0 L24 0 Z M32 32 L40 0 L52 0 Z M32 32 L64 14 L64 26 Z M32 32 L0 14 L0 26 Z" fill="#fff" opacity="0.1"/>`;
@@ -3322,7 +3409,7 @@ function defaultState(nick) {
 }
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
-const VIP_SQUAD = [100, 99, 98, 97, 96, 95, 94, 93, 92, 91];
+const VIP_SQUAD = [130, 129, 128, 127, 126, 125, 124, 123, 122, 121];
 const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
@@ -3376,7 +3463,7 @@ function applyVipMax(st) {
   if (!st.equippedSkins) st.equippedSkins = {}; // 이미 장착한 스킨은 그대로 보존!
   st.squadSlots = MAX_SQUAD_SLOTS;
   st.squadAuto = false;
-  if (!Array.isArray(st.squad) || st.squad.length < MAX_SQUAD_SLOTS) st.squad = VIP_SQUAD.slice();
+  if (!Array.isArray(st.squad) || st.squad.length < MAX_SQUAD_SLOTS || !st.squad.includes(HEROES.length)) st.squad = VIP_SQUAD.slice();
   st.activeHeroTier = st.squad[0];
   return st;
 }
@@ -3388,7 +3475,7 @@ function vipNeedsUpgrade(st) {
   const up = st.upgrades || {}, sk = st.skills || {};
   for (const [k, v] of Object.entries(VIP_UPGRADE_CAPS)) if ((Number(up[k]) || 0) < v) return true;
   for (const [k, v] of Object.entries(VIP_SKILL_CAPS)) if ((Number(sk[k]) || 0) < v) return true;
-  if ((st.squadSlots || 0) < MAX_SQUAD_SLOTS || !Array.isArray(st.squad) || st.squad.length < MAX_SQUAD_SLOTS) return true;
+  if ((st.squadSlots || 0) < MAX_SQUAD_SLOTS || !Array.isArray(st.squad) || st.squad.length < MAX_SQUAD_SLOTS || !st.squad.includes(HEROES.length)) return true;
   if (!st.heroCopies || HEROES.some(h => (Number(st.heroCopies[h.t]) || 0) < 1)) return true;
   return false;
 }
@@ -3466,7 +3553,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T100 히어로 + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T130 히어로(스페셜 30명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
 
@@ -3579,7 +3666,7 @@ const LUCK_MAX_UPG = Infinity;
 const LUCK_WEIGHT_CAP = 9;
 // Hidden internal thresholds:
 // - T1~T15: brisk 5-hero starter bands (100%, 300%, 1K%)
-// - T16~T100: UNLOCK 1 HERO AT A TIME! (85 solo steps: 1.45x/hero up to T30, then 1.48x/hero past T30!)
+// - T16~T130: UNLOCK 1 HERO AT A TIME! (115 solo steps: 1.45x/hero up to T30, then 1.48x/hero past T30 — incl. T101~T130 SPECIAL!)
 const HIDDEN_LUCK_TIERS = (() => {
   const arr = [
     { minPct: 100,  maxHeroTier: 5 },
@@ -3587,7 +3674,7 @@ const HIDDEN_LUCK_TIERS = (() => {
     { minPct: 1000, maxHeroTier: 15 },
   ];
   let p = 1000;
-  for (let t = 16; t <= 100; t++) {
+  for (let t = 16; t <= 130; t++) {
     p *= (t <= 30 ? 1.45 : 1.48);
     const exp = Math.floor(Math.log10(p));
     const scale = Math.pow(10, Math.max(0, exp - 1));
@@ -3659,6 +3746,12 @@ function openLuckAdjustModal() {
     { label: "100B%", val: 1e11 },
     { label: "1T%", val: 1e12 },
     { label: "10T%", val: 1e13 },
+    { label: "1Qa%", val: 1e15 },
+    { label: "100Qa%", val: 1e17 },
+    { label: "100Qi%", val: 1e20 },
+    { label: "1Sx%", val: 1e21 },
+    { label: "100Sx%", val: 1e23 },
+    { label: "1Sp%", val: 1e24 },
   ];
   const modal = document.createElement("div");
   modal.id = "luckAdjModal";
@@ -3743,8 +3836,8 @@ function getSummonTierWeights(luckLv) {
       if (t <= HIDDEN_LUCK_TIERS[i].maxHeroTier) { bIdx = i; break; }
     }
     const bandsBelow = Math.max(0, hIdx - bIdx);
-    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T100) decay smoothly (0.46^dist)
-    // so every single hero from T16 to T100 gets a real spotlight turn!
+    // Starter bands (T1~T15) fade sharply once past T15; solo bands (T16~T130) decay smoothly (0.46^dist)
+    // so every single hero from T16 to T130 gets a real spotlight turn!
     const decayBase = maxTier <= 15 ? 0.14 : (t <= 15 ? 0.14 : 0.46);
     const bandMul = Math.pow(decayBase, bandsBelow);
     const bandStart = bIdx === 0 ? 1 : HIDDEN_LUCK_TIERS[bIdx - 1].maxHeroTier + 1;
@@ -3868,6 +3961,9 @@ function grantHero(tier, source) {
 let lastSummonResults = [];
 let lastSummonSummary = null;
 function tierGlowClass(tier) {
+  const hh = HEROES[tier - 1];
+  if (hh && hh.sp === "god") return "glow-sp-god";
+  if (hh && hh.sp === "master") return "glow-sp-master";
   const maxT = getMaxTierForLuck(getLuckLevel());
   if (tier >= maxT || tier >= 30) return "glow-gold";
   if (tier >= 19) return "glow-gold";
@@ -4259,9 +4355,10 @@ function openHeroModal(tier) {
   let skinsHtml = "";
   if (unlocked) {
     const baseCard = `<div class="hero-skin-item ${!eqId ? 'equipped' : ''}">
+      ${h.sp ? `<span class="rarity-pill ${h.sp === 'god' ? 'rar-god' : 'rar-master'}" style="position:absolute;top:3px;left:3px;font-size:8px;padding:1px 4px">${h.sp === 'god' ? '갓' : '마스터'}</span>` : ''}
       <img src="${resolveAsset(HERO_ART[tier] || '')}" alt="기본">
-      <div class="hs-name">기본 일러스트</div>
-      <div class="hs-bonus">스킨 없음</div>
+      <div class="hs-name">${h.sp ? (h.sp === 'god' ? '기본 갓 스킨' : '기본 마스터 스킨') : '기본 일러스트'}</div>
+      <div class="hs-bonus">${h.sp ? `SP·${SP_LABEL[h.sp]} 등급 기본 아트` : '스킨 없음'}</div>
       <button type="button" class="hs-state ${!eqId ? 'eq' : ''}" style="border:none;cursor:pointer" onclick="equipBaseSkin(${tier})">${!eqId ? '장착 중' : '기본으로'}</button>
     </div>`;
     const skinCards = skins.map(s => {
@@ -4287,14 +4384,14 @@ function openHeroModal(tier) {
         ${btn}
       </div>`;
     }).join("");
-    skinsHtml = `<div class="manage-sec-title"><span>👗 ${h.name} 전용 스킨 (${skins.length}종)</span><span class="link-chip" onclick="closeModal('profileModal'); openRosterModal()">스쿼드 목록</span></div>
+    skinsHtml = `<div class="manage-sec-title"><span>${skins.length ? `👗 ${h.name} 전용 스킨 (${skins.length}종)` : h.sp ? `${h.sp === 'god' ? '👑' : '⚔️'} ${h.name} — ${h.sp === 'god' ? '갓' : '마스터'} 등급 기본 스킨` : `👗 ${h.name} 전용 스킨 (0종)`}</span><span class="link-chip" onclick="closeModal('profileModal'); openRosterModal()">스쿼드 목록</span></div>
       <div class="hero-skin-strip">${baseCard}${skinCards}</div>`;
   }
 
   const squadStatus = sqIdx < 0 ? "대기 중" : isLeader ? `★ 리더 (${state.squad.length}/${state.squadSlots})` : `출격 중 (${sqIdx + 1}/${state.squadSlots})`;
   profBody.innerHTML = `
     <div class="profile-stage" style="filter:${unlocked ? 'none' : 'grayscale(1) opacity(0.6)'}">
-      <div class="profile-tier-pill">TIER ${tier} · ${h.grade}</div>
+      <div class="profile-tier-pill ${h.sp ? 'sp-' + h.sp : ''}">TIER ${tier} · ${h.grade}${h.sp ? ` · ${h.sp === 'god' ? '👑 갓' : '⚔️ 마스터'} SP` : ''}</div>
       <div style="height:200px;display:flex;align-items:center;justify-content:center">${heroFullImg(tier)}</div>
       <div class="profile-fx-tag">시그니처 공격: ${h.fx}</div>
       <div class="profile-lore">${unlocked ? h.lore : '소환소에서 이 히어로를 소환해 보세요!'}</div>
@@ -4363,7 +4460,7 @@ function openRosterModal() {
     return `<div class="roster-hero ${cls}" onclick="openHeroModal(${t})">
       ${heroSvg(t, 40)}
       <div style="min-width:0;flex:1">
-        <div class="rh-name">T${t} ${h.name}</div>
+        <div class="rh-name">T${t} ${h.name} ${h.sp ? spPillHtml(h.sp) : ''}</div>
         <div class="rh-sub">Lv.${lv} · ${fmt(getHeroDmg(t))}</div>
         <div class="rh-badge ${i === 0 ? 'lead' : i > 0 ? 'on' : ''}">${badge}</div>
       </div>
@@ -4645,7 +4742,7 @@ function renderArena() {
         const col = getHeroFxColor(t);
         return `<div class="squad-hero" data-tier="${t}" onclick="event.stopPropagation(); openHeroModal(${t})">
           <div class="hero-full-wrap" style="--atk-col:${col}">${heroFullImg(t)}</div>
-          <span class="sq-tag ${isLead ? 'leader' : ''}">${isLead ? '★' : ''}T${t}</span>
+          <span class="sq-tag ${isLead ? 'leader' : ''}${HEROES[t - 1].sp ? ' sp-' + HEROES[t - 1].sp : ''}">${isLead ? '★' : ''}T${t}${HEROES[t - 1].sp ? ' SP' : ''}</span>
         </div>`;
       };
       formation.innerHTML =
@@ -4656,7 +4753,7 @@ function renderArena() {
   const active = getActiveHeroTier();
   const sBonus = active ? Math.round(getSkinBonus(active) * 100) : 0;
   document.getElementById("attackerName").textContent = active ? `★ ${HEROES[active - 1].name}` : "대기중";
-  document.getElementById("attackerTier").textContent = active ? `T${active} · ${HEROES[active-1].grade}${sBonus ? ` · 스킨+${sBonus}%` : ''}` : "";
+  document.getElementById("attackerTier").textContent = active ? `T${active} · ${HEROES[active-1].grade}${HEROES[active-1].sp ? ` · ${HEROES[active-1].sp === 'god' ? '👑 갓' : '⚔️ 마스터'} SP` : ''}${sBonus ? ` · 스킨+${sBonus}%` : ''}` : "";
   const squadChip = document.getElementById("squadChip");
   if (squadChip) squadChip.textContent = `스쿼드 ${squad.length}/${state.squadSlots}`;
 
@@ -4730,10 +4827,11 @@ function renderSummon() {
       grid.innerHTML = lastSummonResults.map((r, i) => {
         const h = HEROES[r.tier - 1];
         const glow = tierGlowClass(r.tier);
+        const spCls = h.sp ? ` sp-${h.sp}` : "";
         const badge = r.isNew ? `<span class="sum-badge new">NEW!</span>` : `<span class="sum-badge dup">Lv +1</span>`;
         const sub = r.isNew ? `+${r.ruby} 루비` : `Lv.${r.lv || (state.heroLevels[r.tier] || 1)}`;
-        return `<div class="sum-card ${glow} ${r.isNew ? "is-new" : ""}" style="animation-delay:${Math.min(300, i * 14)}ms">
-          <span class="sum-tier">T${r.tier}</span>
+        return `<div class="sum-card ${glow}${spCls} ${r.isNew ? "is-new" : ""}" style="animation-delay:${Math.min(300, i * 14)}ms">
+          <span class="sum-tier">T${r.tier}</span>${h.sp ? `<span class="sum-sp sp-pill ${h.sp}">SP·${SP_LABEL[h.sp]}</span>` : ""}
           <div class="sum-art">${heroArtMini(r.tier, 44, false)}</div>
           <div class="sum-name">${h.name}</div>
           ${badge}
@@ -4755,9 +4853,10 @@ function renderSummon() {
     coll.innerHTML = discovered.length ? discovered.map(t => {
       const h = HEROES[t - 1], copies = getHeroCopies(t), lv = state.heroLevels[t] || 1;
       const aura = t >= 19 ? "aura-mythic" : t >= 15 ? "aura-cosmic" : t >= 9 ? "aura-high" : "";
-      return `<div class="coll-card ${aura}" onclick="openHeroModal(${t})">
+      return `<div class="coll-card ${aura}${h.sp ? ` sp-${h.sp}` : ""}" onclick="openHeroModal(${t})">
         <span class="coll-tier">T${t}</span>
         ${copies > 1 ? `<span class="coll-copies">×${copies}</span>` : ""}
+        ${h.sp ? `<span class="coll-sp sp-pill ${h.sp}">SP·${SP_LABEL[h.sp]}</span>` : ""}
         <div class="coll-art">${heroArtMini(t, 56, true)}</div>
         <div class="coll-name">${h.name}</div>
         <div class="coll-lv">Lv.${lv}</div>
@@ -4841,9 +4940,9 @@ function renderCodex() {
   if (codexSub === "heroes") {
     el.innerHTML = HEROES.map(h => {
       const ok = !!state.discovered[h.t];
-      return `<div class="codex-card ${ok?'':'locked'} ${h.special?'special':''}" onclick="openHeroModal(${h.t})">
+      return `<div class="codex-card ${ok?'':'locked'} ${h.special?'special':''}${h.sp ? ` sp-${h.sp}` : ''}" onclick="openHeroModal(${h.t})">
         ${heroSvg(h.t, 48)}
-        <div style="min-width:0"><div style="font-size:12px;font-weight:800">T${h.t} ${ok ? h.name : '???'}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? h.fx : '소환해서 발견!'}</div></div>
+        <div style="min-width:0"><div style="font-size:12px;font-weight:800">T${h.t} ${ok ? h.name : '???'} ${h.sp ? spPillHtml(h.sp) : ''}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? h.fx : '소환해서 발견!'}</div></div>
       </div>`;
     }).join("");
   } else {
