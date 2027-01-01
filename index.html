@@ -1249,10 +1249,11 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .vip-aura.va-sm .va-sparks { display: none; }
 .vip-aura.va-sm .va-glow.g2 { display: none; }
 .vip-aura.va-battle .va-ribbon, .vip-aura.va-battle .va-beam, .vip-aura.va-battle .va-ring.r2, .vip-aura.va-battle .va-glow.g2 { display: none; }
-.vip-aura.va-battle { inset: -14% -26% -4% -26%; }
-.vip-aura.va-battle .va-glow.g1 { filter: blur(3px); }
+.vip-aura.va-battle { inset: -8% -20% 0% -20%; opacity: 0.8; }
+.vip-aura.va-battle .va-glow.g1 { filter: blur(4px); background: radial-gradient(ellipse at 50% 58%, rgba(var(--a1), 0.7) 0%, rgba(var(--a1), 0.34) 24%, rgba(var(--a3), 0.18) 44%, rgba(var(--a2), 0.08) 60%, transparent 72%); }
 .vip-aura.va-battle .va-sparks .va-sp:nth-child(n+4) { display: none; }
-.vip-aura.va-battle .va-ring { animation-duration: 9s; }
+.vip-aura.va-battle .va-ring { animation-duration: 9s; opacity: 0.62; width: 104%; }
+.vip-aura.va-battle .va-floor { height: 22%; bottom: 0%; opacity: 0.72; background: radial-gradient(ellipse at 50% 82%, rgba(var(--a1), 0.85) 0%, rgba(var(--a3), 0.4) 26%, transparent 64%); }
 .vip-aura.va-lg { inset: -4% -6%; }
 .vip-aura.va-xl { inset: -2% 0%; }
 .vip-aura.va-lg .va-glow.g1, .vip-aura.va-xl .va-glow.g1 { filter: blur(14px); mix-blend-mode: screen; }
@@ -2809,6 +2810,21 @@ function resolveAsset(path) {
 }
 const _atlasQueue = [];
 const _vipAtlasQueue = [];
+let _atlasRefreshT = null;
+function scheduleAtlasRefresh() {
+  if (_atlasRefreshT) return;
+  _atlasRefreshT = setTimeout(() => {
+    _atlasRefreshT = null;
+    if (!state) return;
+    renderArena();
+    renderSummon();
+    renderUpgrades();
+    renderCodex();
+    const sm = document.getElementById("skinShopModal");
+    if (sm && !sm.classList.contains("hidden")) openSkinShop();
+    refreshHeroModals();
+  }, 220);
+}
 function _loadAtlasNow(file, items, attempt) {
   if (_atlasLoaded[file]) return;
   _atlasLoaded[file] = true;
@@ -2826,15 +2842,7 @@ function _loadAtlasNow(file, items, attempt) {
           try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
         }
       } catch (e) {}
-      if (state) {
-        renderArena();
-        renderSummon();
-        renderUpgrades();
-        renderCodex();
-        const sm = document.getElementById("skinShopModal");
-        if (sm && !sm.classList.contains("hidden")) openSkinShop();
-        refreshHeroModals();
-      }
+      if (state) scheduleAtlasRefresh();
     };
     img.onerror = () => {
       if (att < 2) setTimeout(() => doLoad(att + 1), 650);
