@@ -2580,6 +2580,10 @@ function isVip(st) { return isVipUser(st || state); }
 function setVipGate(on) {
   HEROES = on ? HEROES_BASE.concat(VIP_HEROES) : HEROES_BASE;
   SKINS = on ? SKINS_BASE.concat(VIP_SKINS) : SKINS_BASE;
+  if (!on) {
+    for (const k of Object.keys(ATLAS_URLS)) { if (k.indexOf("assets/vip_") === 0) delete ATLAS_URLS[k]; }
+    for (const k of Object.keys(_atlasLoaded)) { if (k.indexOf("atlas_vip_secret") >= 0) delete _atlasLoaded[k]; }
+  }
 }
 
 const VIP_AURA_ACC = { electric: "#fde047", fire: "#fb923c", water: "#38bdf8", ice: "#bae6fd", shadow: "#7c3aed", digital: "#22d3ee", petal: "#f9a8d4", gold: "#fde68a", wind: "#a7f3d0", light: "#fef08a", tech: "#60a5fa", poison: "#c084fc", nature: "#86efac", cosmic: "#c084fc", storm: "#7dd3fc", gravity: "#fbbf24" };
@@ -2794,6 +2798,7 @@ function resolveAsset(path) {
   return path;
 }
 const _atlasQueue = [];
+const _vipAtlasQueue = [];
 function _loadAtlasNow(file, items, attempt) {
   if (_atlasLoaded[file]) return;
   _atlasLoaded[file] = true;
@@ -2832,6 +2837,10 @@ function _loadAtlasNow(file, items, attempt) {
 function ensureSkinAtlases() {
   for (const [file, items] of _atlasQueue) _loadAtlasNow(file, items, 0);
 }
+function ensureVipAtlases() {
+  if (!state || !isVipUser(state)) return;
+  _vipAtlasQueue.forEach(([file, items], i) => setTimeout(() => { if (state && isVipUser(state)) _loadAtlasNow(file, items, 0); }, 260 + i * 420));
+}
 function initAtlases() {
   if (!window.ATLAS_MAP) return;
   const groups = {};
@@ -2843,7 +2852,10 @@ function initAtlases() {
   // PRIORITY 1: Load villains + T1~T30 base (atlas_heroes_base_1~2) + T31~T100 atlas heroes (atlas_heroes_new, atlas_heroes_t70, atlas_heroes_t100) + T101~T130 SPECIAL (atlas_special) + T131~T140 FINAL v2 (atlas_final2) + DC10 base art (atlas_dc10_heroes) immediately!
   // Skin atlases (atlas_skins_1_2/3_4/5_6/7_8/9_11 + atlas_skins_god/god2 + atlas_skins_master_1_3/4_6 + atlas_dc10_skins) wait in _atlasQueue until after boot so hero base atlases load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (/atlas_(villains|heroes|special|final2|dc10_heroes)/.test(file)) {
+    if (file.indexOf("atlas_vip_secret") >= 0) {
+      // jspeterr SECRET VIP atlases: NEVER requested for normal accounts — only loaded after VIP login (lazy, one by one)
+      _vipAtlasQueue.push([file, items]);
+    } else if (/atlas_(villains|heroes|special|final2|dc10_heroes)/.test(file)) {
       _loadAtlasNow(file, items, 0);
     } else {
       // Phase-2 lazy skin atlases (atlas_skins_* + atlas_dc10_skins) → _atlasQueue
@@ -2890,6 +2902,7 @@ function getGachaPool() {
 }
 function openSkinShop(tab) {
   if (typeof ensureSkinAtlases === "function") ensureSkinAtlases();
+  if (typeof ensureVipAtlases === "function") ensureVipAtlases();
   if (tab) currentSkinTab = tab;
   if (!state.ownedSkins) state.ownedSkins = {};
   if (!state.equippedSkins) state.equippedSkins = {};
@@ -4162,6 +4175,7 @@ function enterGame(nick, data, isNew) {
   setupStageHp(false);
   renderAll();
   syncBgm();
+  if (isVipUser(state)) ensureVipAtlases();
   if (isNew || canClaimCheckin()) setTimeout(() => openCheckin(), 260);
   toast(`${nick}님, 출격 완료!`);
 }
