@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="마블 히어로 키우기">
-<link rel="apple-touch-icon" href="assets/h10.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <title>마블 히어로 키우기</title>
 <script src="assets/atlas_map.js"></script>
 <style>
@@ -277,7 +277,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   min-height: 385px;
   background:
     linear-gradient(180deg, rgba(10,16,32,0.08) 0%, rgba(10,14,28,0.0) 42%, rgba(8,12,24,0.22) 100%),
-    url("assets/bg5_daycity.png") center/cover no-repeat;
+    url("assets/bg5_daycity.webp") center/cover no-repeat;
   border-bottom: 2px solid rgba(168,85,247,0.45);
   box-shadow: inset 0 -18px 28px rgba(0,0,0,0.35);
   flex-shrink: 0;
@@ -2501,13 +2501,13 @@ function initAtlases() {
     if (!groups[file]) groups[file] = [];
     groups[file].push([k, v[1], v[2], v[3], v[4]]);
   }
-  // PRIORITY 1: Load villains + T31~T100 atlas heroes + T101~T130 SPECIAL base art (atlas_special_1~2) + T131~T140 FINAL v2 base & sun-kissed tan art (atlas_final2_1~2) + NEW DC10 base art (atlas_dc10_heroes) immediately!
-  // Skin atlases (atlas_skins_1~11 + atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6 + atlas_dc10_skins) wait in _atlasQueue until after boot so T101~T130 SPECIAL + T131~T140 FINAL v2 + T13~T143 DC10 + h1.png~T30 + T31~T100 load 4x faster without choking!
+  // PRIORITY 1: Load villains + T1~T30 base (atlas_heroes_base_1~2) + T31~T100 atlas heroes (atlas_heroes_new, atlas_heroes_t70, atlas_heroes_t100) + T101~T130 SPECIAL (atlas_special) + T131~T140 FINAL v2 (atlas_final2) + DC10 base art (atlas_dc10_heroes) immediately!
+  // Skin atlases (atlas_skins_1_2/3_4/5_6/7_8/9_11 + atlas_skins_god/god2 + atlas_skins_master_1_3/4_6 + atlas_dc10_skins) wait in _atlasQueue until after boot so hero base atlases load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (file.includes("atlas_villains") || file.includes("atlas_heroes_new") || file.includes("atlas_heroes_t70_1") || file.includes("atlas_heroes_t70_2") || file.includes("atlas_heroes_t100_1") || file.includes("atlas_heroes_t100_2") || file.includes("atlas_special_1") || file.includes("atlas_special_2") || file.includes("atlas_final2_1") || file.includes("atlas_final2_2") || file.includes("atlas_dc10_heroes")) {
+    if (/atlas_(villains|heroes|special|final2|dc10_heroes)/.test(file)) {
       _loadAtlasNow(file, items, 0);
     } else {
-      // Phase-2 lazy skin atlases (incl. atlas_skins_god_1~3 + atlas_skins_god2_1~3 + atlas_skins_master_1~6 + atlas_dc10_skins) → _atlasQueue
+      // Phase-2 lazy skin atlases (atlas_skins_* + atlas_dc10_skins) → _atlasQueue
       _atlasQueue.push([file, items]);
     }
   }
@@ -3070,12 +3070,12 @@ function villainSvg(v, size = 128, isBoss = false) {
 
 // ===== BRIGHT ARENA BACKGROUNDS & MANUAL CYCLE =====
 const BG_FILES = {
-  day: "assets/bg5_daycity.png",
-  golden: "assets/bg6_golden.png",
-  space: "assets/arena_bg.png",
-  hell: "assets/bg2_hell.png",
-  asgard: "assets/bg3_asgard.png",
-  battleworld: "assets/bg4_battleworld.png",
+  day: "assets/bg5_daycity.webp",
+  golden: "assets/bg6_golden.webp",
+  space: "assets/arena_bg.webp",
+  hell: "assets/bg2_hell.webp",
+  asgard: "assets/bg3_asgard.webp",
+  battleworld: "assets/bg4_battleworld.webp",
 };
 const BG_MODES = [
   { key: "auto", label: "자동" },
