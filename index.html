@@ -2859,6 +2859,18 @@ function ensureVipAtlases() {
   if (!state || !isVipUser(state)) return;
   _vipAtlasQueue.forEach(([file, items], i) => setTimeout(() => { if (state && isVipUser(state)) _loadAtlasNow(file, items, 0); }, 260 + i * 420));
 }
+function ensureEquippedSkinAtlases() {
+  if (!state || !state.equippedSkins || !window.ATLAS_MAP) return;
+  const need = new Set();
+  for (const tk of Object.keys(state.equippedSkins)) {
+    const sid = state.equippedSkins[tk];
+    const sk = SKINS.find(x => x.id === sid);
+    if (sk && window.ATLAS_MAP[sk.img]) need.add(window.ATLAS_MAP[sk.img][0]);
+  }
+  if (!need.size) return;
+  for (const [file, items] of _atlasQueue) if (need.has(file)) _loadAtlasNow(file, items, 0);
+  if (isVipUser(state)) for (const [file, items] of _vipAtlasQueue) if (need.has(file)) _loadAtlasNow(file, items, 0);
+}
 function initAtlases() {
   if (!window.ATLAS_MAP) return;
   const groups = {};
@@ -2880,8 +2892,7 @@ function initAtlases() {
       _atlasQueue.push([file, items]);
     }
   }
-  // Gently warm up skin atlases after initial heroes finish (or immediately when opening Skin Shop)
-  setTimeout(ensureSkinAtlases, 4500);
+  // Skin atlases load lazily only when needed (equipped skins / skin shop) to keep memory low on phones
 }
 initAtlases();
 
@@ -4194,6 +4205,7 @@ function enterGame(nick, data, isNew) {
   renderAll();
   syncBgm();
   if (isVipUser(state)) ensureVipAtlases();
+  ensureEquippedSkinAtlases();
   if (isNew || canClaimCheckin()) setTimeout(() => openCheckin(), 260);
   toast(`${nick}님, 출격 완료!`);
 }
