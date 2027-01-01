@@ -1232,26 +1232,36 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .vip-aura { position: absolute; inset: -6% -10%; z-index: 0; pointer-events: none; overflow: visible; }
 .vip-aura * { box-sizing: border-box; }
 .vip-aura .va-glow, .vip-aura .va-floor, .vip-aura .va-ring, .vip-aura .va-ribbon, .vip-aura .va-beam { display: block; }
-.vip-aura .va-glow { position: absolute; left: 50%; top: 47%; width: 150%; height: 128%; transform: translate(-50%, -50%); border-radius: 50%; filter: blur(10px); mix-blend-mode: screen; pointer-events: none; }
+.vip-aura .va-glow { position: absolute; left: 50%; top: 47%; width: 150%; height: 128%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; }
 .vip-aura .va-glow.g1 { background: radial-gradient(ellipse at 50% 50%, rgba(var(--a1), 0.95) 0%, rgba(var(--a1), 0.58) 22%, rgba(var(--a3), 0.34) 42%, rgba(var(--a2), 0.16) 60%, transparent 76%); animation: vaPulse 3.2s ease-in-out infinite; }
-.vip-aura .va-glow.g2 { width: 205%; height: 175%; filter: blur(18px); background: radial-gradient(ellipse at 50% 55%, rgba(var(--a3), 0.5) 0%, rgba(var(--a1), 0.3) 30%, rgba(var(--a2), 0.12) 52%, transparent 70%); animation: vaPulse 5.1s ease-in-out infinite reverse; }
-.vip-aura .va-beam { position: absolute; left: 50%; bottom: 2%; width: 78%; height: 140%; transform: translateX(-50%); background: linear-gradient(to top, rgba(var(--a1), 0.55) 0%, rgba(var(--a3), 0.24) 36%, transparent 78%); -webkit-clip-path: polygon(30% 100%, 70% 100%, 98% 0%, 2% 0%); clip-path: polygon(30% 100%, 70% 100%, 98% 0%, 2% 0%); filter: blur(11px); animation: vaBeam 4.2s ease-in-out infinite; }
-.vip-aura .va-ring { position: absolute; left: 50%; top: 47%; width: 122%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, rgba(var(--a1), 0.95) 28deg, rgba(var(--a3), 0.8) 66deg, transparent 118deg, transparent 178deg, rgba(var(--a3), 0.92) 218deg, rgba(var(--a1), 0.72) 258deg, transparent 308deg, transparent 360deg); -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 64%, #000 76%, transparent 85%); mask: radial-gradient(closest-side, transparent 56%, #000 64%, #000 76%, transparent 85%); filter: blur(4px) saturate(1.35); animation: vaSpin 6s linear infinite; }
-.vip-aura .va-ring.r2 { width: 156%; filter: blur(8px) saturate(1.2); opacity: 0.78; background: conic-gradient(from 90deg, transparent 0deg, rgba(var(--a3), 0.85) 38deg, transparent 96deg, rgba(var(--a1), 0.7) 198deg, transparent 276deg, rgba(var(--a2), 0.95) 328deg, transparent 360deg); animation: vaSpin 11s linear infinite reverse; }
+.vip-aura .va-glow.g2 { width: 205%; height: 175%; background: radial-gradient(ellipse at 50% 55%, rgba(var(--a3), 0.5) 0%, rgba(var(--a1), 0.3) 30%, rgba(var(--a2), 0.12) 52%, transparent 70%); animation: vaPulse 5.1s ease-in-out infinite reverse; }
+.vip-aura .va-beam { position: absolute; left: 50%; bottom: 2%; width: 78%; height: 140%; transform: translateX(-50%); background: linear-gradient(to top, rgba(var(--a1), 0.55) 0%, rgba(var(--a3), 0.24) 36%, transparent 78%); -webkit-clip-path: polygon(30% 100%, 70% 100%, 98% 0%, 2% 0%); clip-path: polygon(30% 100%, 70% 100%, 98% 0%, 2% 0%); animation: vaBeam 4.2s ease-in-out infinite; }
+.vip-aura .va-ring { position: absolute; left: 50%; top: 47%; width: 122%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, rgba(var(--a1), 0.95) 28deg, rgba(var(--a3), 0.8) 66deg, transparent 118deg, transparent 178deg, rgba(var(--a3), 0.92) 218deg, rgba(var(--a1), 0.72) 258deg, transparent 308deg, transparent 360deg); -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 64%, #000 76%, transparent 85%); mask: radial-gradient(closest-side, transparent 56%, #000 64%, #000 76%, transparent 85%); animation: vaSpin 6s linear infinite; }
+.vip-aura .va-ring.r2 { width: 156%; opacity: 0.78; background: conic-gradient(from 90deg, transparent 0deg, rgba(var(--a3), 0.85) 38deg, transparent 96deg, rgba(var(--a1), 0.7) 198deg, transparent 276deg, rgba(var(--a2), 0.95) 328deg, transparent 360deg); animation: vaSpin 11s linear infinite reverse; }
 .vip-aura .va-ribbon { position: absolute; left: 50%; top: 50%; width: 148%; height: 56%; border-radius: 50%; border-top: 2.5px solid rgba(var(--a1), 0.95); border-left: 2.5px solid transparent; border-right: 2.5px solid rgba(var(--a3), 0.55); border-bottom: 2.5px solid transparent; transform: translate(-50%, -50%) rotate(-18deg); filter: drop-shadow(0 0 6px rgba(var(--a1), 0.95)); animation: vaRib1 6.5s ease-in-out infinite; }
 .vip-aura .va-ribbon.rb2 { width: 172%; height: 72%; border-top-color: rgba(var(--a3), 0.88); border-right-color: rgba(var(--a1), 0.5); transform: translate(-50%, -50%) rotate(22deg); animation: vaRib2 8.5s ease-in-out infinite reverse; opacity: 0.72; }
-.vip-aura .va-floor { position: absolute; left: 50%; bottom: -5%; width: 122%; height: 30%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 78%, rgba(var(--a1), 0.95) 0%, rgba(var(--a3), 0.62) 26%, rgba(var(--a2), 0.24) 48%, transparent 72%); filter: blur(6px); animation: vaPulse 4s ease-in-out infinite; }
-.vip-aura .va-sparks { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; filter: drop-shadow(0 0 4px rgba(var(--a1), 0.95)); }
+.vip-aura .va-floor { position: absolute; left: 50%; bottom: -5%; width: 122%; height: 30%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 78%, rgba(var(--a1), 0.95) 0%, rgba(var(--a3), 0.62) 26%, rgba(var(--a2), 0.24) 48%, transparent 72%); animation: vaPulse 4s ease-in-out infinite; }
+.vip-aura .va-sparks { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; }
 .vip-aura .va-sp { position: absolute; bottom: 4%; width: var(--sz, 6px); height: var(--sz, 6px); border-radius: 50%; opacity: 0; animation: vaRise var(--t, 3s) ease-in infinite; animation-delay: var(--d, 0s); }
 .vip-aura.va-sm .va-ribbon, .vip-aura.va-sm .va-beam, .vip-aura.va-sm .va-ring.r2, .vip-aura.va-sm .va-glow.g2 { display: none; }
-.vip-aura.va-sm .va-glow.g1 { filter: blur(5px); }
+.vip-aura.va-sm .va-glow.g1 { animation: vaPulse 3.8s ease-in-out infinite; }
+.vip-aura.va-sm .va-ring { animation: none; opacity: 0.88; }
+.vip-aura.va-sm .va-sparks { display: none; }
+.vip-aura.va-sm .va-glow.g2 { display: none; }
 .vip-aura.va-battle .va-ribbon, .vip-aura.va-battle .va-beam, .vip-aura.va-battle .va-ring.r2, .vip-aura.va-battle .va-glow.g2 { display: none; }
 .vip-aura.va-battle { inset: -14% -26% -4% -26%; }
-.vip-aura.va-battle .va-glow.g1 { filter: blur(6px); }
+.vip-aura.va-battle .va-glow.g1 { filter: blur(3px); }
+.vip-aura.va-battle .va-sparks .va-sp:nth-child(n+4) { display: none; }
+.vip-aura.va-battle .va-ring { animation-duration: 9s; }
 .vip-aura.va-lg { inset: -4% -6%; }
 .vip-aura.va-xl { inset: -2% 0%; }
-.vip-aura.va-xl .va-glow { filter: blur(22px); }
-.vip-aura.va-xl .va-ring { filter: blur(5px) saturate(1.4); }
+.vip-aura.va-lg .va-glow.g1, .vip-aura.va-xl .va-glow.g1 { filter: blur(14px); mix-blend-mode: screen; }
+.vip-aura.va-lg .va-glow.g2, .vip-aura.va-xl .va-glow.g2 { filter: blur(22px); mix-blend-mode: screen; }
+.vip-aura.va-lg .va-beam, .vip-aura.va-xl .va-beam { filter: blur(12px); }
+.vip-aura.va-lg .va-ring, .vip-aura.va-xl .va-ring { filter: blur(4px) saturate(1.35); }
+.vip-aura.va-lg .va-ring.r2, .vip-aura.va-xl .va-ring.r2 { filter: blur(9px) saturate(1.2); }
+.vip-aura.va-lg .va-floor, .vip-aura.va-xl .va-floor { filter: blur(7px); }
+.vip-aura.va-lg .va-sparks, .vip-aura.va-xl .va-sparks { filter: drop-shadow(0 0 4px rgba(var(--a1), 0.95)); }
 .vip-aura.va-xl .va-sp { animation-name: vaRiseXl; }
 @keyframes vaPulse { 0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
 @keyframes vaBeam { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.98; } }
