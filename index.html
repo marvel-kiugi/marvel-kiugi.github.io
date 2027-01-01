@@ -1738,7 +1738,7 @@ const HEROES_BASE = [
   { t: 150, name: "우사기", grade: "광기 초월 마스코트", fx: "레인보우 파이어워크 봉", color: "#fbbf24", acc: "#f472b6", dmg: 2.75e+29, universe: "other", gender: "f", special: true, sp: "god", lore: "연한 노란 토끼형 마스코트. 양끝이 폭발하는 노란 막대기로 폭죽을 터뜨려 전장을 물들입니다." },
 ];
 
-// ===== jspeterr SECRET VIP ONLY — T151~T204 (54 heroes, NEVER visible to normal accounts) =====
+// ===== jspeterr SECRET VIP ONLY — T151~T221 (71 heroes, NEVER visible to normal accounts) =====
 const VIP_HEROES = [
   { t: 151, name: "위도우메이커", grade: "보랏빛 거미 저격수", fx: "바이올렛 위도우 헤드샷", color: "#1e1b4b", acc: "#a855f7", dmg: 4.12e+29, universe: "overwatch", gender: "f", special: true, sp: "god", aura: "shadow", vipOnly: true, lore: "푸른 보랏빛 피부의 냉혹한 저격수. 붉은 바이저로 표적을 조준하고 보랏빛 독화살을 꽂습니다." },
   { t: 152, name: "도미나", grade: "비슈카르 하드라이트 CEO", fx: "골든 하드라이트 임페리얼 스트라이크", color: "#f59e0b", acc: "#38bdf8", dmg: 6.19e+29, universe: "overwatch", gender: "f", special: true, sp: "god", aura: "gold", vipOnly: true, lore: "검은 밥컷에 백금발 앞머리, 짙은 갈색 피부의 카리스마 여성. 황금 하드라이트를 지휘합니다." },
@@ -1794,6 +1794,23 @@ const VIP_HEROES = [
   { t: 202, name: "2B", grade: "요르하 제2호", fx: "포드 블랙 스파이럴", color: "#111827", acc: "#f8fafc", dmg: 3.95e+38, universe: "anime", gender: "f", special: true, sp: "god", aura: "tech", vipOnly: true, lore: "은백 단발의 전투 안드로이드. 블랙-화이트-실버 슈트로 흰 가면을 베어냅니다. (스킨은 안대 벗은 맨눈!)" },
   { t: 203, name: "시논", grade: "GGO 스나이퍼", fx: "아쿠아 헤드샷 판테리움", color: "#0ea5e9", acc: "#e2e8f0", dmg: 5.92e+38, universe: "anime", gender: "f", special: true, sp: "god", aura: "water", vipOnly: true, lore: "시안/아쿠아 단발에 하얀 헤어핀. 블랙-아쿠아-화이트 저격수 오라로 먼 곳의 적을 노립니다." },
   { t: 204, name: "카마도 네즈코", grade: "귀멸의 꽃", fx: "핑크 블레이즈 익스플로전", color: "#ec4899", acc: "#fb923c", dmg: 8.88e+38, universe: "anime", gender: "f", special: true, sp: "god", aura: "fire", vipOnly: true, lore: "흑발 끝 오렌지 그라데이션에 붉은 눈동자, 핑크 리본. 핑크-블랙-화이트 화염 오라로 싸웁니다." },
+  { t: 205, name: "루키나", grade: "푸른 장검의 공주", fx: "엑살트 팔코니아 스매시", color: "#1e3a8a", acc: "#93c5fd", dmg: 1.33e+39, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "light", vipOnly: true, lore: "긴 푸른 장발과 나비 가면의 이방인 검사. 성검의 푸른 빛으로 미래를 바꿉니다." },
+  { t: 206, name: "벨레스", grade: "풍화설월의 용병 교사", fx: "계시의 상천지락", color: "#0f4c3a", acc: "#34d399", dmg: 2.00e+39, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "light", vipOnly: true, lore: "진청록 장발의 신비로운 교사. 무한히 이어지는 창의 성검과 에메랄드 빛으로 전장을 가릅니다." },
+  { t: 207, name: "파르테나", grade: "빛의 여신", fx: "메디사 라이트 빔", color: "#047857", acc: "#fde047", dmg: 3.00e+39, universe: "smash", gender: "f", special: true, sp: "god", aura: "light", vipOnly: true, lore: "긴 에메랄드 그린 헤어와 황금 월계관의 빛의 여신. 하늘을 가르는 성광으로 전장을 정화합니다." },
+  { t: 208, name: "피치", grade: "핑크빛 버섯 왕국의 공주", fx: "하트 러브샤워 스톰", color: "#ec4899", acc: "#fde047", dmg: 4.49e+39, universe: "mario", gender: "f", special: true, sp: "god", aura: "petal", vipOnly: true, lore: "긴 금발과 황금 왕관, 블루 이어링의 우아한 공주. 하트와 꽃잎의 빛으로 모두를 미소 짓게 합니다." },
+  { t: 209, name: "데이지", grade: "꽃피는 사라사 왕국의 공주", fx: "데이지 옐로 플라워 댄스", color: "#f59e0b", acc: "#22c55e", dmg: 6.74e+39, universe: "mario", gender: "f", special: true, sp: "god", aura: "nature", vipOnly: true, lore: "오렌지 브라운 플립 헤어의 톰보이 공주. 활기찬 꽃잎과 옐로 에너지로 전장을 누빕니다." },
+  { t: 210, name: "로젤리나", grade: "우주의 별을 지키는 어머니", fx: "코스믹 스타 레인", color: "#0891b2", acc: "#e2e8f0", dmg: 1.01e+40, universe: "mario", gender: "f", special: true, sp: "god", aura: "cosmic", vipOnly: true, lore: "플래티넘 블론드 장발로 한쪽 눈을 가린 신비로운 존재. 시안빛 별무리와 은빛 우주를 다스립니다." },
+  { t: 211, name: "호무라", grade: "불꽃의 에이기스", fx: "번닝 소드 플레임", color: "#dc2626", acc: "#fde047", dmg: 1.52e+40, universe: "smash", gender: "f", special: true, sp: "god", aura: "fire", vipOnly: true, lore: "짧은 크림슨 레드 헤어와 에메랄드 코어 크리스탈의 불꽃 검사. 레드-골드 화염으로 모든 것을 불태웁니다." },
+  { t: 212, name: "히카리", grade: "빛의 에이기스", fx: "라이트닝 소드 플레어", color: "#f59e0b", acc: "#67e8f9", dmg: 2.28e+40, universe: "smash", gender: "f", special: true, sp: "god", aura: "light", vipOnly: true, lore: "긴 블론드 헤어와 에메랄드 코어 크리스탈의 광선 검사. 화이트-골드-시안 빛으로 전장을 가릅니다." },
+  { t: 213, name: "베요네타", grade: "달빛의 마녀", fx: "위키드 위브 인페르노", color: "#111827", acc: "#dc2626", dmg: 3.41e+40, universe: "smash", gender: "f", special: true, sp: "god", aura: "shadow", vipOnly: true, lore: "블랙 업스타일과 붉은 테 안경의 우아한 마녀. 나비와 어둠의 마법으로 시간을 멈춥니다." },
+  { t: 214, name: "제로슈트 사무스", grade: "은하의 현상금 사냥꾼", fx: "플라즈마 위프 러시", color: "#1d4ed8", acc: "#67e8f9", dmg: 5.12e+40, universe: "smash", gender: "f", special: true, sp: "god", aura: "electric", vipOnly: true, lore: "긴 금발 하이 포니테일의 은하 사냥꾼. 블루-아쿠아 배틀수트와 푸른 플라즈마로 적을 제압합니다." },
+  { t: 215, name: "폴린", grade: "뉴돈크 시티의 재즈 디바", fx: "재즈 스파크 쇼타임", color: "#b91c1c", acc: "#fde047", dmg: 7.68e+40, universe: "mario", gender: "f", special: true, sp: "god", aura: "fire", vipOnly: true, lore: "긴 웨이브 브라운 헤어와 레드 페도라의 재즈 디바. 홍금빛 스파크로 무대를 지배합니다." },
+  { t: 216, name: "카무이 (여)", grade: "흰 용의 왕녀", fx: "드래곤 팡 워터 버스트", color: "#1e293b", acc: "#fbbf24", dmg: 1.15e+41, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "water", vipOnly: true, lore: "은백색 장발과 붉은 눈의 용 왕녀. 다크네이비-화이트-골드 드래곤 오라로 물과 용의 힘을 부립니다." },
+  { t: 217, name: "린", grade: "사카의 바람 검사", fx: "바람 칼날 소닉 슬래시", color: "#1d4ed8", acc: "#fde047", dmg: 1.73e+41, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "wind", vipOnly: true, lore: "긴 에메랄드 그린 포니테일의 사카 검사. 블루-화이트-골드 바람 칼날로 적을 베어냅니다." },
+  { t: 218, name: "소티스", grade: "시간을 다스리는 여신", fx: "제로타임 크로노 브레이크", color: "#047857", acc: "#fde047", dmg: 2.59e+41, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "light", vipOnly: true, lore: "에메랄드 민트 장발과 황금 장식의 시간의 여신. 시간의 톱니와 에메랄드 빛으로 운명을 되돌립니다." },
+  { t: 219, name: "러플레 (여)", grade: "루프의 군사 전략가", fx: "썬더 익스퍼트 스트라이크", color: "#6d28d9", acc: "#fbbf24", dmg: 3.89e+41, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "electric", vipOnly: true, lore: "은백색 트윈테일의 천재 전략가. 블랙-퍼플-골드 썬더 마법으로 전장을 지휘합니다." },
+  { t: 220, name: "춘리", grade: "최강의 격투가", fx: "기공 타이거 라이트닝 킥", color: "#1d4ed8", acc: "#fde047", dmg: 5.83e+41, universe: "streetfighter", gender: "f", special: true, sp: "god", aura: "electric", vipOnly: true, lore: "시그니처 시뇽 만두머리와 흰 리본의 격투가. 탄탄한 허벅지와 로열 블루 기공으로 전장을 가릅니다." },
+  { t: 221, name: "루즈 (의인화)", grade: "보석을 노리는 루비 도적", fx: "스크류 스파크 하트 러시", color: "#ec4899", acc: "#f8fafc", dmg: 8.75e+41, universe: "sonic", gender: "f", special: true, sp: "god", aura: "petal", vipOnly: true, lore: "은백색 쇼트 레이어드 헤어와 박쥐 귀 머리장식의 보석 도적. 블랙-핑크-화이트 크리스탈 마법으로 빛납니다." },
 ];
 let HEROES = HEROES_BASE;
 
@@ -2028,7 +2045,7 @@ const HERO_ART = {
   148: "assets/sp_hachiware.png",
   149: "assets/sp_chiikawa.png",
   150: "assets/sp_usagi.png",
-  // === jspeterr SECRET VIP ONLY T151~T204 ===
+  // === jspeterr SECRET VIP ONLY T151~T221 ===
   151: "assets/vip_widowmaker_base.png",
   152: "assets/vip_domina_base.png",
   153: "assets/vip_symmetra_base.png",
@@ -2083,6 +2100,23 @@ const HERO_ART = {
   202: "assets/vip_2b_base.png",
   203: "assets/vip_sinon_base.png",
   204: "assets/vip_nezuko_base.png",
+  205: "assets/vip_lucina_base.png",
+  206: "assets/vip_byleth_base.png",
+  207: "assets/vip_palutena_base.png",
+  208: "assets/vip_peach_base.png",
+  209: "assets/vip_daisy_base.png",
+  210: "assets/vip_rosalina_base.png",
+  211: "assets/vip_pyra_base.png",
+  212: "assets/vip_mythra_base.png",
+  213: "assets/vip_bayonetta_base.png",
+  214: "assets/vip_zss_base.png",
+  215: "assets/vip_pauline_base.png",
+  216: "assets/vip_corrin_base.png",
+  217: "assets/vip_lyn_base.png",
+  218: "assets/vip_sothis_base.png",
+  219: "assets/vip_robin_base.png",
+  220: "assets/vip_chunli_base.png",
+  221: "assets/vip_rouge_base.png",
 };
 
 const RARITY_META = {
@@ -2529,7 +2563,7 @@ const SKINS_BASE = [
   { id: "m2_dc_darkseid", tier: 143, rarity: "master", boxOnly: true, name: "코스믹 보이드 오메가 몽아크", img: "assets/m2_dc_darkseid.png", bonus: 1.78, desc: "마스터! 별무리 성운 갑주와 보이드 오메가 빔으로 은하를 삼키는 코스믹 보이드 다크사이드" },
 ];
 
-// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (54) — NEVER visible to normal accounts =====
+// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (71) — NEVER visible to normal accounts =====
 const VIP_SKINS = [
   { id: "vip_s_widowmaker", tier: 151, rarity: "god", boxOnly: true, name: "울트라데스 위도우 퀸", img: "assets/vip_widowmaker_skin.png", bonus: 1.66, vipOnly: true, desc: "울트라! 홍보라 위상 속에서 황금 거미줄을 부르는 최강 저격 여제" },
   { id: "vip_s_domina", tier: 152, rarity: "god", boxOnly: true, name: "골든 하드라이트 임프레스", img: "assets/vip_domina_skin.png", bonus: 1.664, vipOnly: true, desc: "울트라! 황금 하드라이트로 전장을 지배하는 비슈카르의 절대 여왕" },
@@ -2585,6 +2619,23 @@ const VIP_SKINS = [
   { id: "vip_s_2b", tier: 202, rarity: "god", boxOnly: true, name: "요르하 제2호 · 골든 글리치", img: "assets/vip_2b_skin.png", bonus: 1.864, vipOnly: true, desc: "울트라! 안대를 벗고 맑은 푸른 눈을 드러낸 요르하의 최종형" },
   { id: "vip_s_sinon", tier: 203, rarity: "god", boxOnly: true, name: "GGO 스나이퍼 · 아쿠아 골드", img: "assets/vip_sinon_skin.png", bonus: 1.868, vipOnly: true, desc: "울트라! 황금 저격총으로 천 리 밖 적을 꿰뚫는 아쿠아 스나이퍼" },
   { id: "vip_s_nezuko", tier: 204, rarity: "god", boxOnly: true, name: "귀멸의 꽃 · 핑크 블레이즈", img: "assets/vip_nezuko_skin.png", bonus: 1.872, vipOnly: true, desc: "울트라! 핑크빛 화염으로 귀신을 태워버리는 꽃의 여왕" },
+  { id: "vip_s_lucina", tier: 205, rarity: "god", boxOnly: true, name: "울트라 엑살트 로열 퀸", img: "assets/vip_lucina_skin.png", bonus: 1.876, vipOnly: true, desc: "울트라! 성스러운 푸른 검빛으로 운명을 베어내는 엑살트의 여왕" },
+  { id: "vip_s_byleth", tier: 206, rarity: "god", boxOnly: true, name: "울트라 아카데미아 프로페서 퀸", img: "assets/vip_byleth_skin.png", bonus: 1.88, vipOnly: true, desc: "울트라! 에메랄드 계시의 빛으로 모든 제자를 이끄는 최강의 교사" },
+  { id: "vip_s_palutena", tier: 207, rarity: "god", boxOnly: true, name: "울트라 헤븐리 라이트 갓데스", img: "assets/vip_palutena_skin.png", bonus: 1.884, vipOnly: true, desc: "울트라! 천상을 가르는 황금 성광을 내리는 빛의 여신" },
+  { id: "vip_s_peach", tier: 208, rarity: "god", boxOnly: true, name: "울트라 로즈 피치 퀸", img: "assets/vip_peach_skin.png", bonus: 1.888, vipOnly: true, desc: "울트라! 황금 하트와 핑크빛 꽃잎으로 왕국을 물들이는 사랑의 여왕" },
+  { id: "vip_s_daisy", tier: 209, rarity: "god", boxOnly: true, name: "울트라 선샤인 데이지 퀸", img: "assets/vip_daisy_skin.png", bonus: 1.892, vipOnly: true, desc: "울트라! 만개한 황금 꽃잎으로 활짝 웃게 하는 태양의 여왕" },
+  { id: "vip_s_rosalina", tier: 210, rarity: "god", boxOnly: true, name: "울트라 코스믹 스타 마더", img: "assets/vip_rosalina_skin.png", bonus: 1.896, vipOnly: true, desc: "울트라! 은하의 별무리를 지휘하는 시안빛 우주의 여왕" },
+  { id: "vip_s_pyra", tier: 211, rarity: "god", boxOnly: true, name: "울트라 플레임 에이기스 퀸", img: "assets/vip_pyra_skin.png", bonus: 1.9, vipOnly: true, desc: "울트라! 홍금빛 불꽃을 휘감아 하늘을 태우는 화염의 여왕" },
+  { id: "vip_s_mythra", tier: 212, rarity: "god", boxOnly: true, name: "울트라 라이트닝 에이기스 퀸", img: "assets/vip_mythra_skin.png", bonus: 1.904, vipOnly: true, desc: "울트라! 눈부신 황금 광선으로 하늘을 가르는 빛의 여왕" },
+  { id: "vip_s_bayonetta", tier: 213, rarity: "god", boxOnly: true, name: "울트라 크림슨 버터플라이 퀸", img: "assets/vip_bayonetta_skin.png", bonus: 1.908, vipOnly: true, desc: "울트라! 붉은 나비 마법으로 시간을 지배하는 달빛의 여왕" },
+  { id: "vip_s_zss", tier: 214, rarity: "god", boxOnly: true, name: "울트라 갤럭시 헌터 퀸", img: "assets/vip_zss_skin.png", bonus: 1.912, vipOnly: true, desc: "울트라! 푸른 플라즈마를 흩날리는 은하 최강의 사냥꾼" },
+  { id: "vip_s_pauline", tier: 215, rarity: "god", boxOnly: true, name: "울트라 재즈 디바 퀸", img: "assets/vip_pauline_skin.png", bonus: 1.916, vipOnly: true, desc: "울트라! 황금빛 무대 조명을 부르는 뉴돈크의 재즈 여왕" },
+  { id: "vip_s_corrin", tier: 216, rarity: "god", boxOnly: true, name: "울트라 화이트 드래곤 퀸", img: "assets/vip_corrin_skin.png", bonus: 1.92, vipOnly: true, desc: "울트라! 황금빛 용의 물결로 전장을 삼키는 용 왕녀" },
+  { id: "vip_s_lyn", tier: 217, rarity: "god", boxOnly: true, name: "울트라 사카 갤 브레이즈 퀸", img: "assets/vip_lyn_skin.png", bonus: 1.924, vipOnly: true, desc: "울트라! 황금 바람 칼날로 적을 베어내는 사카의 여왕" },
+  { id: "vip_s_sothis", tier: 218, rarity: "god", boxOnly: true, name: "울트라 크로노 에메랄드 갓데스", img: "assets/vip_sothis_skin.png", bonus: 1.928, vipOnly: true, desc: "울트라! 시간의 톱니를 되감는 에메랄드빛 여신" },
+  { id: "vip_s_robin", tier: 219, rarity: "god", boxOnly: true, name: "울트라 그랜드마스터 택티션", img: "assets/vip_robin_skin.png", bonus: 1.932, vipOnly: true, desc: "울트라! 흑금 번개 마법으로 전장을 지휘하는 최고의 전략가" },
+  { id: "vip_s_chunli", tier: 220, rarity: "god", boxOnly: true, name: "울트라 로열 기공 퀸", img: "assets/vip_chunli_skin.png", bonus: 1.936, vipOnly: true, desc: "울트라! 황금 기공과 번개 발차기로 전장을 가르는 최강의 여왕" },
+  { id: "vip_s_rouge", tier: 221, rarity: "god", boxOnly: true, name: "울트라 루비 쥬얼 퀸", img: "assets/vip_rouge_skin.png", bonus: 1.94, vipOnly: true, desc: "울트라! 홍옥빛 보석과 크리스탈을 흩날리는 최고의 보석 여왕" },
 ];
 let SKINS = SKINS_BASE;
 function isVip(st) { return isVipUser(st || state); }
@@ -2731,7 +2782,7 @@ m_dc_flash: "#fde047", m2_dc_flash: "#22d3ee",
 m_dc_batman_asc: "#f59e0b", m2_dc_batman_asc: "#f43f5e",
 m_dc_superman: "#fde047", m2_dc_superman: "#fbbf24",
 m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
-  // === jspeterr SECRET VIP ONLY SKIN FX (54) ===
+  // === jspeterr SECRET VIP ONLY SKIN FX (71) ===
   vip_s_widowmaker: "#a855f7",
   vip_s_domina: "#38bdf8",
   vip_s_symmetra: "#fbbf24",
@@ -2786,6 +2837,23 @@ m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
   vip_s_2b: "#f8fafc",
   vip_s_sinon: "#e2e8f0",
   vip_s_nezuko: "#fb923c",
+  vip_s_lucina: "#93c5fd",
+  vip_s_byleth: "#34d399",
+  vip_s_palutena: "#fde047",
+  vip_s_peach: "#fde047",
+  vip_s_daisy: "#22c55e",
+  vip_s_rosalina: "#e2e8f0",
+  vip_s_pyra: "#fde047",
+  vip_s_mythra: "#67e8f9",
+  vip_s_bayonetta: "#dc2626",
+  vip_s_zss: "#67e8f9",
+  vip_s_pauline: "#fde047",
+  vip_s_corrin: "#fbbf24",
+  vip_s_lyn: "#fde047",
+  vip_s_sothis: "#fde047",
+  vip_s_robin: "#fbbf24",
+  vip_s_chunli: "#fde047",
+  vip_s_rouge: "#f8fafc",
 };
 
 function getHeroFxColor(tier) {
@@ -3957,7 +4025,7 @@ function defaultState(nick) {
 }
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
-const VIP_SQUAD = [204, 203, 202, 201, 200, 199, 198, 197, 196, 195];
+const VIP_SQUAD = [221, 220, 219, 218, 217, 216, 215, 214, 213, 212];
 const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
@@ -4104,7 +4172,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T204 히어로(비밀 전용 54명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T221 히어로(비밀 전용 71명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
   setVipGate(false);
@@ -4233,7 +4301,7 @@ const HIDDEN_LUCK_TIERS = (() => {
     { minPct: 1000, maxHeroTier: 15 },
   ];
   let p = 1000;
-  for (let t = 16; t <= 204; t++) {
+  for (let t = 16; t <= 221; t++) {
     p *= (t <= 30 ? 1.45 : 1.48);
     const exp = Math.floor(Math.log10(p));
     const scale = Math.pow(10, Math.max(0, exp - 1));
@@ -5437,9 +5505,9 @@ function renderSummon() {
   if (vipChips) {
     const vipOn = isVip();
     vipChips.innerHTML = vipOn
-      ? [["overwatch", "오버워치"], ["pokemon", "포켓몬"], ["zelda", "젤다"], ["anime", "애니"]].map(([v, lb]) => `<button type="button" class="cf-chip" data-cf="universe" data-v="${v}" onclick="setCollFilter('universe','${v}')">${lb}</button>`).join("")
+      ? [["overwatch", "오버워치"], ["pokemon", "포켓몬"], ["zelda", "젤다"], ["anime", "애니"], ["fireemblem", "파엠"], ["mario", "마리오"], ["smash", "스매시"], ["streetfighter", "스파"], ["sonic", "소닉"]].map(([v, lb]) => `<button type="button" class="cf-chip" data-cf="universe" data-v="${v}" onclick="setCollFilter('universe','${v}')">${lb}</button>`).join("")
       : "";
-    if (!vipOn && ["overwatch", "pokemon", "zelda", "anime"].includes(collFilterUniverse)) collFilterUniverse = "all";
+    if (!vipOn && ["overwatch", "pokemon", "zelda", "anime", "fireemblem", "mario", "smash", "streetfighter", "sonic"].includes(collFilterUniverse)) collFilterUniverse = "all";
   }
   const coll = document.getElementById("collectionGrid");
   const countEl = document.getElementById("collectionCount");
