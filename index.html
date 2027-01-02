@@ -1738,7 +1738,7 @@ const HEROES_BASE = [
   { t: 150, name: "우사기", grade: "광기 초월 마스코트", fx: "레인보우 파이어워크 봉", color: "#fbbf24", acc: "#f472b6", dmg: 2.75e+29, universe: "other", gender: "f", special: true, sp: "god", lore: "연한 노란 토끼형 마스코트. 양끝이 폭발하는 노란 막대기로 폭죽을 터뜨려 전장을 물들입니다." },
 ];
 
-// ===== jspeterr SECRET VIP ONLY — T151~T221 (71 heroes, NEVER visible to normal accounts) =====
+// ===== jspeterr SECRET VIP ONLY — T151~T222 (72 heroes, NEVER visible to normal accounts) =====
 const VIP_HEROES = [
   { t: 151, name: "위도우메이커", grade: "보랏빛 거미 저격수", fx: "바이올렛 위도우 헤드샷", color: "#1e1b4b", acc: "#a855f7", dmg: 4.12e+29, universe: "overwatch", gender: "f", special: true, sp: "god", aura: "shadow", vipOnly: true, lore: "푸른 보랏빛 피부의 냉혹한 저격수. 붉은 바이저로 표적을 조준하고 보랏빛 독화살을 꽂습니다." },
   { t: 152, name: "도미나", grade: "비슈카르 하드라이트 CEO", fx: "골든 하드라이트 임페리얼 스트라이크", color: "#f59e0b", acc: "#38bdf8", dmg: 6.19e+29, universe: "overwatch", gender: "f", special: true, sp: "god", aura: "gold", vipOnly: true, lore: "검은 밥컷에 백금발 앞머리, 짙은 갈색 피부의 카리스마 여성. 황금 하드라이트를 지휘합니다." },
@@ -1811,6 +1811,7 @@ const VIP_HEROES = [
   { t: 219, name: "러플레 (여)", grade: "루프의 군사 전략가", fx: "썬더 익스퍼트 스트라이크", color: "#6d28d9", acc: "#fbbf24", dmg: 3.89e+41, universe: "fireemblem", gender: "f", special: true, sp: "god", aura: "electric", vipOnly: true, lore: "은백색 트윈테일의 천재 전략가. 블랙-퍼플-골드 썬더 마법으로 전장을 지휘합니다." },
   { t: 220, name: "춘리", grade: "최강의 격투가", fx: "기공 타이거 라이트닝 킥", color: "#1d4ed8", acc: "#fde047", dmg: 5.83e+41, universe: "streetfighter", gender: "f", special: true, sp: "god", aura: "electric", vipOnly: true, lore: "시그니처 시뇽 만두머리와 흰 리본의 격투가. 탄탄한 허벅지와 로열 블루 기공으로 전장을 가릅니다." },
   { t: 221, name: "루즈 (의인화)", grade: "보석을 노리는 루비 도적", fx: "스크류 스파크 하트 러시", color: "#ec4899", acc: "#f8fafc", dmg: 8.75e+41, universe: "sonic", gender: "f", special: true, sp: "god", aura: "petal", vipOnly: true, lore: "은백색 쇼트 레이어드 헤어와 박쥐 귀 머리장식의 보석 도적. 블랙-핑크-화이트 크리스탈 마법으로 빛납니다." },
+  { t: 222, name: "나가토로", grade: "애슬레틱 코발트 파이터", fx: "코발트 타이드 스플래시 킥", color: "#1e3a8a", acc: "#f8fafc", dmg: 1.31e+42, universe: "anime", gender: "f", special: true, sp: "god", aura: "water", vipOnly: true, lore: "긴 다크 블랙-브라운 생머리에 흰 머리핀 2개, 골든-앰버 눈동자의 장난기 넘치는 애슬레틱 파이터. 화이트 셔츠 칼라와 코발트-네이비 배틀 바디수트로 물보라 파동을 부립니다." },
 ];
 let HEROES = HEROES_BASE;
 
@@ -2045,7 +2046,7 @@ const HERO_ART = {
   148: "assets/sp_hachiware.png",
   149: "assets/sp_chiikawa.png",
   150: "assets/sp_usagi.png",
-  // === jspeterr SECRET VIP ONLY T151~T221 ===
+  // === jspeterr SECRET VIP ONLY T151~T222 ===
   151: "assets/vip_widowmaker_base.png",
   152: "assets/vip_domina_base.png",
   153: "assets/vip_symmetra_base.png",
@@ -2117,6 +2118,7 @@ const HERO_ART = {
   219: "assets/vip_robin_base.png",
   220: "assets/vip_chunli_base.png",
   221: "assets/vip_rouge_base.png",
+  222: "assets/vip_nagatoro_base.png",
 };
 
 const RARITY_META = {
@@ -2563,7 +2565,7 @@ const SKINS_BASE = [
   { id: "m2_dc_darkseid", tier: 143, rarity: "master", boxOnly: true, name: "코스믹 보이드 오메가 몽아크", img: "assets/m2_dc_darkseid.png", bonus: 1.78, desc: "마스터! 별무리 성운 갑주와 보이드 오메가 빔으로 은하를 삼키는 코스믹 보이드 다크사이드" },
 ];
 
-// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (71) — NEVER visible to normal accounts =====
+// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (72) — NEVER visible to normal accounts =====
 const VIP_SKINS = [
   { id: "vip_s_widowmaker", tier: 151, rarity: "god", boxOnly: true, name: "울트라데스 위도우 퀸", img: "assets/vip_widowmaker_skin.png", bonus: 1.66, vipOnly: true, desc: "울트라! 홍보라 위상 속에서 황금 거미줄을 부르는 최강 저격 여제" },
   { id: "vip_s_domina", tier: 152, rarity: "god", boxOnly: true, name: "골든 하드라이트 임프레스", img: "assets/vip_domina_skin.png", bonus: 1.664, vipOnly: true, desc: "울트라! 황금 하드라이트로 전장을 지배하는 비슈카르의 절대 여왕" },
@@ -2636,6 +2638,8 @@ const VIP_SKINS = [
   { id: "vip_s_robin", tier: 219, rarity: "god", boxOnly: true, name: "울트라 그랜드마스터 택티션", img: "assets/vip_robin_skin.png", bonus: 1.932, vipOnly: true, desc: "울트라! 흑금 번개 마법으로 전장을 지휘하는 최고의 전략가" },
   { id: "vip_s_chunli", tier: 220, rarity: "god", boxOnly: true, name: "울트라 로열 기공 퀸", img: "assets/vip_chunli_skin.png", bonus: 1.936, vipOnly: true, desc: "울트라! 황금 기공과 번개 발차기로 전장을 가르는 최강의 여왕" },
   { id: "vip_s_rouge", tier: 221, rarity: "god", boxOnly: true, name: "울트라 루비 쥬얼 퀸", img: "assets/vip_rouge_skin.png", bonus: 1.94, vipOnly: true, desc: "울트라! 홍옥빛 보석과 크리스탈을 흩날리는 최고의 보석 여왕" },
+  { id: "vip_s_nagatoro", tier: 222, rarity: "god", boxOnly: true, name: "골든 블레이저 로열 퀸", img: "assets/vip_nagatoro_skin.png", bonus: 1.95, vipOnly: true, desc: "울트라! 크림-옐로 베스트와 앤티크 골드 필리그리, 찬란한 골든-블루 오라로 빛나는 로열 퀸" },
+  { id: "vip_s_nagatoro_tan", tier: 222, rarity: "god", boxOnly: true, name: "선셋 태닝 나가토로 (울트라)", img: "assets/vip_nagatoro_tan.png", bonus: 1.96, vipOnly: true, desc: "울트라! 짙은 선키스트 태닝 피부와 선셋 골드-코랄 오렌지 스포티 배틀 바디수트로 노을을 불태우는 썸머 파이터" },
 ];
 let SKINS = SKINS_BASE;
 function isVip(st) { return isVipUser(st || state); }
@@ -2782,7 +2786,7 @@ m_dc_flash: "#fde047", m2_dc_flash: "#22d3ee",
 m_dc_batman_asc: "#f59e0b", m2_dc_batman_asc: "#f43f5e",
 m_dc_superman: "#fde047", m2_dc_superman: "#fbbf24",
 m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
-  // === jspeterr SECRET VIP ONLY SKIN FX (71) ===
+  // === jspeterr SECRET VIP ONLY SKIN FX (72) ===
   vip_s_widowmaker: "#a855f7",
   vip_s_domina: "#38bdf8",
   vip_s_symmetra: "#fbbf24",
@@ -2854,6 +2858,8 @@ m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
   vip_s_robin: "#fbbf24",
   vip_s_chunli: "#fde047",
   vip_s_rouge: "#f8fafc",
+  vip_s_nagatoro: "#fde047",
+  vip_s_nagatoro_tan: "#fb923c",
 };
 
 function getHeroFxColor(tier) {
@@ -4025,7 +4031,7 @@ function defaultState(nick) {
 }
 // ===== SQUAD & VIP CAPS =====
 const MAX_SQUAD_SLOTS = 10;
-const VIP_SQUAD = [221, 220, 219, 218, 217, 216, 215, 214, 213, 212];
+const VIP_SQUAD = [222, 221, 220, 219, 218, 217, 216, 215, 214, 213];
 const VIP_UPGRADE_CAPS = { squadUp: 9, atk: 60, critRate: 22, critDmg: 40, goldBonus: 50, luck: 122 };
 const VIP_SKILL_CAPS = { powerShot: 30, shadowClone: 15, bombShot: 15, lightning: 15, hellfire: 15 };
 function getBestHeroTierFrom(st) {
@@ -4172,7 +4178,7 @@ function submitAuth() {
     localStorage.setItem(userKey("jspeterr"), JSON.stringify(loaded));
     localStorage.setItem(STORAGE_LAST_KEY, "jspeterr");
     enterGame("jspeterr", loaded, false);
-    toast(`VIP 계정! T1~T221 히어로(비밀 전용 71명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
+    toast(`VIP 계정! T1~T222 히어로(비밀 전용 72명 포함) + 스킨 ${SKINS.length}종 + 운 ${fmtLuckPct(getLuckPct(loaded))} + 10인 스쿼드!`);
     return;
   }
   setVipGate(false);
@@ -4301,7 +4307,7 @@ const HIDDEN_LUCK_TIERS = (() => {
     { minPct: 1000, maxHeroTier: 15 },
   ];
   let p = 1000;
-  for (let t = 16; t <= 221; t++) {
+  for (let t = 16; t <= 222; t++) {
     p *= (t <= 30 ? 1.45 : 1.48);
     const exp = Math.floor(Math.log10(p));
     const scale = Math.pow(10, Math.max(0, exp - 1));
