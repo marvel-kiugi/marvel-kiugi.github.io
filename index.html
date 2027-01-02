@@ -2579,7 +2579,7 @@ const SKINS_BASE = [
   { id: "m2_dc_darkseid", tier: 143, rarity: "master", boxOnly: true, name: "코스믹 보이드 오메가 몽아크", img: "assets/m2_dc_darkseid.png", bonus: 1.78, desc: "마스터! 별무리 성운 갑주와 보이드 오메가 빔으로 은하를 삼키는 코스믹 보이드 다크사이드" },
 ];
 
-// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (156: 79 + 77 back-view) — NEVER visible to normal accounts =====
+// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (159: 79 + 77 back-view + 3 extra) — NEVER visible to normal accounts =====
 const VIP_SKINS = [
   { id: "vip_s_widowmaker", tier: 151, rarity: "god", boxOnly: true, name: "울트라데스 위도우 퀸", img: "assets/vip_widowmaker_skin.png", bonus: 1.66, vipOnly: true, desc: "울트라! 홍보라 위상 속에서 황금 거미줄을 부르는 최강 저격 여제" },
   { id: "vip_s_domina", tier: 152, rarity: "god", boxOnly: true, name: "골든 하드라이트 임프레스", img: "assets/vip_domina_skin.png", bonus: 1.664, vipOnly: true, desc: "울트라! 황금 하드라이트로 전장을 지배하는 비슈카르의 절대 여왕" },
@@ -2737,6 +2737,9 @@ const VIP_SKINS = [
   { id: "vip_back_jarim", tier: 227, rarity: "god", boxOnly: true, name: "울트라 · 왕자림 (백뷰)", img: "assets/vip_back_jarim.png", bonus: 2.02, vipOnly: true, desc: "울트라! 실버-아이스블루 쿨톤 오라를 두르고 어깨 너머로 차갑게 돌아보는 칼단발 쿨뷰티의 오픈백 백뷰" },
   { id: "vip_back_hyorim", tier: 228, rarity: "god", boxOnly: true, name: "울트라 · 설효림 (백뷰)", img: "assets/vip_back_hyorim.png", bonus: 2.03, vipOnly: true, desc: "울트라! 크림슨-화이트-골드 오라 속 빨간 머리띠와 흑발을 휘날리며 어깨 너머로 돌아보는 미녀의 오픈백 배틀 백뷰" },
   { id: "vip_back_cardi", tier: 229, rarity: "god", boxOnly: true, name: "울트라 · 카디비 (백뷰)", img: "assets/vip_back_cardi.png", bonus: 2.04, vipOnly: true, desc: "울트라! 골드-마젠타 스포트라이트 오라를 두르고 어깨 너머로 당당하게 돌아보는 힙합 퀸의 오픈백 백뷰" },
+  { id: "vip_tan_back_jarim", tier: 227, rarity: "god", boxOnly: true, name: "울트라 · 왕자림 (태닝 백뷰)", img: "assets/vip_tan_back_jarim.png", bonus: 2.05, vipOnly: true, desc: "울트라! 선키스트 골든-브론즈 태닝 피부에 옆구리~복부 애슬레틱 컷아웃을 더한 오픈백 배틀 바디수트로 어깨 너머 돌아보는 칼단발 쿨뷰티의 백뷰" },
+  { id: "vip_tan_back_hyorim", tier: 228, rarity: "god", boxOnly: true, name: "울트라 · 설효림 (태닝 백뷰)", img: "assets/vip_tan_back_hyorim.png", bonus: 2.06, vipOnly: true, desc: "울트라! 선키스트 골든-브론즈 태닝 피부와 붉은 머리띠, 크림슨-화이트-골드 오라 속 옆구리~복부 애슬레틱 컷아웃 오픈백 배틀 바디수트의 백뷰" },
+  { id: "vip_long_jarim", tier: 227, rarity: "god", boxOnly: true, name: "울트라 · 왕자림 (긴머리)", img: "assets/vip_long_jarim.png", bonus: 2.07, vipOnly: true, desc: "울트라! 바람에 찰랑이는 허리 아래까지 흐르는 긴 흑발 생머리와 크롭 미드리프 애슬레틱 컷아웃 배틀 바디수트의 쿨뷰티" },
 ];
 let SKINS = SKINS_BASE;
 function isVip(st) { return isVipUser(st || state); }
@@ -2745,7 +2748,7 @@ function setVipGate(on) {
   SKINS = on ? SKINS_BASE.concat(VIP_SKINS) : SKINS_BASE;
   if (!on) {
     for (const k of Object.keys(ATLAS_URLS)) { if (k.indexOf("assets/vip_") === 0) delete ATLAS_URLS[k]; }
-    for (const k of Object.keys(_atlasLoaded)) { if (k.indexOf("atlas_vip_secret") >= 0 || k.indexOf("atlas_vip_back") >= 0 || k.indexOf("atlas_vip_new7") >= 0) delete _atlasLoaded[k]; }
+    for (const k of Object.keys(_atlasLoaded)) { if (k.indexOf("atlas_vip_secret") >= 0 || k.indexOf("atlas_vip_back") >= 0 || k.indexOf("atlas_vip_new7") >= 0 || k.indexOf("atlas_vip_extra3") >= 0) delete _atlasLoaded[k]; }
   }
 }
 
@@ -2883,7 +2886,7 @@ m_dc_flash: "#fde047", m2_dc_flash: "#22d3ee",
 m_dc_batman_asc: "#f59e0b", m2_dc_batman_asc: "#f43f5e",
 m_dc_superman: "#fde047", m2_dc_superman: "#fbbf24",
 m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
-  // === jspeterr SECRET VIP ONLY SKIN FX (156) ===
+  // === jspeterr SECRET VIP ONLY SKIN FX (159) ===
   vip_s_widowmaker: "#a855f7",
   vip_s_domina: "#38bdf8",
   vip_s_symmetra: "#fbbf24",
@@ -3040,6 +3043,9 @@ m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
   vip_back_jarim: "#bae6fd",
   vip_back_hyorim: "#fbbf24",
   vip_back_cardi: "#f0abfc",
+  vip_tan_back_jarim: "#bae6fd",
+  vip_tan_back_hyorim: "#fbbf24",
+  vip_long_jarim: "#bae6fd",
 };
 
 function getHeroFxColor(tier) {
@@ -3136,7 +3142,7 @@ function initAtlases() {
   // PRIORITY 1: Load villains + T1~T30 base (atlas_heroes_base_1~2) + T31~T100 atlas heroes (atlas_heroes_new, atlas_heroes_t70, atlas_heroes_t100) + T101~T130 SPECIAL (atlas_special) + T131~T140 FINAL v2 (atlas_final2) + DC10 base art (atlas_dc10_heroes) immediately!
   // Skin atlases (atlas_skins_1_2/3_4/5_6/7_8/9_11 + atlas_skins_god/god2 + atlas_skins_master_1_3/4_6 + atlas_dc10_skins) wait in _atlasQueue until after boot so hero base atlases load 4x faster without choking!
   for (const [file, items] of Object.entries(groups)) {
-    if (file.indexOf("atlas_vip_secret") >= 0 || file.indexOf("atlas_vip_back") >= 0 || file.indexOf("atlas_vip_new7") >= 0) {
+    if (file.indexOf("atlas_vip_secret") >= 0 || file.indexOf("atlas_vip_back") >= 0 || file.indexOf("atlas_vip_new7") >= 0 || file.indexOf("atlas_vip_extra3") >= 0) {
       // jspeterr SECRET VIP atlases: NEVER requested for normal accounts — only loaded after VIP login (lazy, one by one)
       _vipAtlasQueue.push([file, items]);
     } else if (/atlas_(villains|heroes|special|final2|dc10_heroes)/.test(file)) {
