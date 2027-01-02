@@ -374,8 +374,10 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .squad-hero .hero-full-wrap {
   width: calc(var(--sqh, 112px) * 0.78); height: var(--sqh, 112px);
   display: flex; align-items: flex-end; justify-content: center;
-  animation: heroBreath 2.8s ease-in-out infinite; transform-origin: bottom center; position: relative;
+  transform-origin: bottom center; position: relative;
 }
+/* PERF: only the leader breathes continuously; other squad members stay static until they attack */
+.squad-hero.is-leader .hero-full-wrap { animation: heroBreath 2.8s ease-in-out infinite; }
 .squad-row.back .squad-hero .hero-full-wrap {
   width: calc(var(--sqh, 112px) * 0.78 * 0.97); height: max(124px, calc(var(--sqh, 112px) * 0.97)); animation-duration: 3.2s;
 }
@@ -389,6 +391,9 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 }
 .squad-hero .hero-full-wrap img {
   max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+}
+.squad-hero.is-leader .hero-full-wrap img {
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 10px var(--atk-col, #38bdf8));
 }
 .squad-hero .sq-tag {
@@ -703,7 +708,7 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   position: absolute; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 20;
   padding: 7px 14px; border-radius: 99px;
   background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.45);
-  color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; backdrop-filter: blur(6px);
+  color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
 }
 
 /* ===== BRIGHT GALLERY SKIN SHOP ===== */
@@ -966,10 +971,12 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
   50% { filter: brightness(1.16); box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 0 18px rgba(255,220,90,0.92); }
 }
 .summon-btn:not(.locked),
-.luck-buy:not(:disabled),
-.buy-btn:not(:disabled) {
+.luck-buy:not(:disabled) {
   animation: affordGlow 1.35s ease-in-out infinite;
 }
+/* PERF: list/shop buy buttons get a static glow instead of an infinite filter+box-shadow animation (hundreds of cards) */
+.buy-btn:not(:disabled) { box-shadow: 0 0 8px rgba(255,220,90,0.55); }
+.buy-btn.gem:not(:disabled) { box-shadow: 0 0 8px rgba(255,59,92,0.5); }
 .summon-btn.fifty::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%); background-size: 220% 100%; animation: fiftyShine 2.4s linear infinite; pointer-events: none; }
 @keyframes fiftyShine { from { background-position: 200% 0; } to { background-position: -60% 0; } }
 .summon-note { font-size: 10.5px; color: var(--muted); margin-top: 7px; text-align: center; }
@@ -1280,6 +1287,33 @@ body.force-portrait .squad-formation.crowded .squad-hero:first-child {
 .skin-card.vip-skin-card > div:not(.vip-aura) { color: #f8fafc !important; }
 .skin-card.vip-skin-card .skin-bonus { color: #fbbf24 !important; }
 .skin-card.vip-skin-card .vip-aura { inset: -4% -14%; }
+/* ===== PERFORMANCE: GPU-light card grids (flashy animated auras stay in detail modal / art viewer / battle leader only) ===== */
+.skin-card, .coll-card, .codex-card, .sum-card, .hero-skin-item, .roster-hero, .squad-chip {
+  content-visibility: auto;
+  contain-intrinsic-size: 160px 210px;
+  contain: layout style paint;
+}
+.skin-card img, .coll-card .coll-art img, .sum-card .sum-art img, .hero-skin-item img { filter: none !important; }
+.skin-card .rar-secret, .skin-card .rar-god, .skin-card .rar-master,
+.coll-card .sp-pill, .codex-card .sp-pill, .sum-card .sp-pill,
+.roster-hero .sp-pill, .hero-skin-item .rarity-pill, .squad-hero .sq-tag,
+.cf-chip[data-v="god"].active, .cf-chip[data-v="master"].active {
+  animation: none !important;
+}
+.cf-chip[data-v="god"].active, .cf-chip[data-v="master"].active { background-size: 100% 100%; }
+.skin-card.god-card, .skin-card.master-card { animation: none !important; }
+.skin-card.god-card { box-shadow: 0 0 22px rgba(251,191,36,0.62), 0 0 12px rgba(168,85,247,0.48), 0 0 9px rgba(56,189,248,0.42), inset 0 0 14px rgba(255,255,255,0.9); }
+.skin-card.master-card { box-shadow: 0 0 24px rgba(245,158,11,0.72), 0 0 14px rgba(220,38,38,0.64), 0 0 10px rgba(253,224,71,0.7), inset 0 0 16px rgba(120,20,20,0.85); }
+/* single static VIP aura for grid cards (no spin, no blur, no sparks) */
+.vip-aura.va-grid { inset: -6% -10%; overflow: hidden; border-radius: 12px; }
+.vip-aura.va-grid .va-glow.g1 { animation: none !important; opacity: 0.85; background: radial-gradient(ellipse at 50% 55%, rgba(var(--a1), 0.72) 0%, rgba(var(--a3), 0.32) 34%, rgba(var(--a2), 0.12) 60%, transparent 76%); }
+.load-more-btn {
+  grid-column: 1 / -1; width: 100%; min-height: 44px; border-radius: 12px;
+  border: 1.5px dashed rgba(56,189,248,0.55); background: rgba(24,33,53,0.82);
+  color: #7dd3fc; font-size: 12.5px; font-weight: 900; font-family: inherit; cursor: pointer; padding: 10px 12px;
+}
+.load-more-btn:active { transform: scale(0.98); }
+#skinGridWrap .load-more-btn { background: #fff; color: #334155; border-color: #94a3b8; }
 @media (prefers-reduced-motion: reduce) { .vip-aura * { animation: none !important; } }
 </style>
 </head>
@@ -2434,6 +2468,15 @@ let VIP_LUCK_OVERRIDE = Infinity;
 let VIP_ENC_KEY = null;
 let VIP_UNLOCKED = false;
 let _vipAtlasPromise = null;
+// PERF: VIP atlas blobs are decrypted with bounded concurrency (2) + short yields, cached once in memory.
+const VIP_ATLAS_CONCURRENCY = 2;
+let _vipBlobQueue = [];
+let _vipBlobInflight = {};
+let _vipBlobFailed = {};
+let _vipBlobActive = 0;
+let _vipBlobEpoch = 0;
+let _vipBlobTimer = null;
+let _vipAtlasItemsByFile = {};
 function _mergeVipAtlasMap() {
   if (!window.ATLAS_MAP) return;
   const groups = {};
@@ -2444,7 +2487,8 @@ function _mergeVipAtlasMap() {
     groups[f].push([k, v[1], v[2], v[3], v[4]]);
   }
   _vipAtlasQueue.length = 0;
-  for (const [f, items] of Object.entries(groups)) _vipAtlasQueue.push([f, items]);
+  _vipAtlasItemsByFile = {};
+  for (const [f, items] of Object.entries(groups)) { _vipAtlasQueue.push([f, items]); _vipAtlasItemsByFile[f] = items; }
 }
 function setVipGate(on) {
   if (on) {
@@ -2455,6 +2499,7 @@ function setVipGate(on) {
     HIDDEN_LUCK_TIERS = BASE_HIDDEN_LUCK_TIERS.concat(VIP_LUCK_TIERS);
     VIP_LUCK_OVERRIDE = Math.ceil(HIDDEN_LUCK_TIERS[HIDDEN_LUCK_TIERS.length - 1].minPct * 1.02);
     _mergeVipAtlasMap();
+    _skinGradesCache = null;
     return;
   }
   HEROES = HEROES_BASE;
@@ -2470,6 +2515,12 @@ function setVipGate(on) {
     try { delete _atlasLoaded[f]; } catch (e) {}
   }
   try { _vipAtlasQueue.length = 0; } catch (e) {}
+  // PERF/cleanup: cancel any queued or in-flight VIP atlas decrypt jobs and drop caches
+  _vipBlobEpoch++;
+  try { _vipBlobQueue.length = 0; } catch (e) {}
+  if (_vipBlobTimer) { try { clearTimeout(_vipBlobTimer); } catch (e) {} _vipBlobTimer = null; }
+  _vipBlobActive = 0; _vipBlobInflight = {}; _vipBlobFailed = {}; _vipAtlasItemsByFile = {};
+  _skinGradesCache = null;
   HIDDEN_LUCK_TIERS = BASE_HIDDEN_LUCK_TIERS;
   VIP_LUCK_OVERRIDE = Infinity;
   VIP_HEROES = []; VIP_SKINS = []; VIP_HERO_ART = {}; VIP_SKIN_FX = {};
@@ -2490,6 +2541,11 @@ function vipAuraHtml(tier, mode) {
   if (!h || !h.vipOnly || tier < 151 || !isVip()) return "";
   mode = mode || "md";
   const a1 = h.acc || "#ffffff", a2 = h.color || "#1e1b4b", a3 = VIP_AURA_ACC[h.aura] || h.acc || "#ffffff";
+  // PERF: grid cards (collection 256 / skin shop 616) get ONE static, animation-free gradient badge.
+  // Full multi-layer animated aura is reserved for the detail modal (lg), art viewer (xl) and the battle leader (battle).
+  if (mode === "grid") {
+    return `<div class="vip-aura va-${h.aura || "light"} va-grid" aria-hidden="true" style="--a1:${_hexRgb(a1)};--a2:${_hexRgb(a2)};--a3:${_hexRgb(a3)};"><i class="va-glow g1"></i></div>`;
+  }
   const sm = mode === "sm" || mode === "battle";
   const n = sm ? 5 : 11;
   let sparks = "";
@@ -2643,32 +2699,43 @@ function scheduleAtlasRefresh() {
     _atlasRefreshT = null;
     if (!state) return;
     renderArena();
-    renderSummon();
-    renderUpgrades();
-    renderCodex();
+    renderTab(activeTab);
     const sm = document.getElementById("skinShopModal");
     if (sm && !sm.classList.contains("hidden")) openSkinShop();
     refreshHeroModals();
   }, 220);
 }
+// PERF: one reusable scratch canvas + small chunks per tick so extracting 305 VIP sprites never blocks the main thread
+const ATLAS_CHUNK = 14;
+let _atlasScratchCanvas = null;
 function _loadAtlasNow(file, items, attempt) {
   if (_atlasLoaded[file]) return;
   _atlasLoaded[file] = true;
+  const isVipFile = isVipAtlasFile(file);
+  const epochAtStart = _vipBlobEpoch;
   const doLoad = (att) => {
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
-      try {
-        const c = document.createElement("canvas");
-        const ctx = c.getContext("2d");
-        for (const [k, x, y, w, h] of items) {
-          c.width = w; c.height = h;
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
-          try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
-        }
-      } catch (e) {}
-      if (state) scheduleAtlasRefresh();
+      let i = 0;
+      const step = () => {
+        if (isVipFile && (epochAtStart !== _vipBlobEpoch || !VIP_UNLOCKED)) { _atlasLoaded[file] = false; return; }
+        try {
+          const c = _atlasScratchCanvas || (_atlasScratchCanvas = document.createElement("canvas"));
+          const ctx = c.getContext("2d");
+          const end = Math.min(items.length, i + ATLAS_CHUNK);
+          for (; i < end; i++) {
+            const [k, x, y, w, h] = items[i];
+            c.width = w; c.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+            try { ATLAS_URLS[k] = c.toDataURL("image/png"); } catch (e) {}
+          }
+        } catch (e) { i = items.length; }
+        if (i < items.length) { setTimeout(step, 0); return; }
+        if (state) scheduleAtlasRefresh();
+      };
+      step();
     };
     img.onerror = () => {
       if (att < 2) setTimeout(() => doLoad(att + 1), 650);
@@ -2678,28 +2745,51 @@ function _loadAtlasNow(file, items, attempt) {
   };
   doLoad(attempt || 0);
 }
+function isVipAtlasFile(f) {
+  return !!(f && VIP_ATLAS_FILES && Object.prototype.hasOwnProperty.call(VIP_ATLAS_FILES, f));
+}
+// On-demand VIP atlas request: prioritised (urgent) files jump to the front of the decrypt queue; finished files are cached.
+function requestVipAtlasFile(f, urgent) {
+  if (!VIP_UNLOCKED || !VIP_ENC_KEY || !isVipAtlasFile(f)) return;
+  if (VIP_BLOB_URLS[f]) {
+    const ent = _vipAtlasItemsByFile[f];
+    if (ent && !_atlasLoaded[f]) _loadAtlasNow(f, ent, 0);
+    return;
+  }
+  if (_vipBlobInflight[f]) return;
+  const i = _vipBlobQueue.indexOf(f);
+  if (i >= 0) {
+    if (urgent && i > 0) { _vipBlobQueue.splice(i, 1); _vipBlobQueue.unshift(f); }
+  } else {
+    if (_vipBlobFailed[f] && !urgent) return;
+    delete _vipBlobFailed[f];
+    if (urgent) _vipBlobQueue.unshift(f); else _vipBlobQueue.push(f);
+  }
+  _pumpVipBlobQueue();
+}
 function ensureSkinAtlases() {
   for (const [file, items] of _atlasQueue) _loadAtlasNow(file, items, 0);
 }
 function ensureVipAtlases() {
-  if (!state || !isVipUser(state)) return;
-  const run = () => {
-    if (!state || !isVipUser(state)) return;
-    _vipAtlasQueue.forEach(([file, items], i) => setTimeout(() => { if (state && isVipUser(state) && VIP_BLOB_URLS[file]) _loadAtlasNow(file, items, 0); }, 260 + i * 420));
-  };
-  if (_vipAtlasPromise) _vipAtlasPromise.then(run, run); else run();
+  if (!state || !isVipUser(state) || !VIP_UNLOCKED) return;
+  for (const [file] of _vipAtlasQueue) requestVipAtlasFile(file, false);
+  _pumpVipBlobQueue();
 }
 function ensureEquippedSkinAtlases() {
-  if (!state || !state.equippedSkins || !window.ATLAS_MAP) return;
+  if (!state || !window.ATLAS_MAP) return;
   const need = new Set();
-  for (const tk of Object.keys(state.equippedSkins)) {
+  if (state.equippedSkins) for (const tk of Object.keys(state.equippedSkins)) {
     const sid = state.equippedSkins[tk];
     const sk = SKINS.find(x => x.id === sid);
     if (sk && window.ATLAS_MAP[sk.img]) need.add(window.ATLAS_MAP[sk.img][0]);
   }
+  if (Array.isArray(state.squad)) for (const tk of state.squad) {
+    const p = HERO_ART[tk];
+    if (p && window.ATLAS_MAP[p]) need.add(window.ATLAS_MAP[p][0]);
+  }
   if (!need.size) return;
+  for (const f of need) { if (isVipAtlasFile(f)) requestVipAtlasFile(f, true); }
   for (const [file, items] of _atlasQueue) if (need.has(file)) _loadAtlasNow(file, items, 0);
-  if (isVipUser(state)) for (const [file, items] of _vipAtlasQueue) if (need.has(file) && VIP_BLOB_URLS[file]) _loadAtlasNow(file, items, 0);
 }
 function initAtlases() {
   if (!window.ATLAS_MAP) return;
@@ -2741,6 +2831,12 @@ function getSkinBonus(tier) {
 
 let currentSkinTab = "shop";
 let skinShopQuery = "";
+// PERF: progressive rendering (40 cards first + "더 보기") and 180ms search debounce for 256-hero / 616-skin grids
+const PAGE_SIZE = 40;
+let skinShopLimit = PAGE_SIZE;
+let codexLimit = PAGE_SIZE;
+let collLimit = PAGE_SIZE;
+let _skinSearchTimer = null;
 let lastGachaResults = [];
 let lastGachaSummary = null;
 const GACHA_COSTS = { 1: 10, 10: 80, 50: 340, 100: 600 };
@@ -2759,7 +2855,9 @@ function getGachaPool() {
 function openSkinShop(tab) {
   if (typeof ensureSkinAtlases === "function") ensureSkinAtlases();
   if (typeof ensureVipAtlases === "function") ensureVipAtlases();
+  const prevSkinTab = currentSkinTab;
   if (tab) currentSkinTab = tab;
+  if (tab === "shop" || currentSkinTab !== prevSkinTab) skinShopLimit = PAGE_SIZE;
   if (!state.ownedSkins) state.ownedSkins = {};
   if (!state.equippedSkins) state.equippedSkins = {};
   let modal = document.getElementById("skinShopModal");
@@ -2826,7 +2924,7 @@ function openSkinShop(tab) {
         const s = r.skin, rm = RARITY_META[s.rarity] || RARITY_META.rare;
         return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='master'?'master-card':s.rarity==='secret'?'secret-card':''}" style="padding:6px">
           <span class="rarity-pill ${rm.cls}">${rm.label}</span>
-          <img src="${resolveAsset(s.img)}" style="height:104px">
+          <img src="${resolveAsset(s.img)}" loading="lazy" decoding="async" style="height:104px">
           <div style="font-size:10px;font-weight:900;text-align:center">${s.name}</div>
           <div style="font-size:9.5px;font-weight:900;color:${r.isNew?'#16a34a':'#d97706'}">${r.isNew?'NEW 획득!':`중복 +${r.refund} 루비`}</div>
         </div>`;
@@ -2860,14 +2958,26 @@ function onSkinShopSearch(v) {
   skinShopQuery = String(v || "");
   const c = document.getElementById("skinSearchClear");
   if (c) c.style.display = skinShopQuery ? "block" : "none";
-  renderSkinShopGrid();
+  // PERF: debounce 180ms so typing never re-renders 616 cards on every keystroke
+  if (_skinSearchTimer) { clearTimeout(_skinSearchTimer); _skinSearchTimer = null; }
+  _skinSearchTimer = setTimeout(() => {
+    _skinSearchTimer = null;
+    skinShopLimit = PAGE_SIZE;
+    renderSkinShopGrid();
+  }, 180);
 }
 function clearSkinShopSearch() {
+  if (_skinSearchTimer) { clearTimeout(_skinSearchTimer); _skinSearchTimer = null; }
   skinShopQuery = "";
+  skinShopLimit = PAGE_SIZE;
   const inp = document.getElementById("skinSearchInput");
   if (inp) { inp.value = ""; inp.focus(); }
   const c = document.getElementById("skinSearchClear");
   if (c) c.style.display = "none";
+  renderSkinShopGrid();
+}
+function skinShopShowMore() {
+  skinShopLimit += PAGE_SIZE;
   renderSkinShopGrid();
 }
 function skinShopMatches(s, q) {
@@ -2899,7 +3009,11 @@ function renderSkinShopGrid() {
       ? `<b style="color:#be185d">"${escQ}"</b> 검색 결과 <b>${list.length}종</b> / 전체 ${SKINS.length}종${list.length ? "" : " — 히어로 이름·등급(울트라/마스터/시크릿/신화/전설/희귀)·티어(예: T70)로 검색해 보세요."}`
       : `장착 시 공격력·오라·공격 이펙트·필살기 컷신 전부 변경! <b style="color:#b45309">👑 울트라(ULTRA) ${SKINS.filter(s => s.rarity === "god").length}종</b>(상자 0.15%) · <b style="color:#b91c1c">⚔️ 마스터(MASTER) ${SKINS.filter(s => s.rarity === "master").length}종</b>(상자 0.15%) · <b style="color:#db2777">시크릿 ${SKINS.filter(s => s.rarity === "secret").length}종</b>(상자 0.70%)은 스킨 상자에서만 나옵니다.`;
   }
-  wrap.innerHTML = list.length ? `<div class="skin-grid">${list.map(s => {
+  const total = list.length;
+  const shown = list.slice(0, Math.max(PAGE_SIZE, skinShopLimit));
+  const remaining = total - shown.length;
+  const moreBtn = remaining > 0 ? `<button type="button" class="load-more-btn" id="skinShopMoreBtn" onclick="skinShopShowMore()">더 보기 (남은 ${remaining}개)</button>` : "";
+  wrap.innerHTML = total ? `<div class="skin-grid">${shown.map(s => {
     const h = HEROES[s.tier - 1];
     const rm = RARITY_META[s.rarity] || RARITY_META.rare;
     const owned = !!state.ownedSkins[s.id];
@@ -2907,10 +3021,10 @@ function renderSkinShopGrid() {
     const vipSk = !!(s.vipOnly && isVip());
     const vipVars = vipSk ? ` style="--va1:${_hexRgb(h.acc)};--va-mid:rgba(${_hexRgb(h.acc)},0.55)"` : "";
     return `<div class="skin-card ${s.rarity==='god'?'god-card':s.rarity==='master'?'master-card':s.rarity==='secret'?'secret-card':''} ${eq?'equipped':''}${vipSk?' vip-skin-card':''}"${vipVars}>
-      ${vipSk ? vipAuraHtml(s.tier, "sm") : ""}
+      ${vipSk ? vipAuraHtml(s.tier, "grid") : ""}
       <span class="rarity-pill ${rm.cls}">${rm.label}</span>
       <div style="font-size:9px;color:#334155;font-weight:800">T${s.tier} ${h.name}</div>
-      <img src="${resolveAsset(s.img)}" alt="${s.name}" style="cursor:zoom-in" onclick="event.stopPropagation(); openArtViewerSkin('${s.id}')">
+      <img src="${resolveAsset(s.img)}" alt="${s.name}" loading="lazy" decoding="async" style="cursor:zoom-in" onclick="event.stopPropagation(); openArtViewerSkin('${s.id}')">
       <div style="font-size:11.5px;font-weight:900;text-align:center">${s.name}</div>
       <div class="skin-bonus">공격력 +${Math.round(s.bonus*100)}%</div>
       ${owned
@@ -2922,7 +3036,14 @@ function renderSkinShopGrid() {
                <button type="button" style="background:#d97706;color:#fff" onclick="buySkin('${s.id}','gold')">${fmt(s.goldCost)} G</button>
              </div>`}
     </div>`;
-  }).join("")}</div>` : `<div style="text-align:center;color:#64748b;font-size:12.5px;font-weight:700;padding:30px 12px;">검색 결과가 없어요.</div>`;
+  }).join("")}${moreBtn}</div>` : `<div style="text-align:center;color:#64748b;font-size:12.5px;font-weight:700;padding:30px 12px;">검색 결과가 없어요.</div>`;
+  // PERF: on-demand VIP atlas priority — only the atlases for the cards actually on screen are pushed to the front of the queue
+  if (isVip() && window.ATLAS_MAP) {
+    for (const s of shown) {
+      const ent = window.ATLAS_MAP[s.img];
+      if (ent && isVipAtlasFile(ent[0])) requestVipAtlasFile(ent[0], true);
+    }
+  }
 }
 
 function rollOneSkin() {
@@ -3031,10 +3152,12 @@ function equipBaseSkin(tier) {
   saveState(); renderAll(); openHeroModal(tier);
 }
 
-function heroFullImg(tier) {
+function heroFullImg(tier, variant) {
   const src = getHeroArt(tier);
   if (src) {
     const h = HEROES[tier - 1] || HEROES[0];
+    // PERF: non-leader squad members skip the per-frame drop-shadow filter (CSS applies one light static shadow instead)
+    if (variant === "flat") return `<img src="${src}" alt="${h.name}" draggable="false">`;
     const col = getHeroFxColor(tier);
     return `<img src="${src}" alt="${h.name}" style="filter:drop-shadow(0 0 ${tier>=15?18:10}px ${col}cc)">`;
   }
@@ -3082,7 +3205,7 @@ function heroSvg(tier, size = 48) {
   const src = getHeroArt(tier);
   if (src) {
     const bcol = h.sp === "god" ? "#fbbf24" : h.sp === "master" ? "#dc2626" : h.acc;
-    return `<img src="${src}" width="${size}" height="${size}" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${bcol};box-shadow:0 0 ${tier>=15?10:4}px ${bcol}66">`;
+    return `<img src="${src}" width="${size}" height="${size}" loading="lazy" decoding="async" class="hero-img-thumb" alt="${h.name}" style="width:${size}px;height:${size}px;border:1.8px solid ${bcol};box-shadow:0 0 ${tier>=15?10:4}px ${bcol}66">`;
   }
   let art = "";
   const bgBurst = `<path d="M32 32 L12 0 L24 0 Z M32 32 L40 0 L52 0 Z M32 32 L64 14 L64 26 Z M32 32 L0 14 L0 26 Z" fill="#fff" opacity="0.1"/>`;
@@ -3469,18 +3592,53 @@ function _unusedVillainFallback(v, size = 76, isBoss = false) {
 const fxEffects = [];
 let fxCanvas = null;
 let fxCtx = null;
-function initFxCanvas() {
-  fxCanvas = document.getElementById("fxCanvas");
+// PERF: touch/mobile devices get a conservative particle cap and the rAF loop only runs while effects are alive
+const IS_COARSE = (() => { try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (typeof navigator !== "undefined" && (navigator.maxTouchPoints || 0) > 1); } catch (e) { return false; } })();
+const FX_MAX_EFFECTS = IS_COARSE ? 80 : 160;
+const FX_MAX_SPARKS = IS_COARSE ? 26 : 44;
+let fxRafId = null;
+let fxLoopOn = false;
+let _fxResizeBound = false;
+function _pushFx(f) {
+  if (fxEffects.length >= FX_MAX_EFFECTS) fxEffects.shift();
+  fxEffects.push(f);
+}
+function resizeFxCanvas() {
   if (!fxCanvas) return;
-  const resize = () => {
-    const r = fxCanvas.parentElement.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) {
-      fxCanvas.width = r.width;
-      fxCanvas.height = r.height;
-    }
-  };
-  resize();
-  window.addEventListener("resize", resize);
+  const parent = fxCanvas.parentElement;
+  if (!parent || typeof parent.getBoundingClientRect !== "function") return;
+  const r = parent.getBoundingClientRect();
+  if (r.width > 0 && r.height > 0) {
+    const w = Math.round(r.width), h = Math.round(r.height);
+    if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h; }
+  }
+}
+function initFxCanvas() {
+  stopFxLoop();
+  const c = document.getElementById("fxCanvas");
+  if (!c) { fxCanvas = null; fxCtx = null; return; }
+  fxCanvas = c;
+  fxCtx = c.getContext("2d");
+  resizeFxCanvas();
+  if (!_fxResizeBound) { _fxResizeBound = true; window.addEventListener("resize", resizeFxCanvas); }
+  fxEffects.length = 0;
+  fxLoopOn = false;
+}
+function fxActive() {
+  return !!(fxCanvas && fxCtx && state && !document.hidden && fxEffects.length > 0);
+}
+function startFxLoop() {
+  if (fxLoopOn || !fxActive()) return;
+  fxLoopOn = true;
+  lastFxTime = performance.now();
+  fxRafId = requestAnimationFrame(stepFx);
+}
+function stopFxLoop() {
+  fxLoopOn = false;
+  if (fxRafId !== null) { try { cancelAnimationFrame(fxRafId); } catch (e) {} fxRafId = null; }
+}
+function clearFxCanvas() {
+  if (fxCanvas && fxCtx && fxCanvas.width && fxCanvas.height) { try { fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); } catch (e) {} }
 }
 
 function flashArena(color = "#ffffff", alpha = 0.25) {
@@ -3518,7 +3676,7 @@ function getBossHitPoint(zone) {
   zone = zone || pickHitZone();
   const p = getCanvasPoint(document.getElementById("villainSvg"), zone.fx, zone.fy);
   if (p) return { x: p.x, y: p.y, zone };
-  return { x: fxCanvas.width * 0.68, y: fxCanvas.height * 0.45, zone };
+  return { x: (fxCanvas ? fxCanvas.width : 400) * 0.68, y: (fxCanvas ? fxCanvas.height : 300) * 0.45, zone };
 }
 function getSquadHeroEl(tier) {
   let el = null;
@@ -3544,7 +3702,7 @@ function startAttackMotion(tier) {
   atkBox.classList.add(move.cls);
   const wrap = atkBox.querySelector(".hero-full-wrap");
   const baseImg = wrap ? wrap.querySelector("img:not(.atk-ghost)") : null;
-  if (baseImg && move.cls === "atk-blink") {
+  if (baseImg && move.cls === "atk-blink" && (!IS_COARSE || tier === getActiveHeroTier())) {
     [30, 58].forEach((gx, i) => {
       const g = baseImg.cloneNode(false);
       g.removeAttribute("style");
@@ -3569,6 +3727,11 @@ function startAttackMotion(tier) {
 
 let lastGrandFxAt = 0;
 function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, force = false) {
+  const zone = _triggerTierAttackFxCore(tier, isCrit, hit, lite, force);
+  if (fxEffects.length) startFxLoop();
+  return zone;
+}
+function _triggerTierAttackFxCore(tier, isCrit = false, hit = null, lite = false, force = false) {
   if (!fxCanvas || !fxCanvas.width) return null;
   const w = fxCanvas.width;
   const h = fxCanvas.height;
@@ -3587,7 +3750,7 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, for
 
   // Extra grand shockwave ring when attacking with an equipped skin!
   if (hasSkin && (force || Math.random() < fxScale)) {
-    fxEffects.push({
+    _pushFx({
       kind: "ring", x: x1, y: y1, rMax: (54 + tier * 1.6) * Math.max(0.55, fxScale),
       color: hero.acc, lw: Math.max(1.5, 3 * fxScale), life: 0, maxLife: Math.round(280 + 80 * fxScale)
     });
@@ -3595,11 +3758,12 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, for
 
   // Base hit sparks scale smoothly down as squad size increases!
   const rawCount = Math.min(54, 6 + tier * 2 + (isCrit ? 10 : 0) + (hasSkin ? 8 : 0));
-  const pCount = Math.max(force ? 10 : 3, Math.round(rawCount * fxScale));
+  // PERF: conservative spark cap (touch devices get fewer), hard-capped so 10 heroes never flood the canvas
+  const pCount = Math.min(FX_MAX_SPARKS, Math.max(force ? 10 : 3, Math.round(rawCount * fxScale * (IS_COARSE ? 0.75 : 1))));
   for (let i = 0; i < pCount; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = (1.5 + Math.random() * (2.5 + tier * 0.20)) * (0.7 + 0.3 * fxScale);
-    fxEffects.push({
+    _pushFx({
       kind: "spark", x: x1, y: y1,
       vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
       r: Math.max(1.4, (2 + Math.random() * (1.4 + tier * 0.12)) * (0.65 + 0.35 * fxScale)),
@@ -3610,64 +3774,64 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, for
 
   // Squad lite hits / scaled throttled grand FX so 10 heroes stay super clean!
   if (!force && (lite || (now - lastGrandFxAt < grandCooldown))) {
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: (24 + tier * 0.8) * Math.max(0.55, fxScale), color: hero.acc, lw: Math.max(1.5, 3.5 * fxScale), life: 0, maxLife: 190 });
-    if (tier <= 8 && sqN <= 6) fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 2.2, life: 0, maxLife: 130 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: (24 + tier * 0.8) * Math.max(0.55, fxScale), color: hero.acc, lw: Math.max(1.5, 3.5 * fxScale), life: 0, maxLife: 190 });
+    if (tier <= 8 && sqN <= 6) _pushFx({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 2.2, life: 0, maxLife: 130 });
     return zone;
   }
   lastGrandFxAt = now;
 
   // Tier-specific grand animations!
   if (tier <= 4) {
-    fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 3, life: 0, maxLife: 180 });
+    _pushFx({ kind: "tracer", x0, y0, x1, y1, color: hero.acc, w: 3, life: 0, maxLife: 180 });
   } else if (tier === 5) { // Cap shield
-    fxEffects.push({ kind: "shield", x0, y0, x1, y1, life: 0, maxLife: 290 });
+    _pushFx({ kind: "shield", x0, y0, x1, y1, life: 0, maxLife: 290 });
   } else if (tier === 6 || tier === 7) { // Deadpool X-slash / Wolverine claws
-    fxEffects.push({ kind: "slash", x: x1, y: y1, count: tier === 6 ? 2 : 3, color: tier === 6 ? "#ff3b5c" : "#fef08a", life: 0, maxLife: 260 });
+    _pushFx({ kind: "slash", x: x1, y: y1, count: tier === 6 ? 2 : 3, color: tier === 6 ? "#ff3b5c" : "#fef08a", life: 0, maxLife: 260 });
   } else if (tier === 8) { // Spider web
-    fxEffects.push({ kind: "tracer", x0, y0, x1, y1, color: "#e2e8f0", w: 4, life: 0, maxLife: 220 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 44, color: "#e2e8f0", lw: 3, life: 0, maxLife: 280 });
+    _pushFx({ kind: "tracer", x0, y0, x1, y1, color: "#e2e8f0", w: 4, life: 0, maxLife: 220 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 44, color: "#e2e8f0", lw: 3, life: 0, maxLife: 280 });
   } else if (tier === 9) { // VENOM tendrils + bite chomp!
-    fxEffects.push({ kind: "tendrils", x0, y0, x1, y1, color: "#111827", rim: "#e2e8f0", life: 0, maxLife: 340 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 58, color: "#f8fafc", lw: 4, life: 0, maxLife: 320 });
+    _pushFx({ kind: "tendrils", x0, y0, x1, y1, color: "#111827", rim: "#e2e8f0", life: 0, maxLife: 340 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 58, color: "#f8fafc", lw: 4, life: 0, maxLife: 320 });
     shakeArena("md");
   } else if (tier === 10) { // Iron Man Repulsor beam
-    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: "#38bdf8", core: "#ffffff", w: 18, life: 0, maxLife: 300 });
+    _pushFx({ kind: "beam", x0, y0, x1: w, y1, color: "#38bdf8", core: "#ffffff", w: 18, life: 0, maxLife: 300 });
     flashArena("#bae6fd", 0.22);
     shakeArena("md");
   } else if (tier === 11) { // Hulk shockwave
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 95, color: "#4ade80", lw: 8, life: 0, maxLife: 380 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 95, color: "#4ade80", lw: 8, life: 0, maxLife: 380 });
     flashArena("#4ade80", 0.22);
     shakeArena("md");
   } else if (tier === 12) { // GHOST RIDER Hellfire chain + ring!
-    fxEffects.push({ kind: "chain", x0, y0, x1, y1, color: "#fb923c", life: 0, maxLife: 380 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 98, color: "#ff5a1f", lw: 9, life: 0, maxLife: 420 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 65, color: "#fde047", lw: 5, life: 0, maxLife: 340 });
+    _pushFx({ kind: "chain", x0, y0, x1, y1, color: "#fb923c", life: 0, maxLife: 380 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 98, color: "#ff5a1f", lw: 9, life: 0, maxLife: 420 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 65, color: "#fde047", lw: 5, life: 0, maxLife: 340 });
     flashArena("#fb923c", 0.28);
     shakeArena("md");
   } else if (tier === 13) { // THOR sky lightning!
-    fxEffects.push({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#38bdf8", life: 0, maxLife: 360 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 110, color: "#7dd3fc", lw: 7, life: 0, maxLife: 400 });
+    _pushFx({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#38bdf8", life: 0, maxLife: 360 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 110, color: "#7dd3fc", lw: 7, life: 0, maxLife: 400 });
     flashArena("#e0f2fe", 0.35);
     shakeArena("lg");
   } else if (tier === 14) { // Dr. Strange golden mandala
-    fxEffects.push({ kind: "mandala", x: x1, y: y1, rMax: 78, color: "#fbbf24", life: 0, maxLife: 520 });
+    _pushFx({ kind: "mandala", x: x1, y: y1, rMax: 78, color: "#fbbf24", life: 0, maxLife: 520 });
     shakeArena("md");
   } else if (tier === 15) { // Scarlet Witch chaos hex
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 130, color: "#fb7185", lw: 10, life: 0, maxLife: 460 });
-    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: "#e11d48", core: "#fda4af", w: 22, life: 0, maxLife: 340 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 130, color: "#fb7185", lw: 10, life: 0, maxLife: 460 });
+    _pushFx({ kind: "beam", x0, y0, x1: w, y1, color: "#e11d48", core: "#fda4af", w: 22, life: 0, maxLife: 340 });
     flashArena("#fb7185", 0.28);
     shakeArena("lg");
   } else if (tier <= 18) { // Captain Marvel / Silver Surfer / Odin
-    fxEffects.push({ kind: "beam", x0, y0, x1: w, y1, color: hero.acc, core: "#ffffff", w: 28 + (tier - 15) * 6, life: 0, maxLife: 400 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 145, color: hero.acc, lw: 9, life: 0, maxLife: 480 });
-    fxEffects.push({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#fde047", life: 0, maxLife: 340 });
+    _pushFx({ kind: "beam", x0, y0, x1: w, y1, color: hero.acc, core: "#ffffff", w: 28 + (tier - 15) * 6, life: 0, maxLife: 400 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 145, color: hero.acc, lw: 9, life: 0, maxLife: 480 });
+    _pushFx({ kind: "lightning", x: x1, y0: 0, y1: h, color: "#fde047", life: 0, maxLife: 340 });
     flashArena(hero.acc, 0.34);
     shakeArena("lg");
   } else { // Tiers 19-20 (Sentry & LIVING TRIBUNAL COSMIC JUDGMENT!!)
-    fxEffects.push({ kind: "judgment", x: x1, y: y1, rMax: 170, color: "#fde047", life: 0, maxLife: 620 });
-    fxEffects.push({ kind: "beam", x0: 0, y0: y1, x1: w, y1, color: "#c084fc", core: "#fef08a", w: 42, life: 0, maxLife: 450 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 185, color: "#fde047", lw: 12, life: 0, maxLife: 560 });
-    fxEffects.push({ kind: "ring", x: x1, y: y1, rMax: 125, color: "#a855f7", lw: 8, life: 0, maxLife: 480 });
+    _pushFx({ kind: "judgment", x: x1, y: y1, rMax: 170, color: "#fde047", life: 0, maxLife: 620 });
+    _pushFx({ kind: "beam", x0: 0, y0: y1, x1: w, y1, color: "#c084fc", core: "#fef08a", w: 42, life: 0, maxLife: 450 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 185, color: "#fde047", lw: 12, life: 0, maxLife: 560 });
+    _pushFx({ kind: "ring", x: x1, y: y1, rMax: 125, color: "#a855f7", lw: 8, life: 0, maxLife: 480 });
     flashArena("#fef08a", 0.45);
     shakeArena("lg");
   }
@@ -3676,9 +3840,13 @@ function triggerTierAttackFx(tier, isCrit = false, hit = null, lite = false, for
 
 let lastFxTime = performance.now();
 function stepFx(now) {
-  const dt = Math.min(40, now - lastFxTime);
+  fxRafId = null;
+  // PERF: never run an idle rAF loop — stop when hidden, logged out, canvas missing, or no effects alive
+  if (!fxCanvas || !fxCtx) { fxLoopOn = false; return; }
+  if (document.hidden || !state) { fxLoopOn = false; return; }
+  const dt = Math.max(0, Math.min(40, now - lastFxTime));
   lastFxTime = now;
-  if (fxCtx && fxCanvas.width) {
+  if (fxCanvas.width && fxCanvas.height) {
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     for (let i = fxEffects.length - 1; i >= 0; i--) {
       const f = fxEffects[i];
@@ -3758,8 +3926,11 @@ function stepFx(now) {
       fxCtx.restore();
       if (f.life >= f.maxLife) fxEffects.splice(i, 1);
     }
+  } else {
+    fxEffects.length = 0;
   }
-  requestAnimationFrame(stepFx);
+  if (fxEffects.length === 0) { clearFxCanvas(); fxLoopOn = false; return; }
+  fxRafId = requestAnimationFrame(stepFx);
 }
 
 // ===== AUTH & SAVE =====
@@ -3948,18 +4119,92 @@ function applyVipPayload(p) {
   VIP_ATLAS_ENTRIES = p.atlas || {};
   VIP_ATLAS_FILES = p.atlasFiles || {};
 }
+function _scheduleVipPump(delay) {
+  if (_vipBlobTimer) { try { clearTimeout(_vipBlobTimer); } catch (e) {} }
+  const epoch = _vipBlobEpoch;
+  _vipBlobTimer = setTimeout(() => {
+    _vipBlobTimer = null;
+    if (epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return;
+    _vipBlobPumpNow();
+  }, delay);
+}
+function _pumpVipBlobQueue() {
+  if (_vipBlobTimer) return;
+  if (!VIP_UNLOCKED || !VIP_ENC_KEY) return;
+  _scheduleVipPump(0);
+}
+function _decryptVipAtlasOne(f, key, epoch) {
+  return fetch(f, { cache: "no-store" }).then((res) => {
+    if (!res.ok) throw new Error("atlas fetch failed");
+    if (epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return null;
+    return res.arrayBuffer();
+  }).then((buf) => {
+    if (!buf || epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return null;
+    const part = _parseEnc(buf);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: part.iv, tagLength: 128 }, key, part.data);
+  }).then((plain) => {
+    if (!plain || epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return;
+    const url = URL.createObjectURL(new Blob([plain], { type: "image/webp" }));
+    if (epoch !== _vipBlobEpoch || !VIP_UNLOCKED) { try { URL.revokeObjectURL(url); } catch (e) {} return; }
+    VIP_BLOB_URLS[f] = url;
+  });
+}
+function _vipBlobPumpNow() {
+  const key = VIP_ENC_KEY;
+  if (!VIP_UNLOCKED || !key) return;
+  while (_vipBlobActive < VIP_ATLAS_CONCURRENCY && _vipBlobQueue.length) {
+    const f = _vipBlobQueue.shift();
+    if (!f || VIP_BLOB_URLS[f] || _vipBlobInflight[f]) continue;
+    _vipBlobInflight[f] = true;
+    _vipBlobActive++;
+    const epoch = _vipBlobEpoch;
+    _decryptVipAtlasOne(f, key, epoch).then(() => {
+      _vipBlobActive = Math.max(0, _vipBlobActive - 1);
+      delete _vipBlobInflight[f];
+      if (epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return;
+      if (VIP_BLOB_URLS[f]) {
+        // cached blob -> chunked, cached sprite extraction (1x per atlas, never repeated)
+        const ent = _vipAtlasItemsByFile[f];
+        if (ent) _loadAtlasNow(f, ent, 0);
+      } else {
+        _vipBlobFailed[f] = true;
+      }
+      // yield to the UI thread before the next decryption starts
+      _scheduleVipPump(24);
+    }, () => {
+      _vipBlobActive = Math.max(0, _vipBlobActive - 1);
+      delete _vipBlobInflight[f];
+      if (epoch !== _vipBlobEpoch || !VIP_UNLOCKED) return;
+      _vipBlobFailed[f] = true;
+      _scheduleVipPump(24);
+    });
+  }
+}
 async function _loadVipAtlasBlobs(key) {
   const files = Object.keys(VIP_ATLAS_FILES || {});
-  await Promise.all(files.map(async (f) => {
-    if (!VIP_UNLOCKED) return;
-    const res = await fetch(f, { cache: "no-store" });
-    if (!res.ok) throw new Error("atlas fetch failed");
-    const part = _parseEnc(await res.arrayBuffer());
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: part.iv, tagLength: 128 }, key, part.data);
-    const url = URL.createObjectURL(new Blob([plain], { type: "image/webp" }));
-    if (!VIP_UNLOCKED) { try { URL.revokeObjectURL(url); } catch (e) {} return; }
-    VIP_BLOB_URLS[f] = url;
-  }));
+  // PERF: no Promise.all burst — queue all 16 atlases and decrypt at most VIP_ATLAS_CONCURRENCY (2) at a time with yields.
+  _vipBlobEpoch++;
+  _vipBlobQueue.length = 0;
+  _vipBlobInflight = {};
+  _vipBlobFailed = {};
+  _vipBlobActive = 0;
+  if (_vipBlobTimer) { try { clearTimeout(_vipBlobTimer); } catch (e) {} _vipBlobTimer = null; }
+  const priority = [];
+  try {
+    if (state && state.equippedSkins) for (const tk of Object.keys(state.equippedSkins)) {
+      const sk = SKINS.find(x => x.id === state.equippedSkins[tk]);
+      const ent = sk && window.ATLAS_MAP && window.ATLAS_MAP[sk.img];
+      if (ent && files.indexOf(ent[0]) >= 0 && priority.indexOf(ent[0]) < 0) priority.push(ent[0]);
+    }
+    if (state && Array.isArray(state.squad)) for (const tk of state.squad) {
+      const p = HERO_ART[tk];
+      const ent = p && window.ATLAS_MAP && window.ATLAS_MAP[p];
+      if (ent && files.indexOf(ent[0]) >= 0 && priority.indexOf(ent[0]) < 0) priority.push(ent[0]);
+    }
+  } catch (e) {}
+  for (const f of files) if (priority.indexOf(f) < 0) priority.push(f);
+  for (const f of priority) if (!VIP_BLOB_URLS[f] && !_vipBlobInflight[f]) _vipBlobQueue.push(f);
+  _pumpVipBlobQueue();
 }
 async function unlockVipSession(pin) {
   if (!window.crypto || !crypto.subtle) throw new Error("crypto unavailable");
@@ -4049,11 +4294,27 @@ function saveState() { if (!currentUser || !state) return; try { localStorage.se
 function manualSave() { saveState(); toast("진행상황 저장 완료!"); }
 function logout() {
   saveState(); closeModal("accountModal"); currentUser = null; state = null; setVipGate(false);
+  // PERF/cleanup: stop the FX loop and drop every rendered grid so no VIP content lingers in the DOM
+  try { fxEffects.length = 0; stopFxLoop(); clearFxCanvas(); } catch (e) {}
   try { if (typeof closeArtViewer === "function") closeArtViewer(); } catch (e) {}
   ["profileModal", "skinShopModal", "rosterModal", "checkinModal", "luckAdjModal"].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add("hidden"); });
   const pbLogout = document.getElementById("profBody"); if (pbLogout) { pbLogout.innerHTML = ""; pbLogout.dataset.kind = ""; delete pbLogout.dataset.heroTier; }
   const sgLogout = document.getElementById("skinGridWrap"); if (sgLogout) sgLogout.innerHTML = "";
   const rlLogout = document.getElementById("rosterBody"); if (rlLogout) rlLogout.innerHTML = "";
+  ["codexGrid", "upgradeList", "skillList", "questList", "collectionGrid", "summonResultGrid"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.innerHTML = ""; el.__lastHtml = undefined; }
+  });
+  if (_skinSearchTimer) { try { clearTimeout(_skinSearchTimer); } catch (e) {} _skinSearchTimer = null; }
+  skinShopQuery = ""; skinShopLimit = PAGE_SIZE; codexLimit = PAGE_SIZE; collLimit = PAGE_SIZE;
+  lastSummonResults = []; lastSummonSummary = null; lastGachaResults = []; lastGachaSummary = null;
+  // reset visible tab back to summon for the next login
+  activeTab = "summon";
+  try {
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+    const ts = document.getElementById("tab-summon"); if (ts) ts.classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+  } catch (e) {}
   localStorage.removeItem(STORAGE_LAST_KEY);
   document.getElementById("appShell").classList.add("hidden");
   document.getElementById("loginScreen").classList.remove("hidden");
@@ -4062,6 +4323,9 @@ function logout() {
 function enterGame(nick, data, isNew) {
   currentUser = nick; state = data;
   lastSummonResults = []; lastSummonSummary = null; // never show another account's in-memory summon results after switching
+  // PERF: fresh progressive-render limits for the new session
+  activeTab = "summon"; skinShopLimit = PAGE_SIZE; codexLimit = PAGE_SIZE; collLimit = PAGE_SIZE; _skinGradesCache = null;
+  if (_skinSearchTimer) { try { clearTimeout(_skinSearchTimer); } catch (e) {} _skinSearchTimer = null; }
   // ---- normalize older saves: deep-merge new upgrade/skill/squad/bg fields ----
   const def = defaultState(nick);
   state.upgrades = Object.assign({}, def.upgrades, state.upgrades || {});
@@ -4443,7 +4707,7 @@ function tierGlowClass(tier) {
 function heroArtMini(tier, size, useSkin) {
   const src = useSkin ? getHeroArt(tier) : resolveAsset(HERO_ART[tier] || "");
   const h = HEROES[tier - 1] || HEROES[0];
-  if (src) return `<img src="${src}" alt="${h.name}">`;
+  if (src) return `<img src="${src}" alt="${h.name}" loading="lazy" decoding="async">`;
   return heroSvg(tier, size || 48);
 }
 function summonHeroes(count) {
@@ -4730,6 +4994,7 @@ function performHeroAttack(tier, isManual = false) {
     if (isManual) playTone(tier >= 13 ? 180 : 280, 0.06, "sawtooth", 0.04);
   }, move.delay);
 
+  let stageChanged = false;
   if (state.villainHp <= 0) {
     const isBoss = state.stage % 5 === 0;
     const goldGain = getStageKillGold(isBoss);
@@ -4744,8 +5009,11 @@ function performHeroAttack(tier, isManual = false) {
     }
     if (!state.repeatStage) { state.stage += 1; if (state.stage > state.maxStage) state.maxStage = state.stage; }
     setupStageHp(true); saveState();
+    stageChanged = true;
   }
-  renderArena(); renderTop();
+  // PERF: full arena/top re-render only when the stage actually changes; otherwise update just the HP/gold nodes
+  if (stageChanged) { renderArena(); renderTop(); }
+  else renderBattleTick();
 }
 function manualAttack() { performAttack(true); }
 function spawnDmgFloat(text, cls, hit) {
@@ -4975,7 +5243,7 @@ function openVillainModal(id) {
 // ===== UPGRADES / SKILLS / QUESTS =====
 let upgSub = "combat", codexSub = "heroes";
 function setUpgSub(sub, btn) { upgSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderUpgrades(); }
-function setCodexSub(sub, btn) { codexSub = sub; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
+function setCodexSub(sub, btn) { codexSub = sub; codexLimit = PAGE_SIZE; btn.parentElement.querySelectorAll(".sub-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); renderCodex(); }
 
 const COMBAT_UPGS = [
   { key: "luck", name: "운(LUCK) 강화 (%)", desc: "자주 올릴수록 운 %가 찔끔씩 꾸준히 상승! (K/M/B/T/Qa/Qi... 무제한)", base: 150, mult: 1.11, max: Infinity, res: "gold" },
@@ -5120,17 +5388,19 @@ function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
 // ===== RENDER =====
 function switchTab(tab, btn) {
+  activeTab = tab;
   document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
   document.getElementById("tab-" + tab).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
+  if (btn) btn.classList.add("active");
   renderAll();
 }
-function syncShopAfford() {
+function syncSummonAfford() {
   if (!state) return;
-  // 1) Live-sync Summon buttons, Gold readout, and Luck upgrade button every time hits earn gold!
+  // Live-sync Summon buttons, Gold readout, and Luck upgrade button every time hits earn gold (cheap: 5 nodes)
   const sgEl = document.getElementById("summonGoldTxt");
-  if (sgEl) sgEl.textContent = `보유 ${fmt(state.gold)} G`;
+  const sgTxt = `보유 ${fmt(state.gold)} G`;
+  if (sgEl && sgEl.textContent !== sgTxt) sgEl.textContent = sgTxt;
   [1, 10, 50].forEach(n => {
     const bEl = document.getElementById("summonBtn" + n);
     if (bEl) bEl.classList.toggle("locked", state.gold < getSummonCost(n));
@@ -5139,8 +5409,14 @@ function syncShopAfford() {
   if (luckBtn) {
     const luckDef = COMBAT_UPGS.find(d => d.key === "luck");
     const upgLv = Math.max(0, Math.floor(Number(state.upgrades.luck) || 0));
-    if (luckDef) luckBtn.disabled = state.gold < getCost(luckDef, upgLv);
+    if (luckDef) { const dis = state.gold < getCost(luckDef, upgLv); if (luckBtn.disabled !== dis) luckBtn.disabled = dis; }
   }
+}
+function syncShopAfford() {
+  if (!state) return;
+  syncSummonAfford();
+  // PERF: the upgrade/shop list is only synced while the upgrade tab is actually visible
+  if (activeTab !== "upgrade") return;
   // 2) Live-sync ALL regular upgrade cards ([data-upg]) in the Upgrades tab!
   document.querySelectorAll("#upgradeList .item-card[data-upg]").forEach(card => {
     const key = card.dataset.upg;
@@ -5211,8 +5487,9 @@ function renderArena() {
       const heroHtml = (t) => {
         const isLead = t === squad[0];
         const col = getHeroFxColor(t);
-        return `<div class="squad-hero" data-tier="${t}" onclick="event.stopPropagation(); openHeroModal(${t})">
-          <div class="hero-full-wrap" style="--atk-col:${col}">${vipAuraHtml(t, "battle")}${heroFullImg(t)}</div>
+        // PERF: only the leader gets the full animated VIP aura + glow filter; teammates get the static grid aura
+        return `<div class="squad-hero${isLead ? ' is-leader' : ''}" data-tier="${t}" onclick="event.stopPropagation(); openHeroModal(${t})">
+          <div class="hero-full-wrap" style="--atk-col:${col}">${isLead ? vipAuraHtml(t, "battle") : vipAuraHtml(t, "grid")}${isLead ? heroFullImg(t) : heroFullImg(t, "flat")}</div>
           <span class="sq-tag ${isLead ? 'leader' : ''}${HEROES[t - 1].sp ? ' sp-' + HEROES[t - 1].sp : ''}">${isLead ? '★' : ''}T${t}${HEROES[t - 1].sp ? ' SP' : ''}</span>
         </div>`;
       };
@@ -5242,29 +5519,89 @@ function renderArena() {
     else { ultBtn.classList.remove("cooling"); ultBtn.textContent = "필살기"; }
   }
 }
+// PERF: per-hit battle update — writes only the handful of nodes that actually change (no full renderArena/renderTop rebuild)
+function renderBattleTick() {
+  if (!state) return;
+  const goldTxt = fmt(state.gold);
+  const gEl = document.getElementById("uiGold");
+  if (gEl && gEl.textContent !== goldTxt) gEl.textContent = goldTxt;
+  const gemTxt = fmt(state.gems);
+  const gemEl = document.getElementById("uiGems");
+  if (gemEl && gemEl.textContent !== gemTxt) gemEl.textContent = gemTxt;
+  const pct = Math.max(0, Math.min(100, (state.villainHp / state.villainMaxHp) * 100));
+  const hpFill = document.getElementById("hpFill");
+  const wTxt = pct + "%";
+  if (hpFill && hpFill.style.width !== wTxt) hpFill.style.width = wTxt;
+  const hpTxt = `${fmt(Math.max(0, state.villainHp))} / ${fmt(state.villainMaxHp)}`;
+  const hpTextEl = document.getElementById("hpText");
+  if (hpTextEl && hpTextEl.textContent !== hpTxt) hpTextEl.textContent = hpTxt;
+  const dpsTxt = `DPS ${fmt(getDpsEstimate())}`;
+  const dpsEl = document.getElementById("uiDps");
+  if (dpsEl && dpsEl.textContent !== dpsTxt) dpsEl.textContent = dpsTxt;
+  const burnBtn = document.getElementById("burnBtn");
+  if (burnBtn) {
+    const burning = isBurning();
+    const bTxt = burning ? `버닝중 ${Math.ceil((state.burningUntil - Date.now()) / 1000)}초` : "버닝 (루비 15)";
+    burnBtn.classList.toggle("burning", burning);
+    if (burnBtn.textContent !== bTxt) burnBtn.textContent = bTxt;
+  }
+  const ultBtn = document.getElementById("ultBtn");
+  if (ultBtn) {
+    const rem = Math.ceil((ultReadyAt - Date.now()) / 1000);
+    if (rem > 0) {
+      ultBtn.classList.add("cooling");
+      const uTxt = `필살기 ${rem}s`;
+      if (ultBtn.textContent !== uTxt) ultBtn.textContent = uTxt;
+    } else {
+      ultBtn.classList.remove("cooling");
+      if (ultBtn.textContent !== "필살기") ultBtn.textContent = "필살기";
+    }
+  }
+  syncSummonAfford();
+}
 // ===== OWNED HERO COLLECTION: FILTER & SORT STATE (세계관 · 성별 · 스킨 등급 · 정렬) =====
 let collFilterUniverse = "all", collFilterGender = "all", collFilterGrade = "all", collSortMode = "tierDesc";
+let _skinGradesCache = null;
+function _getSkinGradesMap() {
+  if (_skinGradesCache) return _skinGradesCache;
+  const map = new Map();
+  for (const s of SKINS) {
+    let set = map.get(s.tier);
+    if (!set) { set = new Set(); map.set(s.tier, set); }
+    set.add(s.rarity);
+  }
+  for (const h of HEROES) {
+    let set = map.get(h.t);
+    if (!set) { set = new Set(); map.set(h.t, set); }
+    if (h.sp) set.add(h.sp);
+    if (h.spGrade) set.add(h.spGrade);
+  }
+  _skinGradesCache = map;
+  return map;
+}
 function heroSkinGrades(tier) {
-  const h = HEROES[tier - 1] || {};
-  const set = new Set();
-  for (const s of heroSkinsFor(tier)) set.add(s.rarity);
-  if (h.sp) set.add(h.sp);
-  if (h.spGrade) set.add(h.spGrade);
-  return set;
+  return _getSkinGradesMap().get(Number(tier)) || new Set();
 }
 function setCollFilter(kind, value) {
   if (kind === "universe") collFilterUniverse = value;
   else if (kind === "gender") collFilterGender = value;
   else if (kind === "grade") collFilterGrade = value;
   else return;
+  collLimit = PAGE_SIZE;
   renderSummon();
 }
 function setCollSort(mode) {
   collSortMode = mode;
+  collLimit = PAGE_SIZE;
   renderSummon();
 }
 function resetCollFilters() {
   collFilterUniverse = "all"; collFilterGender = "all"; collFilterGrade = "all"; collSortMode = "tierDesc";
+  collLimit = PAGE_SIZE;
+  renderSummon();
+}
+function collShowMore() {
+  collLimit += PAGE_SIZE;
   renderSummon();
 }
 function renderSummon() {
@@ -5382,11 +5719,17 @@ function renderSummon() {
   if (resetBtn) resetBtn.classList.toggle("ready", !(collFilterUniverse === "all" && collFilterGender === "all" && collFilterGrade === "all" && collSortMode === "tierDesc"));
   if (coll) {
     if (!discovered.length) {
-      coll.innerHTML = `<div class="collection-empty" style="grid-column:1/-1">아직 보유한 히어로가 없어요. 위에서 소환해 보세요!</div>`;
+      const html = `<div class="collection-empty" style="grid-column:1/-1">아직 보유한 히어로가 없어요. 위에서 소환해 보세요!</div>`;
+      if (coll.__lastHtml !== html) { coll.__lastHtml = html; coll.innerHTML = html; }
     } else if (!sorted.length) {
-      coll.innerHTML = `<div class="collection-empty" style="grid-column:1/-1">조건에 맞는 보유 히어로가 없어요. 필터를 초기화해 보세요.</div>`;
+      const html = `<div class="collection-empty" style="grid-column:1/-1">조건에 맞는 보유 히어로가 없어요. 필터를 초기화해 보세요.</div>`;
+      if (coll.__lastHtml !== html) { coll.__lastHtml = html; coll.innerHTML = html; }
     } else {
-      coll.innerHTML = sorted.map(t => {
+      // PERF: render the first 40 cards only; "더 보기" appends the next 40 (256 VIP heroes never hit the DOM at once)
+      const shownColl = sorted.slice(0, Math.max(PAGE_SIZE, collLimit));
+      const remColl = sorted.length - shownColl.length;
+      const moreHtml = remColl > 0 ? `<button type="button" class="load-more-btn" id="collMoreBtn" onclick="collShowMore()">더 보기 (남은 ${remColl}개)</button>` : "";
+      const html = shownColl.map(t => {
         const h = HEROES[t - 1], lv = state.heroLevels[t] || 1;
         const sqIdx = squadNow.indexOf(t);
         const aura = t >= 19 ? "aura-mythic" : t >= 15 ? "aura-cosmic" : t >= 9 ? "aura-high" : "";
@@ -5395,11 +5738,20 @@ function renderSummon() {
         return `<div class="coll-card ${aura}${h.sp ? ` sp-${h.sp}` : ""}${sqIdx >= 0 ? " in-squad" : ""}${(h.vipOnly && isVip()) ? " vip-hero" : ""}" onclick="openHeroModal(${t})">
           <span class="coll-tier">T${t}</span>
           <span class="coll-status ${stCls}">${stTxt}</span>
-          <div class="coll-art">${vipAuraHtml(t, "sm")}${heroArtMini(t, 56, true)}</div>
+          <div class="coll-art">${vipAuraHtml(t, "grid")}${heroArtMini(t, 56, true)}</div>
           <div class="coll-name">${h.name}</div>
           <div class="coll-meta"><span class="coll-lv">Lv.${lv}</span><span class="coll-dmg">${fmt(getHeroDmg(t))}</span></div>
         </div>`;
-      }).join("");
+      }).join("") + moreHtml;
+      if (coll.__lastHtml !== html) { coll.__lastHtml = html; coll.innerHTML = html; }
+      // PERF: on-demand VIP atlas priority for visible cards
+      if (isVip() && window.ATLAS_MAP) {
+        for (const t of shownColl) {
+          const p = HERO_ART[t];
+          const ent = p && window.ATLAS_MAP[p];
+          if (ent && isVipAtlasFile(ent[0])) requestVipAtlasFile(ent[0], true);
+        }
+      }
     }
   }
 }
@@ -5407,7 +5759,7 @@ function renderUpgrades() {
   const el = document.getElementById("upgradeList");
   if (upgSub === "hero") {
     const discovered = Object.keys(state.discovered).map(Number).sort((a, b) => b - a);
-    el.innerHTML = discovered.map(t => {
+    _setHtml(el, discovered.map(t => {
       const h = HEROES[t - 1], lv = state.heroLevels[t] || 1;
       const cost = Math.floor(80 * Math.pow(1.45, t - 1) * Math.pow(1.38, lv - 1));
       return `<div class="item-card tappable" onclick="openHeroModal(${t})">
@@ -5415,7 +5767,7 @@ function renderUpgrades() {
         <div class="item-info"><div class="item-title">T${t} ${h.name} <span class="item-lv">Lv.${lv}</span></div><div class="item-desc">공격력 ${fmt(getHeroDmg(t))} · ×${getHeroCopies(t)} · ${h.fx}</div></div>
         <button type="button" class="buy-btn" ${state.gold < cost ? 'disabled' : ''} onclick="event.stopPropagation(); buyHeroLevel(${t})"><span>강화</span><span>${fmt(cost)} G</span></button>
       </div>`;
-    }).join("");
+    }).join(""));
     return;
   }
   const list = upgSub === "combat" ? COMBAT_UPGS : CRAFT_UPGS;
@@ -5431,7 +5783,7 @@ function renderUpgrades() {
     return `<div class="item-card" data-upg="${def.key}" ${goldLocked ? 'style="opacity:0.65;"' : ''}><div class="item-info"><div class="item-title">${titleTxt} <span class="item-lv">${goldLocked ? '잠금' : lvTxt}</span></div><div class="item-desc">${descTxt}</div></div>
       <button type="button" class="${btnCls}" ${goldLocked || isMax || state[def.res] < cost ? 'disabled' : ''} onclick="buyUpgrade('${COMBAT_UPGS.some(u => u.key === def.key) ? "combat" : upgSub}', '${def.key}')"><span>${goldLocked ? '🔒 15층' : isMax ? 'MAX' : (def.key === 'squadUp' ? `${state.squadSlots}→${Math.min(10, state.squadSlots + 1)}명` : isLuck ? '운 강화' : '강화')}</span>${goldLocked || isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
   }).join("");
-  if (upgSub !== "craft") { el.innerHTML = upgHtml; return; }
+  if (upgSub !== "craft") { _setHtml(el, upgHtml); return; }
   // ===== 상점: 보유 히어로 골드 레벨업 =====
   const ownedTiers = Object.keys(state.discovered || {}).map(Number).filter(t => t > 0 && state.discovered[t] && HEROES[t - 1]).sort((a, b) => a - b);
   let shopHtml = `<div class="hero-shop-head">
@@ -5448,26 +5800,32 @@ function renderUpgrades() {
       <button type="button" class="buy-btn" data-shopbuy="1" ${canBuy ? '' : 'disabled'} onclick="buyHeroWithGold(${t})"><span>Lv +1</span><span>${fmt(cost)} G</span></button>
     </div>`;
   }
-  el.innerHTML = shopHtml + (upgHtml ? `<div class="shop-divider">운 강화</div>` + upgHtml : "");
+  _setHtml(el, shopHtml + (upgHtml ? `<div class="shop-divider">운 강화</div>` + upgHtml : ""));
 }
 function renderSkills() {
-  document.getElementById("skillList").innerHTML = SKILLS.map(def => {
+  _setHtml(document.getElementById("skillList"), SKILLS.map(def => {
     const lv = state.skills[def.key] || 0, isMax = lv >= def.max, cost = getCost(def, lv);
     const res = def.res || "gold", unit = res === "gems" ? "루비" : "G";
     const btnCls = res === "gems" ? "buy-btn gem" : "buy-btn";
     return `<div class="item-card"><div class="item-info"><div class="item-title">${def.name} <span class="item-lv">Lv.${lv}/${def.max}</span></div><div class="item-desc">${def.desc}</div></div>
       <button type="button" class="${btnCls}" ${isMax || state[res] < cost ? 'disabled' : ''} onclick="buySkill('${def.key}')"><span>${isMax ? 'MAX' : (lv === 0 ? '해금' : '강화')}</span>${isMax ? '' : `<span>${fmt(cost)} ${unit}</span>`}</button></div>`;
-  }).join("");
+  }).join(""));
 }
 function renderQuests() {
   let anyAvail = false;
-  document.getElementById("questList").innerHTML = QUESTS.map(q => {
+  _setHtml(document.getElementById("questList"), QUESTS.map(q => {
     const cur = state.stats[q.key] || 0, done = Math.floor(cur / q.step), avail = done - (state.questsClaimed[q.key] || 0);
     if (avail > 0) anyAvail = true;
     return `<div class="item-card"><div class="item-info"><div class="item-title">${q.name} <span class="item-lv">${cur} / ${(done+1)*q.step}${q.unit}</span></div><div class="item-desc">${q.step}${q.unit} 달성마다 루비 +${q.gemReward}</div></div>
       <button type="button" class="buy-btn gem" ${avail <= 0 ? 'disabled' : ''} onclick="claimQuest('${q.key}')"><span>${avail > 0 ? '수령' : '진행중'}</span>${avail > 0 ? `<span>+${avail * q.gemReward} 루비</span>` : ''}</button></div>`;
-  }).join("");
+  }).join(""));
   document.getElementById("questDot").classList.toggle("hidden", !anyAvail);
+}
+function _setHtml(el, html) {
+  if (!el) return;
+  if (el.__lastHtml === html) return;
+  el.__lastHtml = html;
+  el.innerHTML = html;
 }
 function renderCodex() {
   const el = document.getElementById("codexGrid");
@@ -5477,26 +5835,48 @@ function renderCodex() {
     cTabs[1].textContent = `빌런 도감 (${VILLAINS.length})`;
   }
   if (codexSub === "heroes") {
-    el.innerHTML = HEROES.map(h => {
+    // PERF: 40 cards first + "더 보기" button — never inject all 256 codex cards at once
+    const total = HEROES.length;
+    const lim = Math.min(total, Math.max(PAGE_SIZE, codexLimit));
+    const shown = HEROES.slice(0, lim);
+    const rem = total - lim;
+    const moreHtml = rem > 0 ? `<button type="button" class="load-more-btn" id="codexMoreBtn" onclick="codexShowMore()">더 보기 (남은 ${rem}개)</button>` : "";
+    const html = shown.map(h => {
       const ok = !!state.discovered[h.t];
       return `<div class="codex-card ${ok?'':'locked'} ${h.special?'special':''}${h.sp ? ` sp-${h.sp}` : ''}" onclick="openHeroModal(${h.t})">
         <div class="codex-art" role="button" aria-label="${h.name} 확대 보기" onclick="event.stopPropagation(); openArtViewerHero(${h.t})">${heroSvg(h.t, 48)}</div>
         <div style="min-width:0"><div style="font-size:12px;font-weight:800">T${h.t} ${ok ? h.name : '???'} ${h.sp ? spPillHtml(h.sp) : ''}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? h.fx : '소환해서 발견!'}</div></div>
       </div>`;
-    }).join("");
+    }).join("") + moreHtml;
+    _setHtml(el, html);
   } else {
-    el.innerHTML = VILLAINS.map(v => {
+    const html = VILLAINS.map(v => {
       const ok = !!state.discoveredVillains[v.id];
       return `<div class="codex-card ${ok?'':'locked'}" onclick="openVillainModal(${v.id})">
         ${villainSvg(v, 48, v.id >= 11)}
         <div style="min-width:0"><div style="font-size:12px;font-weight:800">${ok ? v.name : '???'}</div><div style="font-size:10px;color:var(--muted);line-height:1.2">${ok ? v.desc : '스테이지 진행!'}</div></div>
       </div>`;
     }).join("");
+    _setHtml(el, html);
   }
+}
+function codexShowMore() {
+  codexLimit += PAGE_SIZE;
+  renderCodex();
+}
+let activeTab = "summon";
+function renderTab(tab) {
+  if (!state) return;
+  // PERF: only the visible tab is re-rendered (hidden tabs render lazily when switched to)
+  if (tab === "summon") renderSummon();
+  else if (tab === "upgrade") renderUpgrades();
+  else if (tab === "skill") renderSkills();
+  else if (tab === "quest") renderQuests();
+  else if (tab === "codex") renderCodex();
 }
 function renderAll(popIdx = -1) {
   if (!state) return;
-  renderTop(); renderArena(); renderSummon(); renderUpgrades(); renderSkills(); renderQuests(); renderCodex();
+  renderTop(); renderArena(); renderTab(activeTab);
 }
 
 // ===== ART ZOOM LIGHTBOX VIEWER (도감·히어로 상세·스킨 이미지 탭 → 드래그/핀치/휠/더블탭 확대) =====
@@ -5698,8 +6078,15 @@ setInterval(() => {
 }, 100);
 
 // ===== BOOT =====
-fxCtx = document.getElementById("fxCanvas").getContext("2d");
-requestAnimationFrame(stepFx);
+(function bootFx() {
+  const c = document.getElementById("fxCanvas");
+  if (c) { fxCanvas = c; fxCtx = c.getContext("2d"); }
+})();
+// PERF: pause the FX rAF loop while the tab/app is hidden, resume on return
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopFxLoop();
+  else { lastFxTime = performance.now(); startFxLoop(); }
+});
 renderSavedAccounts();
 const lastNick = localStorage.getItem(STORAGE_LAST_KEY);
 if (lastNick) {
