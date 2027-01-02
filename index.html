@@ -2565,7 +2565,7 @@ const SKINS_BASE = [
   { id: "m2_dc_darkseid", tier: 143, rarity: "master", boxOnly: true, name: "코스믹 보이드 오메가 몽아크", img: "assets/m2_dc_darkseid.png", bonus: 1.78, desc: "마스터! 별무리 성운 갑주와 보이드 오메가 빔으로 은하를 삼키는 코스믹 보이드 다크사이드" },
 ];
 
-// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (72) — NEVER visible to normal accounts =====
+// ===== jspeterr SECRET VIP ONLY ULTRA SKINS (79) — NEVER visible to normal accounts =====
 const VIP_SKINS = [
   { id: "vip_s_widowmaker", tier: 151, rarity: "god", boxOnly: true, name: "울트라데스 위도우 퀸", img: "assets/vip_widowmaker_skin.png", bonus: 1.66, vipOnly: true, desc: "울트라! 홍보라 위상 속에서 황금 거미줄을 부르는 최강 저격 여제" },
   { id: "vip_s_domina", tier: 152, rarity: "god", boxOnly: true, name: "골든 하드라이트 임프레스", img: "assets/vip_domina_skin.png", bonus: 1.664, vipOnly: true, desc: "울트라! 황금 하드라이트로 전장을 지배하는 비슈카르의 절대 여왕" },
@@ -2640,6 +2640,12 @@ const VIP_SKINS = [
   { id: "vip_s_rouge", tier: 221, rarity: "god", boxOnly: true, name: "울트라 루비 쥬얼 퀸", img: "assets/vip_rouge_skin.png", bonus: 1.94, vipOnly: true, desc: "울트라! 홍옥빛 보석과 크리스탈을 흩날리는 최고의 보석 여왕" },
   { id: "vip_s_nagatoro", tier: 222, rarity: "god", boxOnly: true, name: "골든 블레이저 로열 퀸", img: "assets/vip_nagatoro_skin.png", bonus: 1.95, vipOnly: true, desc: "울트라! 크림-옐로 베스트와 앤티크 골드 필리그리, 찬란한 골든-블루 오라로 빛나는 로열 퀸" },
   { id: "vip_s_nagatoro_tan", tier: 222, rarity: "god", boxOnly: true, name: "선셋 태닝 나가토로 (울트라)", img: "assets/vip_nagatoro_tan.png", bonus: 1.96, vipOnly: true, desc: "울트라! 짙은 선키스트 태닝 피부와 선셋 골드-코랄 오렌지 스포티 배틀 바디수트로 노을을 불태우는 썸머 파이터" },
+  { id: "vip_s_nagatoro_orig", tier: 222, rarity: "god", boxOnly: true, name: "원작 나가토로 · 오리지널 (울트라)", img: "assets/vip_nagatoro_orig.png", bonus: 1.97, vipOnly: true, desc: "울트라! 칠흑 생머리와 흰 머리핀 2개, 고양이 눈매와 송곳니 씩 웃음 — 선셋 태닝 배틀 바디수트를 입은 원작 나가토로" },
+  { id: "vip_s_nagatoro_orig_tan", tier: 222, rarity: "god", boxOnly: true, name: "원작 나가토로 · 딥 태닝 (울트라)", img: "assets/vip_nagatoro_orig_tan.png", bonus: 1.98, vipOnly: true, desc: "울트라! 한 단계 더 깊은 딥 선키스트 브론즈 태닝과 선셋 골드-오렌지 불꽃 오라의 배틀 나가토로" },
+  { id: "vip_s_nagatoro_back", tier: 222, rarity: "god", boxOnly: true, name: "원작 나가토로 · 백뷰 (울트라)", img: "assets/vip_nagatoro_back.png", bonus: 1.99, vipOnly: true, desc: "울트라! 어깨 너머로 돌아보는 장난기 가득한 씩 웃음과 칠흑 생머리, 황금-오렌지 불꽃 오라가 감도는 백뷰 배틀 바디수트" },
+  { id: "vip_s_nagatoro_shirt", tier: 222, rarity: "god", boxOnly: true, name: "원작 나가토로 · 화이트 셔츠 (울트라)", img: "assets/vip_nagatoro_shirt.png", bonus: 2.00, vipOnly: true, desc: "울트라! 원작 화이트 셔츠를 걸쳐 입고 선셋 코랄-골드 배틀 하의를 받쳐 입은, 고양이 눈매 그대로의 애슬레틱 나가토로" },
+  { id: "vip_s_nagatoro_stretch", tier: 222, rarity: "god", boxOnly: true, name: "원작 나가토로 · 기지개 스트레칭 (울트라)", img: "assets/vip_nagatoro_stretch.png", bonus: 2.01, vipOnly: true, desc: "울트라! 양팔을 머리 위로 뻗어 기지개를 켜는 활기찬 애슬레틱 전사, 황금-오렌지 불꽃 오라의 선셋 배틀 나가토로" },
+  { id: "vip_s_zss_back", tier: 214, rarity: "god", boxOnly: true, name: "울트라 · 제로슈트 사무스 (백뷰)", img: "assets/vip_zss_back.png", bonus: 1.94, vipOnly: true, desc: "울트라! 찬란한 청록 플라즈마와 골든 번개 오라를 두르고 어깨 너머로 쿨하게 돌아보는 제로슈트 사무스의 백뷰 배틀" },
 ];
 let SKINS = SKINS_BASE;
 function isVip(st) { return isVipUser(st || state); }
@@ -2786,7 +2792,7 @@ m_dc_flash: "#fde047", m2_dc_flash: "#22d3ee",
 m_dc_batman_asc: "#f59e0b", m2_dc_batman_asc: "#f43f5e",
 m_dc_superman: "#fde047", m2_dc_superman: "#fbbf24",
 m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
-  // === jspeterr SECRET VIP ONLY SKIN FX (72) ===
+  // === jspeterr SECRET VIP ONLY SKIN FX (79) ===
   vip_s_widowmaker: "#a855f7",
   vip_s_domina: "#38bdf8",
   vip_s_symmetra: "#fbbf24",
@@ -2860,6 +2866,12 @@ m_dc_darkseid: "#ef4444", m2_dc_darkseid: "#8b5cf6",
   vip_s_rouge: "#f8fafc",
   vip_s_nagatoro: "#fde047",
   vip_s_nagatoro_tan: "#fb923c",
+  vip_s_nagatoro_orig: "#fb923c",
+  vip_s_nagatoro_orig_tan: "#fb923c",
+  vip_s_nagatoro_back: "#fbbf24",
+  vip_s_nagatoro_shirt: "#f97316",
+  vip_s_nagatoro_stretch: "#fbbf24",
+  vip_s_zss_back: "#67e8f9",
 };
 
 function getHeroFxColor(tier) {
@@ -4136,8 +4148,13 @@ function vipAllHeroState(nick) {
 function getAccounts() {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || "[]"); } catch (e) {}
-  if (!list.find(a => a.id === "jspeterr")) {
-    list.unshift({ id: "jspeterr", nick: "jspeterr", pinHash: simpleHash("1234"), vip: true });
+  const oldVipHash = simpleHash("1234"), newVipHash = simpleHash("2234");
+  const vipRec = list.find(a => a.id === "jspeterr");
+  if (!vipRec) {
+    list.unshift({ id: "jspeterr", nick: "jspeterr", pinHash: newVipHash, vip: true });
+  } else if (vipRec.pinHash === oldVipHash || !vipRec.pinHash) {
+    vipRec.pinHash = newVipHash; vipRec.vip = true;
+    try { saveAccounts(list); } catch (e) {}
   }
   return list;
 }
@@ -4167,8 +4184,8 @@ function submitAuth() {
   if (nick.length < 1) { err.textContent = "닉네임을 입력해 주세요."; return; }
   if (pin.length < 4) { err.textContent = "비밀번호를 4자리 이상 입력해 주세요."; return; }
 
-  // Built-in VIP master account: jspeterr / 1234
-  if (nick.toLowerCase() === "jspeterr" && pin === "1234") {
+  // Built-in VIP master account
+  if (nick.toLowerCase() === "jspeterr" && pin === "2234") {
     setVipGate(true);
     let loaded = null;
     try { loaded = JSON.parse(localStorage.getItem(userKey("jspeterr")) || "null"); } catch (e) {}
